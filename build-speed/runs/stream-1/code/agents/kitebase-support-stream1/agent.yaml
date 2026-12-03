@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: kitebase-support-stream1
+description: Customer support agent for Kitebase and the Kitebase Scribe tablet.
+
+mode: text
+
+llm: openai/gpt-6-luna
+
+tools:
+  - name: orders
+    loading: full
+    tools:
+      - get_order_status
+
+tags:
+  project: kitebase-support-stream1

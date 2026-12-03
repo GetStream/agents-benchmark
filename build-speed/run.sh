@@ -16,7 +16,7 @@ REPO=$(dirname "$HERE")
 BENCH_ROOT=${BENCH_ROOT:-/Users/Shared/agents-bench}
 MODEL=${MODEL:?set MODEL to the cursor-agent id of Opus 5.5}
 CAP=${CAP:-3h}
-GRACE_AFTER_PASS=${GRACE_AFTER_PASS:-120}
+GRACE_AFTER_PASS=${GRACE_AFTER_PASS:-600}
 
 case $FRAMEWORK in
   stream) idx=0 ;;

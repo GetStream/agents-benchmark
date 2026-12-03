@@ -1,0 +1,31 @@
+{
+  "framework": "stream",
+  "n": 2,
+  "model": "claude-opus-5-5-medium",
+  "cap": "3h",
+  "started": "2026-12-03T22:16:38Z",
+  "benchmark_commit": "5dd50d9066effa655771407fd3d98f59f856b298",
+  "port_base": 21020,
+  "cursor_agent": "2026.09.08-6caf4ff",
+  "pass": true,
+  "timed_out": false,
+  "agent_exit": 0,
+  "wall_minutes": 59.7,
+  "build_minutes": 59.2,
+  "acceptance_attempts": 3,
+  "passed_on_attempt": 3,
+  "assistant_messages": 31,
+  "tool_calls": 139,
+  "agent_duration_ms": 3530285,
+  "usage": {
+    "inputTokens": 216,
+    "outputTokens": 55148,
+    "cacheReadTokens": 11954156,
+    "cacheWriteTokens": 455455
+  },
+  "cost_usd": null,
+  "audit": {
+    "heldout_reads": 0,
+    "outside_paths": 0
+  }
+}

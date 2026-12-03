@@ -8,7 +8,13 @@ DIR=$1 DEST=$2
 BENCH_ROOT=${BENCH_ROOT:-/Users/Shared/agents-bench}
 
 mkdir -p "$DEST"
-rsync -a --delete \
+# A repository an agent cloned to read is not code it wrote.
+clones=()
+while IFS= read -r g; do
+  clones+=(--exclude "/${g#"$DIR/project/"}")
+done < <(find "$DIR/project" -mindepth 2 -name .git -prune -exec dirname {} \;)
+rsync -a --delete --delete-excluded --max-size=2m "${clones[@]+"${clones[@]}"}" \
+  --exclude .gopath --exclude .gocache --exclude .npm-cache --exclude .cache --exclude .tools --exclude .output \
   --exclude node_modules --exclude .build --exclude DerivedData --exclude build --exclude dist \
   --exclude .venv --exclude __pycache__ --exclude .next --exclude .eve --exclude '*.xcresult' \
   --exclude .env --exclude '.env.*' --exclude .stream --exclude .git --exclude bin/orders-api \

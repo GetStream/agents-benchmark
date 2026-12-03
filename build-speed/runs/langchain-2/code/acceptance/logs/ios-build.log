@@ -1,0 +1,378 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -project /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj -scheme KitebaseSupport -configuration Debug -destination id=47439A0C-FC8C-479D-8A28-97C8C3E21EEE -derivedDataPath /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'KitebaseSupport' in project 'KitebaseSupport' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 9b848f0e442ebd11428d7f8d86bb7d97
+Build description path: /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/XCBuildData/9b848f0e442ebd11428d7f8d86bb7d97.xcbuilddata
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/CompilationCache.noindex
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/CompilationCache.noindex
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport-ca80e40b88c6ba861f8eab73cc2b9e0a-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport-ca80e40b88c6ba861f8eab73cc2b9e0a-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-non-framework-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    write-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json
+
+MkDir /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /bin/mkdir -p /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+ProcessInfoPlistFile /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport/Info.plist (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-infoPlistUtility /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist
+
+Ld /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/__preview.dylib normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -install_name @rpath/KitebaseSupport.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/__preview.dylib
+
+SwiftDriver KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/langchain-2/project/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-8NOF6XK29SNZEGT1EGSXDYCL0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-2Z0HRTA4SK6GA8R1XUKXQOSZR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-9KA8KA40GOC13UA2RM18ZTV2G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-141EE0JVRCBPHIB017MXMRVLG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_float-8T36VFYJKMIOHCWSBL895PF0H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/ptrauth-BQY76VT4P6ZMZM9LBU395HD8S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/SwiftShims-DYH2WMYR7MCROSJDKCKG4THMO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/ptrcheck-4LJI5KJ737D3E52QXW07PB40V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-8AM4JP66LEYTRG4ZV4MRZDS02.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-6P5C5Z3EPO3N2PM4LJ65W6WI2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-XE4WFFH8IY472ID19R1UF0P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-A5WE232YAHWW91JQMTAPNLE90.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_limits-6B4216CEXH13P91JU68YYGC94.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/sys_types-84L2NST7NJIPPED7GIN6DNS2B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-18AI5YOQQN0T4A68TRJJG1RG4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-1T8HUV06ER3JCPO9CK4N4I50P.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/string_h-8W72WBR2VWA1942KZHHCNMAS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-25CTXM2J1QEB1ZZRP9Y3OG55V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-DY2XYOS9NKYIGLI8W8UVVZ39U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-A8A6KEPW5YWFDNQI27031377Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-DW2OPC51QAG7B2IFTPHQA8OJF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Darwin-3AIWD8WQACDPQ4034YZZLORDT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/simd-9Q0QXNXLEKENIX9LT25VZG1Y1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/ObjectiveC-94C1M6A0HNZTWRZGBLAJ1MT97.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/MachO-3P6039QCHP38LISWB92QH7E3C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/os_object-AJZUFO5NXMLINTSKOTRI0RHNG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Spatial-5EGXOSJ0IZ92DSFFDC8NZQID9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/os_workgroup-BCUJ2LCFBMFLZLPDU7ZOSRVU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Dispatch-81GO3ZZGBEMXZGLGSRSWL1V7D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/XPC-4QLITWE47ZMA9G1R953YM4EHA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreFoundation-53XQRX8IRXATF77PU1N98ACCJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/os-2ZGO6E32ZXQS0XI0FGCPPIJMK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreGraphics-4IGA8VE9T0GZ5WD78IEOL8K8X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreAudioTypes-E71Z7XV4NW3516KUQRVHDWJJU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CFNetwork-98WKD449PL5P5CL52YP7KRE4S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Security-AHJ1OL0B1F7PZUSA2XUD665YE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreAudio-8ZX36WK1XPILG9Q09COKRPJMU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Foundation-B5YYRSYPHC3EO7W7GKUE2G93G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/ImageIO-1SFM6J9S5BASYQ8ATES5L6SVO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreText-4X2MX6JZM885FXNMRZT5GFBY1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/UIUtilities-TBHJXG2ETFWU2N7YAQBPKOYS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/DataDetection-2N03Q8BXBV5W7QWZ0Q9PK4I8B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Accessibility-5T9F6WB0H5CJUBP2P5B6JKMY0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/UserNotifications-4V4DVIUXHQI2LKQCFPTKU55L4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/OSLog-1825NLMS58S9JUT1ILCGFDQB9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/OpenGLES-56NX2FUEDBVK8Z76Z6DHQL7AT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreData-9F6OVZ05I4A4PEVDO4MA6QTYW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/_LocationEssentials-7Z6NS8GCFJ5V9PKE4QOKP19EP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/FileProvider-WSSGJEDPKTLVYJARUTF25FT3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-45LRH6QLGMVV762TYON6L1YV3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreTransferable-3V3J06N4DEIVY8KZ8KM2G2HXF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Symbols-93XC1D7EJHJTC1WQC761U1W4Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/IOSurface-1IOMMUAA0KZKXR7K6DVTAN5S0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreLocation-E1AKIWU8OL79AYIQ1MKLTPWV5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/Metal-AGYUTOUX9SY5EOSMMXI6MLPXR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreMotion-3UM5NUWOVBG87RV0LDJWP0WFP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreVideo-202BPU2HM2CU0R02ZS9XV4SG1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreImage-7IROI53VE8QMSSURYFW076OIN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/CoreMedia-9D8XLQERRLX5B9V72YMN5EILF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/QuartzCore-47MC8WAXY8UC6CERIA1OTJZJ8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/SwiftUICore-EHPIIZZRO6B1WHXUF9ER6MLXY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/UIKit-3RRYOT2XH21AT636JXK8G85DM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules/SwiftUI-EMZBY1QSZRRKMOSL20MAJRRR9.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ KitebaseSupport (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    
+
+SwiftCompile normal arm64 Compiling\ KitebaseSupportApp.swift /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport/KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/langchain-2/project/ios/KitebaseSupport/KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-SwiftPerFileCompile KitebaseSupportApp.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for KitebaseSupport (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriver\ Compilation\ Requirements KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/langchain-2/project/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/KitebaseSupport-Swift.h /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/KitebaseSupport-Swift.h
+
+Copy /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.abi.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.abi.json /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftdoc (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftdoc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftsourceinfo (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftsourceinfo /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriver\ Compilation KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -parse-as-library -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/langchain-2/project/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -filelist /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList -install_name @rpath/KitebaseSupport.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    construct-stub-executor-link-file-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+Ld /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib -o /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport
+
+CopySwiftLibs /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib --scan-folder /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Frameworks --scan-folder /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/PlugIns --scan-folder /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/SystemExtensions --scan-folder /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name KitebaseSupport --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.kitebase.support --output /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport --dependency-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat --stringsdata-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList --metadata-file-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList --static-metadata-file-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList --swift-const-vals-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-03 15:24:29.204 appintentsmetadataprocessor[54745:5401829] Starting App Intents metadata extraction
+2026-12-03 15:24:29.207 appintentsmetadataprocessor[54745:5401829] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist --temp-dir-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/ssu --bundle-id com.kitebase.support --product-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app --extracted-metadata-path /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Metadata.appintents --metadata-file-list /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList --source-file /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist --archive-ssu-assets
+2026-12-03 15:24:29.231 appintentsnltrainingprocessor[54746:5401831] Parsing options for appintentsnltrainingprocessor
+2026-12-03 15:24:29.231 appintentsnltrainingprocessor[54746:5401831] Starting AppIntents SSU YAML Generation
+2026-12-03 15:24:29.232 appintentsnltrainingprocessor[54746:5401831] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-RegisterExecutionPolicyException /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+Validate /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    builtin-validationUtility /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/langchain-2/project/ios
+    /usr/bin/touch -c /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/langchain-2/state/ios-derived/SDKExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+

@@ -1,0 +1,10 @@
+{
+  "framework": "eve",
+  "n": 2,
+  "model": "claude-opus-5-5-medium",
+  "cap": "3h",
+  "started": "2026-12-03T22:17:38Z",
+  "benchmark_commit": "5dd50d9066effa655771407fd3d98f59f856b298",
+  "port_base": 21220,
+  "cursor_agent": "2026.09.08-6caf4ff"
+}

@@ -1,0 +1,13 @@
+[start] building agent
+[start] building backend
+[start] building web
+<script src="/config.js"> in "/index.html" can't be bundled without type="module" attribute
+[start] eve agent server on 127.0.0.1:58379
+[start] backend on :21211, web on :21212
+2026/12/03 15:14:19 backend listening on :21211 (eve at http://127.0.0.1:58379)
+2026/12/03 15:14:19 web app listening on :21212 (backend at http://localhost:21211)
+➜ Listening on: http://127.0.0.1:58379/
+[START] server listening at http://127.0.0.1:58379/
+[start] process 43974 exited; shutting down
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m[90mStopping server gracefully (4s)... Press [1mCtrl+C[22m again to force close.[39m[90mStopping server gracefully (3s)... Press [1mCtrl+C[22m again to force close.[39m[2K[32mServer closed successfully.
+[39m
