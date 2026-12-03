@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "kitebase": "./agent.py:graph"
+  },
+  "env": ".env"
+}

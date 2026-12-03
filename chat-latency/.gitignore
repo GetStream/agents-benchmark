@@ -1,0 +1,19 @@
+.env
+*.env
+!*.env.example
+node_modules/
+.eve/
+.output/
+.langgraph_api/
+.venv/
+__pycache__/
+bin/
+infra/state/
+# copied from shared/ by agents/prepare.sh
+knowledge/
+skills/
+agents/*/instructions.md
+!agents/instructions.md
+agents/eve/agent/instructions.md
+agents/stream/agent/instructions.md
+agents/stream/agent/.agent_sync

@@ -1,0 +1,81 @@
+# The Stream router with its stores, as Vision-Agents' own compose.yaml runs it, minus
+# everything this benchmark does not use. ROUTER_SRC is the acceleration/ directory of a
+# Vision-Agents checkout at the commit recorded in the report.
+#
+#   ROUTER_SRC=~/Vision-Agents/acceleration docker compose --env-file router.env up -d --build
+name: chatbench-stream
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: model_router
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d model_router"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  router:
+    build:
+      context: ${ROUTER_SRC:?set ROUTER_SRC to Vision-Agents/acceleration}
+    image: chatbench-router
+    env_file:
+      - path: router.env
+        required: true
+    environment:
+      ROUTER_POSTGRES_DSN: postgres://postgres:postgres@postgres:5432/model_router?sslmode=disable
+      ROUTER_REDIS_ADDR: redis:6379
+      ROUTER_USAGE_URL: http://usage:8070
+      ROUTER_USAGE_TOKEN: local-usage-token
+      ROUTER_USAGE_REDIS_URL: redis://redis:6379
+      ROUTER_AUTH_MODE: noauth
+      ROUTER_LIMITS_MODE: "off"
+    ports:
+      - "${ROUTER_PUBLISH_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  usage-db:
+    image: postgres:19-alpine
+    environment:
+      PGPASSWORD: postgres
+    command: >-
+      sh -c "psql -h postgres -U postgres -tAc \"SELECT 1 FROM pg_database WHERE datname = 'usage'\" | grep -q 1
+      || psql -h postgres -U postgres -c 'CREATE DATABASE usage'"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  usage:
+    image: chatbench-router
+    pull_policy: never
+    entrypoint: ["usage"]
+    environment:
+      USAGE_POSTGRES_DSN: postgres://postgres:postgres@postgres:5432/usage?sslmode=disable
+      USAGE_REDIS_URL: redis://redis:6379
+      USAGE_INGEST_TOKEN: local-usage-token
+      USAGE_MANAGE_KEY: local-usage-manage-key
+      USAGE_TIERS_FILE: /etc/usage/tiers.json
+    volumes:
+      - ${ROUTER_SRC}/tiers/dev.json:/etc/usage/tiers.json:ro
+    depends_on:
+      usage-db:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

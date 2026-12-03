@@ -1,0 +1,4 @@
+name: kitebase-support
+description: Kitebase customer support, answering from the knowledge base and two skills.
+mode: text
+llm: custom/kitebase

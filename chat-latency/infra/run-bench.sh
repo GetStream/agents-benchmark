@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Runs the benchmark from both client VMs, one region after the other, and collects the raw
+# results in reports/<date>/:
+#   rtt-<region>-before.json, <region>.jsonl, rtt-<region>-after.json  from each client
+#   direct.jsonl  the model alone, no tools, streamed from the Nebius VM
+# Then renders REPORT.md's tables into reports/<date>/tables.md.
+#
+#   NEBIUS_API_KEY=... infra/run-bench.sh
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+bench="$(cd "$here/.." && pwd)"
+repo="$(cd "$bench/.." && pwd)"
+# shellcheck disable=SC1091
+source "$here/state/nebius.env"
+# shellcheck disable=SC1091
+source "$here/state/gcp.env"
+: "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (Nebius AI Studio key)}"
+out="$bench/reports/${REPORT_DATE:-$(date -u +%F)}"
+mkdir -p "$out"
+
+my_ip="$(curl -s https://api.ipify.org)"
+"$here/firewall.sh" "$US_WEST2_IP" "$EUROPE_WEST4_IP" "$my_ip"
+
+linux_bin="$(mktemp -d)/chatbench"
+(cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$linux_bin" ./cmd/chatbench)
+
+for region in us-west2 europe-west4; do
+  key="$(tr '-' '_' <<<"$region" | tr '[:lower:]' '[:upper:]')"
+  name_var="${key}_NAME" zone_var="${key}_ZONE"
+  name="${!name_var}" zone="${!zone_var}"
+  gc() { gcloud compute "$@" --project "$GCP_PROJECT" --zone "$zone" --quiet; }
+
+  gc scp "$linux_bin" "$bench/config.yaml" "$repo/shared/questions.yaml" "$name:~/"
+  gc ssh "$name" --command "set -e
+    rm -f rtt-before.json rtt-after.json $region.jsonl
+    ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-before.json
+    ./chatbench run -config config.yaml -questions questions.yaml -host $NEBIUS_IP -region $region -out $region.jsonl
+    ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-after.json"
+  gc scp "$name:~/$region.jsonl" "$out/$region.jsonl"
+  gc scp "$name:~/rtt-before.json" "$out/rtt-$region-before.json"
+  gc scp "$name:~/rtt-after.json" "$out/rtt-$region-after.json"
+done
+
+ssh "bench@$NEBIUS_IP" "mkdir -p ~/direct-baseline"
+scp "$repo/shared/questions.yaml" "bench@$NEBIUS_IP:direct-baseline/"
+ssh "bench@$NEBIUS_IP" "cd ~/direct-baseline && NEBIUS_API_KEY='$NEBIUS_API_KEY' ~/bench/chat-latency/bin/chatbench direct \
+  -config ~/bench/chat-latency/config.yaml -instructions ~/bench/chat-latency/agents/instructions.md \
+  -questions questions.yaml -out direct.jsonl"
+scp "bench@$NEBIUS_IP:direct-baseline/direct.jsonl" "$out/direct.jsonl"
+ssh "bench@$NEBIUS_IP" "rm -rf ~/direct-baseline"
+
+(cd "$bench" && go run ./cmd/chatbench report -dir "$out") > "$out/tables.md"
+echo "results in $out"

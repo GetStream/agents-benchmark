@@ -1,0 +1,31 @@
+# One spec for all three frameworks. Every agent reads its model settings from here (the
+# Stream setup sends them to the router, the LangGraph graph and the eve agent read them
+# from the environment that infra/setup-server.sh writes from this file).
+model:
+  # Nebius AI Studio (Token Factory), OpenAI-compatible.
+  base_url: https://api.tokenfactory.nebius.com/v1
+  name: meta-llama/Llama-3.3-70B-Instruct
+  api_key_env: NEBIUS_API_KEY
+  temperature: 0
+  max_tokens: 512
+
+# LangChain's vector store and eve's search tool embed with this model, on the same host.
+# Stream's knowledge base ranks with BM25 on turbopuffer and embeds nothing.
+embedding:
+  name: Qwen/Qwen3-Embedding-8B
+  top_k: 4
+
+# Ports on the Nebius VM.
+ports:
+  stream: 8080
+  langchain: 2024
+  eve: 3000
+
+run:
+  # Per framework per region: the first `warmup` are recorded but left out of the stats.
+  requests: 50
+  warmup: 5
+  # Questions from shared/questions.yaml. No tool in this benchmark.
+  categories: [knowledge, skill]
+  timeout_seconds: 90
+  rtt_probes: 30
