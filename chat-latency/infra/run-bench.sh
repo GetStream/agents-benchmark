@@ -29,14 +29,26 @@ for region in us-west2 europe-west4; do
   key="$(tr '-' '_' <<<"$region" | tr '[:lower:]' '[:upper:]')"
   name_var="${key}_NAME" zone_var="${key}_ZONE"
   name="${!name_var}" zone="${!zone_var}"
-  gc() { gcloud compute "$@" --project "$GCP_PROJECT" --zone "$zone" --quiet; }
+  # IAP sometimes fails to open the tunnel (ssh exits 255), so each short command is retried
+  # and the run itself goes on in the background on the client, out of reach of a dropped tunnel.
+  gc() {
+    local attempt
+    for attempt in 1 2 3 4 5; do
+      gcloud compute "$@" --project "$GCP_PROJECT" --zone "$zone" --tunnel-through-iap --quiet && return 0
+      [ $? -eq 255 ] || return 1
+      sleep 5
+    done
+    return 1
+  }
 
   gc scp "$linux_bin" "$bench/config.yaml" "$repo/shared/questions.yaml" "$name:~/"
-  gc ssh "$name" --command "set -e
-    rm -f rtt-before.json rtt-after.json $region.jsonl
-    ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-before.json
-    ./chatbench run -config config.yaml -questions questions.yaml -host $NEBIUS_IP -region $region -out $region.jsonl
-    ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-after.json"
+  gc ssh "$name" --command "rm -f rtt-before.json rtt-after.json $region.jsonl run.log done
+    nohup sh -c './chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-before.json &&
+      ./chatbench run -config config.yaml -questions questions.yaml -host $NEBIUS_IP -region $region -out $region.jsonl &&
+      ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-after.json; echo \$? > done' > run.log 2>&1 &"
+  until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 30; done
+  gc ssh "$name" --command "tail -3 run.log; exit \$(cat done)"
+  gc scp "$name:~/run.log" "$out/run-$region.log"
   gc scp "$name:~/$region.jsonl" "$out/$region.jsonl"
   gc scp "$name:~/rtt-before.json" "$out/rtt-$region-before.json"
   gc scp "$name:~/rtt-after.json" "$out/rtt-$region-after.json"
