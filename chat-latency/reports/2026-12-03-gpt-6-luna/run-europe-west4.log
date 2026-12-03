@@ -1,0 +1,206 @@
+europe-west4 stream    tcp p50=35.2ms http p50=35.9ms
+europe-west4 langchain tcp p50=35.0ms http p50=36.1ms
+europe-west4 eve       tcp p50=35.3ms http p50=35.8ms
+2026/12/03 21:58:08 INFO opened a text session session=01a23dea-333a-71b3-98ce-82e0668ad0b8
+europe-west4 stream    #00 k01 ttft=  1214ms total=  1338ms setup=  162ms passed=true 
+europe-west4 langchain #00 k01 ttft=  1370ms total=  1525ms setup=   79ms passed=true 
+europe-west4 eve       #00 k01 ttft=  2076ms total=  2198ms setup=  111ms passed=true 
+europe-west4 langchain #01 k02 ttft=  3628ms total=  4010ms setup=   45ms passed=true 
+europe-west4 eve       #01 k02 ttft=  1841ms total=  2063ms setup=  116ms passed=true 
+2026/12/03 21:58:20 INFO opened a text session session=01a23dea-612d-7889-8e26-19d5c940812a
+europe-west4 stream    #01 k02 ttft=  1127ms total=  1580ms setup=  128ms passed=true 
+europe-west4 eve       #02 k03 ttft=  1872ms total=  2024ms setup=   75ms passed=true 
+2026/12/03 21:58:24 INFO opened a text session session=01a23dea-706b-7a46-8edb-5f3e6b9660f6
+europe-west4 stream    #02 k03 ttft=  1046ms total=  1188ms setup=  129ms passed=true 
+europe-west4 langchain #02 k03 ttft=  1317ms total=  1490ms setup=   77ms passed=true 
+2026/12/03 21:58:27 INFO opened a text session session=01a23dea-7bd3-7def-9ef7-4caa142ee988
+europe-west4 stream    #03 k04 ttft=  1035ms total=  1188ms setup=  126ms passed=true 
+europe-west4 langchain #03 k04 ttft=  1511ms total=  1684ms setup=   42ms passed=true 
+europe-west4 eve       #03 k04 ttft=  1671ms total=  1783ms setup=  113ms passed=true 
+europe-west4 langchain #04 k05 ttft=  1349ms total=  1632ms setup=   42ms passed=true 
+europe-west4 eve       #04 k05 ttft=  1706ms total=  2077ms setup=   78ms passed=true 
+2026/12/03 21:58:36 INFO opened a text session session=01a23dea-9eaa-713f-a176-6b57c3105ab5
+europe-west4 stream    #04 k05 ttft=  1287ms total=  1550ms setup=  124ms passed=true 
+europe-west4 eve       #05 k06 ttft=  1679ms total=  1809ms setup=   77ms passed=true 
+2026/12/03 21:58:39 INFO opened a text session session=01a23dea-acee-7c86-aa0a-0492131f973b
+europe-west4 stream    #05 k06 ttft=  1157ms total=  1296ms setup=  124ms passed=true 
+europe-west4 langchain #05 k06 ttft=  1370ms total=  1550ms setup=   77ms passed=true 
+2026/12/03 21:58:42 INFO opened a text session session=01a23dea-b8f9-7407-b4a6-cd38c726ea0a
+europe-west4 stream    #06 k07 ttft=  1207ms total=  1419ms setup=  123ms passed=true 
+europe-west4 langchain #06 k07 ttft=  1851ms total=  2093ms setup=   43ms passed=true 
+europe-west4 eve       #06 k07 ttft=  1666ms total=  1890ms setup=  112ms passed=true 
+europe-west4 langchain #07 k08 ttft=  1398ms total=  1613ms setup=   42ms passed=true 
+europe-west4 eve       #07 k08 ttft=  1753ms total=  1969ms setup=   75ms passed=true 
+2026/12/03 21:58:52 INFO opened a text session session=01a23dea-de34-77cd-ad29-ae361dbe7cfa
+europe-west4 stream    #07 k08 ttft=  1157ms total=  1369ms setup=  126ms passed=true 
+europe-west4 eve       #08 s01 ttft=  4214ms total=  4913ms setup=   75ms passed=false 
+2026/12/03 21:58:58 INFO opened a text session session=01a23dea-f807-7cde-9b80-9a66258cb84a
+europe-west4 stream    #08 s01 ttft=  1472ms total=  1922ms setup=  127ms passed=false 
+europe-west4 langchain #08 s01 ttft=  2901ms total=  3343ms setup=   79ms passed=false 
+2026/12/03 21:59:04 INFO opened a text session session=01a23deb-0d8d-7660-a707-862b83635bc7
+europe-west4 stream    #09 s02 ttft=  1189ms total=  1559ms setup=  125ms passed=true 
+europe-west4 langchain #09 s02 ttft=  1924ms total=  2459ms setup=   43ms passed=true 
+europe-west4 eve       #09 s02 ttft=  3166ms total=  3616ms setup=  117ms passed=true 
+europe-west4 langchain #10 s03 ttft=  2252ms total=  2974ms setup=   42ms passed=true 
+europe-west4 eve       #10 s03 ttft=  3915ms total=  4468ms setup=   76ms passed=false 
+2026/12/03 21:59:20 INFO opened a text session session=01a23deb-4ac4-7080-8311-71c240861037
+europe-west4 stream    #10 s03 ttft=  1469ms total=  1611ms setup=  127ms passed=false 
+europe-west4 eve       #11 s04 ttft=  4623ms total=  4871ms setup=   76ms passed=true 
+2026/12/03 21:59:26 INFO opened a text session session=01a23deb-6566-71fd-8874-57168d5f8b53
+europe-west4 stream    #11 s04 ttft=  1502ms total=  1763ms setup=  126ms passed=true 
+europe-west4 langchain #11 s04 ttft=  3349ms total=  3539ms setup=   79ms passed=true 
+2026/12/03 21:59:32 INFO opened a text session session=01a23deb-7b0e-718f-8332-fa431c1e25a0
+europe-west4 stream    #12 s05 ttft=   921ms total=  1166ms setup=  123ms passed=true 
+europe-west4 langchain #12 s05 ttft=  1054ms total=  1307ms setup=   47ms passed=true 
+europe-west4 eve       #12 s05 ttft=  2792ms total=  3087ms setup=  111ms passed=true 
+europe-west4 langchain #13 s06 ttft=  2496ms total=  2875ms setup=   43ms passed=true 
+europe-west4 eve       #13 s06 ttft=  1618ms total=  1898ms setup=   78ms passed=true 
+2026/12/03 21:59:43 INFO opened a text session session=01a23deb-a595-700f-b529-7823a0c7429b
+europe-west4 stream    #13 s06 ttft=  1061ms total=  1289ms setup=  127ms passed=true 
+europe-west4 eve       #14 k01 ttft=  1660ms total=  1775ms setup=   75ms passed=true 
+2026/12/03 21:59:46 INFO opened a text session session=01a23deb-b2b5-79c4-b25a-cbf5eb0b6f8b
+europe-west4 stream    #14 k01 ttft=  1188ms total=  1316ms setup=  130ms passed=true 
+europe-west4 langchain #14 k01 ttft=  1377ms total=  1545ms setup=   79ms passed=true 
+2026/12/03 21:59:49 INFO opened a text session session=01a23deb-bed6-7903-a1ac-b2f4b679734c
+europe-west4 stream    #15 k02 ttft=  1025ms total=  1263ms setup=  126ms passed=true 
+europe-west4 langchain #15 k02 ttft=  1223ms total=  1574ms setup=   43ms passed=true 
+europe-west4 eve       #15 k02 ttft=  1844ms total=  2112ms setup=  114ms passed=true 
+europe-west4 langchain #16 k03 ttft=  1358ms total=  1548ms setup=   46ms passed=true 
+europe-west4 eve       #16 k03 ttft=  1630ms total=  1768ms setup=   77ms passed=true 
+2026/12/03 21:59:58 INFO opened a text session session=01a23deb-e14d-7810-8672-597f4dc997fe
+europe-west4 stream    #16 k03 ttft=  1129ms total=  1228ms setup=  128ms passed=true 
+europe-west4 eve       #17 k04 ttft=  2021ms total=  2225ms setup=   76ms passed=true 
+2026/12/03 22:00:02 INFO opened a text session session=01a23deb-eff4-75bf-ab2e-0ce0945f9b6d
+europe-west4 stream    #17 k04 ttft=   953ms total=  1081ms setup=  126ms passed=true 
+europe-west4 langchain #17 k04 ttft=  1372ms total=  1531ms setup=   81ms passed=true 
+2026/12/03 22:00:05 INFO opened a text session session=01a23deb-fb1b-7bf5-ad6e-64d415ebcdcf
+europe-west4 stream    #18 k05 ttft=  1740ms total=  2091ms setup=  124ms passed=true 
+europe-west4 langchain #18 k05 ttft=  1298ms total=  1661ms setup=   45ms passed=true 
+europe-west4 eve       #18 k05 ttft=  1942ms total=  2280ms setup=  111ms passed=true 
+europe-west4 langchain #19 k06 ttft=  1418ms total=  1598ms setup=   43ms passed=true 
+europe-west4 eve       #19 k06 ttft=  2041ms total=  2203ms setup=   75ms passed=true 
+2026/12/03 22:00:15 INFO opened a text session session=01a23dec-23ad-76c5-810b-aa266d4d0c6f
+europe-west4 stream    #19 k06 ttft=  1100ms total=  1168ms setup=  128ms passed=true 
+europe-west4 eve       #20 k07 ttft=  2407ms total=  2577ms setup=   75ms passed=true 
+2026/12/03 22:00:19 INFO opened a text session session=01a23dec-3375-7991-b9c8-df0e8a592c04
+europe-west4 stream    #20 k07 ttft=  1200ms total=  1396ms setup=  125ms passed=true 
+europe-west4 langchain #20 k07 ttft=  1361ms total=  1599ms setup=   78ms passed=true 
+2026/12/03 22:00:22 INFO opened a text session session=01a23dec-4016-73b3-8c45-dd33fcb3f9f0
+europe-west4 stream    #21 k08 ttft=  1164ms total=  1479ms setup=  126ms passed=true 
+europe-west4 langchain #21 k08 ttft=  1793ms total=  2027ms setup=   42ms passed=true 
+europe-west4 eve       #21 k08 ttft=  1939ms total=  2141ms setup=  112ms passed=true 
+europe-west4 langchain #22 s01 ttft=  1878ms total=  2335ms setup=   42ms passed=false 
+europe-west4 eve       #22 s01 ttft=  3564ms total=  3934ms setup=   76ms passed=false 
+2026/12/03 22:00:35 INFO opened a text session session=01a23dec-70c9-7e28-9db1-cf99bb7e3e56
+europe-west4 stream    #22 s01 ttft=  1915ms total=  2322ms setup=  129ms passed=false 
+europe-west4 eve       #23 s02 ttft=  2448ms total=  2903ms setup=   75ms passed=true 
+2026/12/03 22:00:40 INFO opened a text session session=01a23dec-865d-7642-b521-4b60479c0afa
+europe-west4 stream    #23 s02 ttft=  1381ms total=  1753ms setup=  125ms passed=true 
+europe-west4 langchain #23 s02 ttft=  2012ms total=  2481ms setup=   84ms passed=true 
+2026/12/03 22:00:45 INFO opened a text session session=01a23dec-97dc-73e4-82cf-4c416e31e81a
+europe-west4 stream    #24 s03 ttft=  2303ms total=  2589ms setup=  126ms passed=false 
+europe-west4 langchain #24 s03 ttft=  2116ms total=  2659ms setup=   43ms passed=true 
+europe-west4 eve       #24 s03 ttft=  4667ms total=  5178ms setup=  116ms passed=true 
+europe-west4 langchain #25 s04 ttft=  2512ms total=  2902ms setup=   78ms passed=true 
+europe-west4 eve       #25 s04 ttft=  3627ms total=  3963ms setup=   75ms passed=true 
+2026/12/03 22:01:03 INFO opened a text session session=01a23dec-dddb-7d9d-8af9-e881596d51f7
+europe-west4 stream    #25 s04 ttft=  3906ms total=  4158ms setup=  131ms passed=true 
+europe-west4 eve       #26 s05 ttft=  4123ms total=  4439ms setup=  111ms passed=true 
+2026/12/03 22:01:12 INFO opened a text session session=01a23ded-00e4-7996-9d8d-1d407e895fd7
+europe-west4 stream    #26 s05 ttft=   981ms total=  1205ms setup=  130ms passed=true 
+europe-west4 langchain #26 s05 ttft=  1057ms total=  1310ms setup=   79ms passed=true 
+2026/12/03 22:01:15 INFO opened a text session session=01a23ded-0bae-718d-98e6-8abd1529e6df
+europe-west4 stream    #27 s06 ttft=  1085ms total=  1290ms setup=  125ms passed=true 
+europe-west4 langchain #27 s06 ttft=  2081ms total=  2469ms setup=   43ms passed=true 
+europe-west4 eve       #27 s06 ttft=  2680ms total=  3171ms setup=  113ms passed=true 
+europe-west4 langchain #28 k01 ttft=  1774ms total=  1937ms setup=   43ms passed=true 
+europe-west4 eve       #28 k01 ttft=  2374ms total=  2482ms setup=   77ms passed=true 
+2026/12/03 22:01:26 INFO opened a text session session=01a23ded-3a2e-7834-ba7d-856e276cef3c
+europe-west4 stream    #28 k01 ttft=  1087ms total=  1206ms setup=  136ms passed=true 
+europe-west4 eve       #29 k02 ttft=  2055ms total=  2388ms setup=   76ms passed=true 
+2026/12/03 22:01:30 INFO opened a text session session=01a23ded-4968-7d41-a225-ea9c9bb5f2f1
+europe-west4 stream    #29 k02 ttft=  1346ms total=  1711ms setup=  126ms passed=true 
+europe-west4 langchain #29 k02 ttft=  1496ms total=  1796ms setup=   78ms passed=true 
+2026/12/03 22:01:34 INFO opened a text session session=01a23ded-580b-7430-8571-c19d29af9226
+europe-west4 stream    #30 k03 ttft=  1386ms total=  1527ms setup=  124ms passed=true 
+europe-west4 langchain #30 k03 ttft=  1276ms total=  1472ms setup=   43ms passed=true 
+europe-west4 eve       #30 k03 ttft=  5924ms total=  6059ms setup=  113ms passed=true 
+europe-west4 langchain #31 k04 ttft=  1604ms total=  1778ms setup=   80ms passed=true 
+europe-west4 eve       #31 k04 ttft=  1713ms total=  1846ms setup=   77ms passed=true 
+2026/12/03 22:01:47 INFO opened a text session session=01a23ded-8c05-71e3-9c3e-c647f40bb072
+europe-west4 stream    #31 k04 ttft=  1296ms total=  1376ms setup=  128ms passed=true 
+europe-west4 eve       #32 k05 ttft=  1713ms total=  2104ms setup=   77ms passed=true 
+2026/12/03 22:01:51 INFO opened a text session session=01a23ded-9ac7-7664-9022-6ab5a8b5712a
+europe-west4 stream    #32 k05 ttft=  1077ms total=  1419ms setup=  128ms passed=true 
+europe-west4 langchain #32 k05 ttft=  1327ms total=  1853ms setup=   79ms passed=true 
+2026/12/03 22:01:55 INFO opened a text session session=01a23ded-a882-7868-8b9c-d5a2e6a8f3c9
+europe-west4 stream    #33 k06 ttft=  1639ms total=  1767ms setup=  124ms passed=true 
+europe-west4 langchain #33 k06 ttft=  1385ms total=  1569ms setup=   43ms passed=true 
+europe-west4 eve       #33 k06 ttft=  1700ms total=  1817ms setup=  111ms passed=true 
+europe-west4 langchain #34 k07 ttft=  1284ms total=  1498ms setup=   43ms passed=true 
+europe-west4 eve       #34 k07 ttft=  1846ms total=  2058ms setup=   78ms passed=true 
+2026/12/03 22:02:04 INFO opened a text session session=01a23ded-ccaf-7c17-bf7d-b4ab32222c4e
+europe-west4 stream    #34 k07 ttft=  3148ms total=  3345ms setup=  123ms passed=true 
+europe-west4 eve       #35 k08 ttft=  1876ms total=  2216ms setup=   76ms passed=true 
+2026/12/03 22:02:10 INFO opened a text session session=01a23ded-e38e-709f-b3bf-10304d8ce889
+europe-west4 stream    #35 k08 ttft=  1132ms total=  1382ms setup=  126ms passed=true 
+europe-west4 langchain #35 k08 ttft=  1646ms total=  1894ms setup=   78ms passed=true 
+2026/12/03 22:02:13 INFO opened a text session session=01a23ded-f148-7bf6-bf8b-93ee7baabc23
+europe-west4 stream    #36 s01 ttft=  2872ms total=  3258ms setup=  126ms passed=false 
+europe-west4 langchain #36 s01 ttft=  1934ms total=  2415ms setup=   43ms passed=false 
+europe-west4 eve       #36 s01 ttft=  3901ms total=  4626ms setup=  112ms passed=false 
+europe-west4 langchain #37 s02 ttft=  1998ms total=  2386ms setup=   84ms passed=true 
+europe-west4 eve       #37 s02 ttft=  3275ms total=  3701ms setup=   76ms passed=true 
+2026/12/03 22:02:30 INFO opened a text session session=01a23dee-33c4-732f-8872-829e3e8f2b74
+europe-west4 stream    #37 s02 ttft=  1527ms total=  1733ms setup=  126ms passed=true 
+europe-west4 eve       #38 s03 ttft=  4637ms total=  5194ms setup=   76ms passed=false 
+2026/12/03 22:02:38 INFO opened a text session session=01a23dee-501d-736d-ba1e-a5af104deb06
+europe-west4 stream    #38 s03 ttft=  1645ms total=  1817ms setup=  126ms passed=false 
+europe-west4 langchain #38 s03 ttft=  2968ms total=  3408ms setup=   77ms passed=false 
+2026/12/03 22:02:43 INFO opened a text session session=01a23dee-6577-724a-a30c-80b6663f74b7
+europe-west4 stream    #39 s04 ttft=  1458ms total=  1695ms setup=  128ms passed=true 
+europe-west4 langchain #39 s04 ttft=  2692ms total=  2940ms setup=   42ms passed=true 
+europe-west4 eve       #39 s04 ttft=  3597ms total=  4018ms setup=  116ms passed=true 
+europe-west4 langchain #40 s05 ttft=  1370ms total=  1817ms setup=   81ms passed=true 
+europe-west4 eve       #40 s05 ttft=  2543ms total=  2807ms setup=   77ms passed=true 
+2026/12/03 22:02:57 INFO opened a text session session=01a23dee-9ba9-7199-978c-4db7f581764c
+europe-west4 stream    #40 s05 ttft=  1130ms total=  1422ms setup=  128ms passed=true 
+europe-west4 eve       #41 s06 ttft=  1879ms total=  2093ms setup=   75ms passed=true 
+2026/12/03 22:03:01 INFO opened a text session session=01a23dee-aa8c-7208-8112-bd4cff4fe26d
+europe-west4 stream    #41 s06 ttft=  1005ms total=  1204ms setup=  126ms passed=true 
+europe-west4 langchain #41 s06 ttft=  2705ms total=  2965ms setup=   79ms passed=true 
+2026/12/03 22:03:05 INFO opened a text session session=01a23dee-bbc7-71cc-8863-257934bc97ce
+europe-west4 stream    #42 k01 ttft=  1045ms total=  1167ms setup=  123ms passed=true 
+europe-west4 langchain #42 k01 ttft=  1427ms total=  1595ms setup=   42ms passed=true 
+europe-west4 eve       #42 k01 ttft=  1987ms total=  2055ms setup=  112ms passed=true 
+europe-west4 langchain #43 k02 ttft=  1322ms total=  1666ms setup=   48ms passed=true 
+europe-west4 eve       #43 k02 ttft=  1996ms total=  2361ms setup=   76ms passed=true 
+2026/12/03 22:03:15 INFO opened a text session session=01a23dee-e07d-79e9-8771-a7069f6ee5b1
+europe-west4 stream    #43 k02 ttft=  1274ms total=  1601ms setup=  126ms passed=true 
+europe-west4 eve       #44 k03 ttft=  2450ms total=  2659ms setup=   77ms passed=true 
+2026/12/03 22:03:19 INFO opened a text session session=01a23dee-f249-7868-b6cc-04df0da92777
+europe-west4 stream    #44 k03 ttft=  1055ms total=  1172ms setup=  125ms passed=true 
+europe-west4 langchain #44 k03 ttft=  1387ms total=  1580ms setup=   78ms passed=true 
+2026/12/03 22:03:22 INFO opened a text session session=01a23dee-fdf9-7b1b-80e3-954475626f0a
+europe-west4 stream    #45 k04 ttft=  1103ms total=  1258ms setup=  123ms passed=true 
+europe-west4 langchain #45 k04 ttft=  1565ms total=  1749ms setup=   42ms passed=true 
+europe-west4 eve       #45 k04 ttft=  1792ms total=  1926ms setup=  113ms passed=true 
+europe-west4 langchain #46 k05 ttft=  1456ms total=  1723ms setup=   44ms passed=true 
+europe-west4 eve       #46 k05 ttft=  1915ms total=  2257ms setup=   75ms passed=true 
+2026/12/03 22:03:32 INFO opened a text session session=01a23def-22f2-7bba-a98a-87e09769e7cf
+europe-west4 stream    #46 k05 ttft=  1215ms total=  1563ms setup=  129ms passed=true 
+europe-west4 eve       #47 k06 ttft=  2353ms total=  2466ms setup=   76ms passed=true 
+2026/12/03 22:03:36 INFO opened a text session session=01a23def-33d9-7e30-85a2-8f6ee0357f16
+europe-west4 stream    #47 k06 ttft=  1206ms total=  1349ms setup=  125ms passed=true 
+europe-west4 langchain #47 k06 ttft=  1697ms total=  1885ms setup=   78ms passed=true 
+2026/12/03 22:03:39 INFO opened a text session session=01a23def-416b-7bc7-aa3c-33e07f6df995
+europe-west4 stream    #48 k07 ttft=   966ms total=  1181ms setup=  123ms passed=true 
+europe-west4 langchain #48 k07 ttft=  1198ms total=  1439ms setup=   43ms passed=true 
+europe-west4 eve       #48 k07 ttft=  1905ms total=  2081ms setup=  112ms passed=true 
+europe-west4 langchain #49 k08 ttft=  1329ms total=  1570ms setup=   45ms passed=true 
+europe-west4 eve       #49 k08 ttft=  1780ms total=  1986ms setup=   74ms passed=true 
+2026/12/03 22:03:48 INFO opened a text session session=01a23def-63d2-7052-a2a3-3b0f3c7df36c
+europe-west4 stream    #49 k08 ttft=  1062ms total=  1280ms setup=  128ms passed=true 
+europe-west4 langchain tcp p50=35.0ms http p50=36.5ms
+europe-west4 eve       tcp p50=34.9ms http p50=35.4ms
+europe-west4 stream    tcp p50=35.1ms http p50=36.8ms
