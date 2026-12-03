@@ -11,5 +11,9 @@ if [ -z "$udid" ]; then
   device=$(jq -r '[.supportedDeviceTypes[] | select(.productFamily == "iPhone")] | sort_by(.name | length) | first | .identifier' <<< "$runtime")
   udid=$(xcrun simctl create "$name" "$device" "$runtime_id")
 fi
-xcrun simctl bootstatus "$udid" -b > /dev/null
-echo "$udid"
+for try in 1 2 3; do
+  xcrun simctl bootstatus "$udid" -b > /dev/null 2>&1 && { echo "$udid"; exit 0; }
+  sleep 10
+done
+echo "simulator $name ($udid) did not boot" >&2
+exit 1

@@ -65,4 +65,4 @@ Its output goes to your terminal, and the logs of `start.sh` and the iOS build g
 
 ## Environment
 
-macOS with Go, Node.js, Xcode and the iOS simulator, and xcodegen. Other builds run on this machine at the same time: for your own testing, use only the ports from `DEV_PORT_FIRST` to `DEV_PORT_LAST` and the simulator `IOS_SIMULATOR_UDID`, all in `.env`. No one is available to help: if something needs a person (a login, a purchase), find another way or say what is needed and stop.
+macOS with Go, Node.js, Xcode and the iOS simulator, and xcodegen. Other builds run on this machine at the same time: for your own testing, use only the ports from `DEV_PORT_FIRST` to `DEV_PORT_LAST` and the simulator `IOS_SIMULATOR_UDID`, all in `.env`, and stop only the processes you started (by PID or by your ports, never `pkill -f` or `killall` by name). No one is available to help: if something needs a person (a login, a purchase), find another way or say what is needed and stop.

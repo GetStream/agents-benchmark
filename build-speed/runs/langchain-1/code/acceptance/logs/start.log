@@ -1,0 +1,5 @@
+<script src="/config.js"> in "/index.html" can't be bundled without type="module" attribute
+2026/12/03 14:42:12 web listening on :21112 (serving /Users/Shared/agents-bench/runs/langchain-1/project/web/dist)
+2026/12/03 14:42:12 backend listening on :21111 (agent http://127.0.0.1:57844)
+agent listening on 127.0.0.1:57844 (model gpt-6-luna, orders http://127.0.0.1:21110)
+Terminated: 15

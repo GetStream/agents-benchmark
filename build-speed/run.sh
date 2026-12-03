@@ -139,18 +139,5 @@ kill "$watcher" 2>/dev/null
 end_epoch=$(date +%s)
 echo "agent exited with $agent_exit" >> "$STATE/runner.log"
 
-# What the agent left running: its process group, and anything on the run's ports.
 kill -TERM -- "-$agent" 2>/dev/null
-for p in $(seq "$BASE" $((BASE + 9))); do
-  for pid in $(lsof -t -nP -iTCP:"$p" -sTCP:LISTEN 2>/dev/null); do
-    [ "$pid" != $$ ] && kill "$pid" 2>/dev/null
-  done
-done
-set -e
-if [ "$FRAMEWORK" = stream ]; then
-  "$HERE/stream-reset.sh" "$(jq -r .started "$STATE/run.json")" > "$STATE/stream-reset.log" 2>&1 || true
-fi
-
-"$HERE/summarize.sh" "$DIR" "$start_epoch" "$end_epoch" "$agent_exit" > "$STATE/timing.json"
-"$HERE/archive.sh" "$DIR" "$HERE/runs/$RUN"
-jq -c . "$STATE/timing.json"
+"$HERE/finish.sh" "$FRAMEWORK" "$N" "$start_epoch" "$end_epoch" "$agent_exit"
