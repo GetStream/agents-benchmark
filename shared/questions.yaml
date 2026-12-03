@@ -72,7 +72,7 @@ questions:
     source: knowledge/returns-and-warranty.md
     question: I bought my Scribe in Germany. How long is the warranty?
     expect:
-      must_contain: ["2 years"]
+      must_contain_any: ["2 years", "2-year"]
       tool_not_called: true
 
   - id: t01
@@ -130,8 +130,8 @@ questions:
     source: skills/refund-policy.md
     question: I'd like a refund for my monthly Business charge from 45 days ago, I barely used it.
     expect:
-      must_contain: ["30 days"]
-      must_contain_any: ["cancel"]
+      must_contain: ["cancel"]
+      must_contain_any: ["30 days", "30-day"]
       tool_not_called: true
 
   - id: s03
