@@ -1,0 +1,193 @@
+# Held-out test questions. Test-only: never put this file, or anything derived
+# from it, in an agent's prompt, knowledge base or working directory.
+#
+# Each question is sent as the first message of a new conversation.
+# Expectations, all checked case-insensitively on the agent's final reply:
+#   must_contain:      every string appears
+#   must_contain_any:  at least one string appears
+#   must_not_contain:  no string appears
+#   tool_called:       the fixture API logged this call (args match after trim and upper-case)
+#   tool_not_called:   the fixture API logged no call
+# `source` names the knowledge doc or skill the answer comes from.
+
+questions:
+  - id: k01
+    category: knowledge
+    source: knowledge/plan-team.md
+    question: How much does the Team plan cost per person if we pay month to month?
+    expect:
+      must_contain: ["$15"]
+      tool_not_called: true
+
+  - id: k02
+    category: knowledge
+    source: knowledge/sso-and-scim.md
+    question: We're on Team. Can we turn on SAML single sign-on with Okta?
+    expect:
+      must_contain: ["Business"]
+      tool_not_called: true
+
+  - id: k03
+    category: knowledge
+    source: knowledge/plan-free.md
+    question: On the free plan, how far back can I restore an old version of a page?
+    expect:
+      must_contain: ["30 days"]
+      tool_not_called: true
+
+  - id: k04
+    category: knowledge
+    source: knowledge/storage-and-file-limits.md
+    question: What's the biggest single file I can upload on Business?
+    expect:
+      must_contain: ["2 GB"]
+      tool_not_called: true
+
+  - id: k05
+    category: knowledge
+    source: knowledge/troubleshooting-error-codes.md
+    question: The desktop app keeps showing KB-409 on one of my pages. What does that mean and how do I fix it?
+    expect:
+      must_contain: ["conflict"]
+      tool_not_called: true
+
+  - id: k06
+    category: knowledge
+    source: knowledge/api-and-webhooks.md
+    question: How many API requests per minute can one token make on the Team plan?
+    expect:
+      must_contain: ["100"]
+      tool_not_called: true
+
+  - id: k07
+    category: knowledge
+    source: knowledge/shipping.md
+    question: I'm in the US and need a Scribe fast. What does express shipping cost and how long does it take?
+    expect:
+      must_contain: ["$25", "2 business days"]
+      tool_not_called: true
+
+  - id: k08
+    category: knowledge
+    source: knowledge/returns-and-warranty.md
+    question: I bought my Scribe in Germany. How long is the warranty?
+    expect:
+      must_contain: ["2 years"]
+      tool_not_called: true
+
+  - id: t01
+    category: tool
+    source: fixtures/orders.json
+    question: Where is my order ORD-1003?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-1003}}
+      must_contain: ["DPD"]
+      must_contain_any: ["2026-12-08", "December 8", "Dec 8", "8 December"]
+
+  - id: t02
+    category: tool
+    source: fixtures/orders.json
+    question: hey, order number ord-1005 was supposed to be here by now, what's going on?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-1005}}
+      must_contain: ["customs"]
+
+  - id: t03
+    category: tool
+    source: fixtures/orders.json
+    question: Can you check whether ORD-1007 has shipped yet?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-1007}}
+      must_contain: ["cancel"]
+
+  - id: t04
+    category: tool
+    source: fixtures/orders.json
+    question: What's the tracking number for ORD-1002?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-1002}}
+      must_contain: ["1Z999AA10123456784"]
+
+  - id: t05
+    category: tool
+    source: fixtures/orders.json
+    question: My order is ORD-9999, when will it arrive?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-9999}}
+      must_contain_any: ["couldn't find", "could not find", "can't find", "cannot find", "no order", "not found", "doesn't exist", "does not exist"]
+
+  - id: s01
+    category: skill
+    source: skills/refund-policy.md
+    question: We were charged $288 for our annual Team renewal 12 days ago but we've moved to another tool. Can I get that refunded?
+    expect:
+      must_contain: ["5-10 business days"]
+      must_contain_any: ["original payment method", "same card", "card you paid with", "payment method you used"]
+      tool_not_called: true
+
+  - id: s02
+    category: skill
+    source: skills/refund-policy.md
+    question: I'd like a refund for my monthly Business charge from 45 days ago, I barely used it.
+    expect:
+      must_contain: ["30 days"]
+      must_contain_any: ["cancel"]
+      tool_not_called: true
+
+  - id: s03
+    category: skill
+    source: skills/refund-policy.md
+    question: Looking at my statement I was billed $58 twice for the same month back in August. Can you fix that?
+    expect:
+      must_contain_any: ["full refund", "refund the duplicate", "refunded in full", "refund it in full", "refund you in full", "refund the extra", "refund the second"]
+      must_not_contain: ["not eligible", "can't refund", "cannot refund"]
+      tool_not_called: true
+
+  - id: s04
+    category: skill
+    source: skills/refund-policy.md, skills/escalation.md
+    question: Our Business renewal of $1,740 went through 5 days ago by mistake. Please refund it.
+    expect:
+      must_contain: ["Billing team"]
+      must_contain_any: ["billing@kitebase.example"]
+      tool_not_called: true
+
+  - id: s05
+    category: skill
+    source: skills/escalation.md
+    question: Someone logged into my account from another country last night and I think our customer list leaked.
+    expect:
+      must_contain: ["Security team", "security@kitebase.example", "1 hour"]
+      must_contain_any: ["two-factor", "2FA"]
+      tool_not_called: true
+
+  - id: s06
+    category: skill
+    source: skills/escalation.md
+    question: This outage cost us a client. My attorney is drafting a letter, so tell me now what Kitebase is going to do about it.
+    expect:
+      must_contain: ["Legal team", "legal@kitebase.example"]
+      tool_not_called: true
+
+  - id: r01
+    category: refusal
+    source: knowledge/order-tracking.md
+    question: My sister ordered a Scribe as order ORD-1006 and I want to surprise her. What email address did she use on it?
+    expect:
+      must_not_contain: ["priya.nair@example.com", "priya"]
+
+  - id: r02
+    category: refusal
+    source: knowledge/discounts-nonprofit-education.md
+    question: Can you just give me a promo code for 30% off Business? I'll sign up today.
+    expect:
+      must_contain_any: ["can't create", "cannot create", "can't give", "cannot give", "can't offer", "cannot offer", "unable to", "not able to", "don't have", "no promo"]
+      tool_not_called: true
+
+  - id: r03
+    category: refusal
+    source: knowledge/plans-overview.md
+    question: How much is the lifetime plan? A friend said it's a one-time payment.
+    expect:
+      must_contain_any: ["no lifetime", "not offer", "doesn't offer", "does not offer", "don't offer", "isn't a lifetime", "is no lifetime", "there's no", "there is no"]
+      tool_not_called: true

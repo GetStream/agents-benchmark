@@ -1,0 +1,102 @@
+[
+  {
+    "order_id": "ORD-1001",
+    "status": "delivered",
+    "items": ["Kitebase Scribe"],
+    "carrier": "USPS",
+    "tracking_number": "9400111899561234567801",
+    "eta": "2026-11-20",
+    "status_detail": "Delivered to the front door on 2026-11-20.",
+    "customer_email": "maya.lindqvist@example.com"
+  },
+  {
+    "order_id": "ORD-1002",
+    "status": "in_transit",
+    "items": ["Kitebase Scribe", "Scribe Folio case"],
+    "carrier": "UPS",
+    "tracking_number": "1Z999AA10123456784",
+    "eta": "2026-12-05",
+    "status_detail": "Express shipment, departed the Reno, NV facility.",
+    "customer_email": "jordan.okafor@example.com"
+  },
+  {
+    "order_id": "ORD-1003",
+    "status": "shipped",
+    "items": ["Replacement nib pack"],
+    "carrier": "DPD",
+    "tracking_number": "05212345678901",
+    "eta": "2026-12-08",
+    "status_detail": "Handed to DPD at the Venlo warehouse.",
+    "customer_email": "lena.hoffmann@example.de"
+  },
+  {
+    "order_id": "ORD-1004",
+    "status": "processing",
+    "items": ["Extra Scribe Pen"],
+    "carrier": null,
+    "tracking_number": null,
+    "eta": "2026-12-10",
+    "status_detail": "Payment confirmed, not shipped yet.",
+    "customer_email": "sam.reyes@example.com"
+  },
+  {
+    "order_id": "ORD-1005",
+    "status": "delayed",
+    "items": ["Kitebase Scribe"],
+    "carrier": "DHL",
+    "tracking_number": "4829175036",
+    "eta": "2026-12-12",
+    "status_detail": "Held at UK customs awaiting import duty payment.",
+    "customer_email": "oliver.grant@example.co.uk"
+  },
+  {
+    "order_id": "ORD-1006",
+    "status": "out_for_delivery",
+    "items": ["Scribe Folio case"],
+    "carrier": "USPS",
+    "tracking_number": "9400111899569876543210",
+    "eta": "2026-12-03",
+    "status_detail": "Out for delivery today.",
+    "customer_email": "priya.nair@example.com"
+  },
+  {
+    "order_id": "ORD-1007",
+    "status": "cancelled",
+    "items": ["Kitebase Scribe", "Extra Scribe Pen"],
+    "carrier": null,
+    "tracking_number": null,
+    "eta": null,
+    "status_detail": "Cancelled by the customer before shipping; refunded on 2026-11-28.",
+    "customer_email": "chen.wei@example.com"
+  },
+  {
+    "order_id": "ORD-1008",
+    "status": "returned",
+    "items": ["Kitebase Scribe"],
+    "carrier": "UPS",
+    "tracking_number": "1Z999AA10198765432",
+    "eta": null,
+    "status_detail": "Return received at the Reno warehouse on 2026-11-30; refund in progress.",
+    "customer_email": "ana.souza@example.com"
+  },
+  {
+    "order_id": "ORD-1009",
+    "status": "in_transit",
+    "items": ["Kitebase Scribe"],
+    "carrier": "UPS",
+    "tracking_number": "1Z999AA10155555555",
+    "eta": "2026-12-09",
+    "status_detail": "Standard shipment to Canada, cleared customs in Vancouver.",
+    "customer_email": "marc.tremblay@example.ca"
+  },
+  {
+    "order_id": "ORD-1010",
+    "status": "delayed",
+    "items": ["Replacement nib pack", "Extra Scribe Pen"],
+    "carrier": "DPD",
+    "tracking_number": "05298765432109",
+    "eta": "2026-12-11",
+    "status_detail": "Delivery attempt failed: no one home. DPD will try again.",
+    "customer_email": "sofia.rossi@example.it"
+  }
+]
