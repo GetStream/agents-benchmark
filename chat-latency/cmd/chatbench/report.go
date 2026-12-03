@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -96,6 +97,47 @@ func report(args []string) error {
 				fmt.Printf("| %s | %s | %.1f ms | %.1f ms | %.1f ms | %d |\n", measured.Region, name,
 					percentile(measured.TCPMs[name], 50), percentile(measured.TCPMs[name], 95), percentile(measured.HTTPMs[name], 50), len(measured.TCPMs[name]))
 			}
+		}
+	}
+	return nil
+}
+
+// rescore checks the saved replies of results files again with the current answer check
+// and rewrites their passed fields in place. Nothing is sent to an agent.
+func rescore(args []string) error {
+	flags := flag.NewFlagSet("rescore", flag.ExitOnError)
+	questionsPath := flags.String("questions", "../shared/questions.yaml", "shared/questions.yaml")
+	_ = flags.Parse(args)
+
+	questions, err := loadQuestions(*questionsPath, []string{"knowledge", "tool", "skill", "refusal"})
+	if err != nil {
+		return err
+	}
+	byID := map[string]Question{}
+	for _, question := range questions {
+		byID[question.ID] = question
+	}
+	for _, path := range flags.Args() {
+		records, err := readLines[Record](path)
+		if err != nil {
+			return err
+		}
+		var out bytes.Buffer
+		encoder := json.NewEncoder(&out)
+		for _, record := range records {
+			question, ok := byID[record.QuestionID]
+			if !ok {
+				return fmt.Errorf("%s: no question %q", path, record.QuestionID)
+			}
+			if record.Error == "" {
+				record.Passed = question.passed(record.Reply)
+			}
+			if err := encoder.Encode(record); err != nil {
+				return err
+			}
+		}
+		if err := os.WriteFile(path, out.Bytes(), 0o644); err != nil {
+			return err
 		}
 	}
 	return nil

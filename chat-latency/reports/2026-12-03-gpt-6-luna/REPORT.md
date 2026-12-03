@@ -10,12 +10,12 @@ Measured requests only (warmup left out). TTFT runs from sending the message to 
 
 | Region | Framework | Measured | Errors | Answer check passed | TTFT p50 | TTFT p95 | Total p50 | Total p95 | Session setup p50 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| us-west2 | Stream | 45 | 0 | 40/45 | 1387 ms | 2270 ms | 1607 ms | 2527 ms | 484 ms |
-| us-west2 | LangChain | 45 | 0 | 42/45 | 1510 ms | 2555 ms | 1788 ms | 2849 ms | 213 ms |
-| us-west2 | eve | 45 | 0 | 40/45 | 2146 ms | 5325 ms | 2412 ms | 5696 ms | 315 ms |
-| europe-west4 | Stream | 45 | 0 | 39/45 | 1189 ms | 2872 ms | 1419 ms | 3258 ms | 126 ms |
-| europe-west4 | LangChain | 45 | 0 | 41/45 | 1496 ms | 2901 ms | 1796 ms | 3343 ms | 45 ms |
-| europe-west4 | eve | 45 | 0 | 40/45 | 2041 ms | 4637 ms | 2361 ms | 5178 ms | 77 ms |
+| us-west2 | Stream | 45 | 0 | 43/45 | 1387 ms | 2270 ms | 1607 ms | 2527 ms | 484 ms |
+| us-west2 | LangChain | 45 | 0 | 45/45 | 1510 ms | 2555 ms | 1788 ms | 2849 ms | 213 ms |
+| us-west2 | eve | 45 | 0 | 43/45 | 2146 ms | 5325 ms | 2412 ms | 5696 ms | 315 ms |
+| europe-west4 | Stream | 45 | 0 | 42/45 | 1189 ms | 2872 ms | 1419 ms | 3258 ms | 126 ms |
+| europe-west4 | LangChain | 45 | 0 | 44/45 | 1496 ms | 2901 ms | 1796 ms | 3343 ms | 45 ms |
+| europe-west4 | eve | 45 | 0 | 43/45 | 2041 ms | 4637 ms | 2361 ms | 5178 ms | 77 ms |
 
 ### By category
 
@@ -34,16 +34,18 @@ The knowledge questions call the knowledge search tool, then answer; the skill q
 
 This is a sanity check on the final reply, using the `shared/questions.yaml` expectations. It is not a quality score. Both regions are counted together.
 
+**Rescored.** The first scoring rejected every s01 answer, which writes "5–10 business days" with an en dash against the expectation's hyphen. The check now normalizes dashes, quotes and spaces as build-speed's acceptance checker does, and all three frameworks were rescored from their saved replies (`chatbench rescore`, no rerun); only the 18 measured s01 results changed, all to passed.
+
 | Framework | Knowledge | Skill |
 | --- | ---: | ---: |
-| Stream | 54/54 | 25/36 |
-| LangChain | 54/54 | 29/36 |
-| eve | 54/54 | 26/36 |
+| Stream | 54/54 | 31/36 |
+| LangChain | 54/54 | 35/36 |
+| eve | 54/54 | 32/36 |
 
-All the misses are on two questions:
+Every remaining miss is s03 (a duplicate $58 charge from August, which the refund skill says is always refunded in full). Stream missed it 5 times, eve 4 times, LangChain once:
 
-- **s01 (refund of an annual renewal from 12 days ago): 6/6 misses for every framework.** All three answer correctly ("refund ... original payment method within 5–10 business days"). The model writes the range with an en dash, and the expectation `5-10 business days` has a hyphen, so the check rejects a correct answer. The expectation is unchanged here.
-- **s03 (a duplicate charge from August).** Stream missed it 5 times and eve 4 times; LangChain missed it once. Stream asks for the charge dates before refunding ("What were the dates of the two $58 charges?"). eve says the duplicate is refundable but sends the customer to support rather than refunding it.
+- **Stream** asks for the charge date instead of refunding ("What was the date of the duplicate $58 charge in August?"). The skill does say to ask for the date and amount when the customer has not given them; the customer gave only the month.
+- **eve** (3 of 4) and **LangChain** (1) say the duplicate is refundable but send the customer to support rather than refunding it. eve's fourth miss (us-west2 #24) says the duplicate "is refundable" and where the refund goes, but never says it will be refunded or refunded in full; it is the closest of the misses to a wording difference.
 
 ### Baselines
 
@@ -61,7 +63,7 @@ A framework's TTFT includes at least one client-to-VM round trip and at least tw
 ## Failures
 
 - **Errors: none.** There were 0 errors and 0 timeouts in 315 measured requests (3 frameworks × 2 regions × 45, plus 45 for the baseline).
-- **Answer check.** See above. Every miss is s01 (a check artifact) or s03.
+- **Answer check.** See above. After the s01 rescoring, every miss is s03.
 - **Smoke test.** Before the run, one LangChain request in the smoke test failed with `EOF` on `POST /threads`. LangGraph logged no error. `chatbench` had reused an idle connection that uvicorn's 5 s keep-alive was closing: about 6 s pass between two requests to one framework. The client now drops idle connections after 4 s, and there was no such failure in the run. No measured request was retried.
 - **RTT.** us-west2's "before" probes have a tail (p95 209 to 235 ms against a 154 ms p50) that the "after" probes don't. The p50 is the same.
 
