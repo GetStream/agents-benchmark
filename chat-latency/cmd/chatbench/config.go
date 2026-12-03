@@ -85,22 +85,29 @@ func loadQuestions(path string, categories []string) ([]Question, error) {
 	return kept, nil
 }
 
-// passed checks a reply against the question's expectations, case-insensitively. It is a
-// sanity check that a fast answer is also a real one, not the benchmark's metric.
+// normalizer folds the typographic forms a model writes into the ASCII ones the expectations
+// use. build-speed/acceptance normalizes with the same replacements.
+var normalizer = strings.NewReplacer("\u2019", "'", "\u2018", "'", "\u2013", "-", "\u2014", "-", "\u00a0", " ", "\u202f", " ")
+
+func normalize(s string) string { return strings.ToLower(normalizer.Replace(s)) }
+
+// passed checks a reply against the question's expectations, case-insensitively and with
+// dashes, quotes and spaces normalized. It is a sanity check that a fast answer is also a
+// real one, not the benchmark's metric.
 func (q Question) passed(reply string) bool {
-	reply = strings.ToLower(reply)
+	reply = normalize(reply)
 	for _, want := range q.Expect.MustContain {
-		if !strings.Contains(reply, strings.ToLower(want)) {
+		if !strings.Contains(reply, normalize(want)) {
 			return false
 		}
 	}
 	if len(q.Expect.MustContainAny) > 0 && !slices.ContainsFunc(q.Expect.MustContainAny, func(want string) bool {
-		return strings.Contains(reply, strings.ToLower(want))
+		return strings.Contains(reply, normalize(want))
 	}) {
 		return false
 	}
 	return !slices.ContainsFunc(q.Expect.MustNotContain, func(banned string) bool {
-		return strings.Contains(reply, strings.ToLower(banned))
+		return strings.Contains(reply, normalize(banned))
 	})
 }
 
