@@ -1,0 +1,10 @@
+{
+  "framework": "stream",
+  "n": 0,
+  "model": "claude-opus-5-5-medium",
+  "cap": "40m",
+  "started": "2026-12-03T21:11:09Z",
+  "benchmark_commit": "cb6e2f666d201df6686d20f04fd1c8a3b1c809c2",
+  "port_base": 21000,
+  "cursor_agent": "2026.09.08-6caf4ff"
+}

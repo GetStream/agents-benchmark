@@ -9,12 +9,14 @@ set -euo pipefail
 since=$1
 cd "$(mktemp -d)"
 
-for kind in Simulation ScheduledTask Skill RouterConfig AgentConfig; do
+for kind in AgentConfig Simulation ScheduledTask Skill RouterConfig; do
   ids=$(getstream agents api "List${kind}s" \
-    --jq "(if type == \"array\" then . else (.items // []) end) | .[] | select(.created_at >= \"$since\") | .id")
+    --jq "(if type == \"array\" then . else (.items // []) end) | .[] | select(.created_at >= \"$since\") | .id" | tr -d '"')
   for id in $ids; do
     if getstream agents api "Delete$kind" --id "$id" > /dev/null 2>&1; then
       echo "deleted $kind $id"
+    else
+      echo "could not delete $kind $id (already gone with its agent?)"
     fi
   done
 done

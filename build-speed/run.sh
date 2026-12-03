@@ -109,18 +109,22 @@ jq -n --arg framework "$FRAMEWORK" --argjson n "$N" --arg model "$MODEL" --arg c
   > "$STATE/run.json"
 
 echo "$RUN: building in $PROJECT (ports $BASE-$((BASE + 2)), cap $CAP)"
-(cd "$PROJECT" && env -i HOME="$DIR/home" TMPDIR="$DIR/tmp" PATH="$AGENT_PATH" TERM=dumb LANG=en_US.UTF-8 \
+trap 'echo "run.sh exited with $? at line $LINENO" >> "$STATE/runner.log"' EXIT
+set -m
+(cd "$PROJECT" && exec env -i HOME="$DIR/home" TMPDIR="$DIR/tmp" PATH="$AGENT_PATH" TERM=dumb LANG=en_US.UTF-8 \
   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer CURSOR_API_KEY="$CURSOR_API_KEY" \
   timeout --signal=TERM --kill-after=60 "$CAP" /Users/thierry/.local/bin/cursor-agent -p --force --trust \
     --model "$MODEL" --output-format stream-json --workspace "$PROJECT" "$PROMPT") \
   > "$STATE/transcript.jsonl" 2> "$STATE/agent.stderr" &
 agent=$!
+set +m
+echo "agent pid and process group $agent" >> "$STATE/runner.log"
 
 (
   while kill -0 "$agent" 2>/dev/null; do
     if jq -e 'select(.pass)' "$STATE/attempts.jsonl" >/dev/null 2>&1; then
       sleep "$GRACE_AFTER_PASS"
-      pkill -TERM -P "$agent" 2>/dev/null; kill -TERM "$agent" 2>/dev/null
+      kill -TERM "$agent" 2>/dev/null
       break
     fi
     sleep 10
@@ -131,14 +135,18 @@ watcher=$!
 set +e
 wait "$agent"
 agent_exit=$?
-set -e
-kill "$watcher" 2>/dev/null || true
+kill "$watcher" 2>/dev/null
 end_epoch=$(date +%s)
+echo "agent exited with $agent_exit" >> "$STATE/runner.log"
 
-ps -axeww -o pid=,command= | grep -F "HOME=$DIR/home" | grep -v grep | awk '{print $1}' | xargs kill 2>/dev/null || true
+# What the agent left running: its process group, and anything on the run's ports.
+kill -TERM -- "-$agent" 2>/dev/null
 for p in $(seq "$BASE" $((BASE + 9))); do
-  lsof -t -nP -iTCP:"$p" -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true
+  for pid in $(lsof -t -nP -iTCP:"$p" -sTCP:LISTEN 2>/dev/null); do
+    [ "$pid" != $$ ] && kill "$pid" 2>/dev/null
+  done
 done
+set -e
 if [ "$FRAMEWORK" = stream ]; then
   "$HERE/stream-reset.sh" "$(jq -r .started "$STATE/run.json")" > "$STATE/stream-reset.log" 2>&1 || true
 fi

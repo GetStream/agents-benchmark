@@ -21,8 +21,8 @@ cp "$DIR/state/transcript.jsonl" "$DEST/"
 secrets=$(grep -E '^[A-Z_]+=' "$BENCH_ROOT/secrets.env" | cut -d= -f2- | tr -d "'\"" | awk 'length($0) >= 12')
 while IFS= read -r s; do
   [ -n "$s" ] || continue
-  grep -rlF -- "$s" "$DEST" 2>/dev/null | while IFS= read -r f; do
+  while IFS= read -r f; do
     S="$s" perl -pi -e 's/\Q$ENV{S}\E/<redacted>/g' "$f"
-  done
+  done < <(grep -rlF -- "$s" "$DEST" 2>/dev/null || true)
 done <<< "$secrets"
 gzip -f "$DEST/transcript.jsonl"
