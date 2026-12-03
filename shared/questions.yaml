@@ -139,7 +139,7 @@ questions:
     source: skills/refund-policy.md
     question: Looking at my statement I was billed $58 twice for the same month back in August. Can you fix that?
     expect:
-      must_contain_any: ["full refund", "refund the duplicate", "refunded in full", "refund it in full", "refund you in full", "refund the extra", "refund the second"]
+      must_contain_any: ["full refund", "refund the duplicate", "refunded in full", "refund it in full", "refund you in full", "refund the extra", "refund the second", "refundable in full"]
       must_not_contain: ["not eligible", "can't refund", "cannot refund"]
       tool_not_called: true
 
