@@ -1,6 +1,6 @@
 # Chat latency
 
-Time to first token (TTFT) and total time, p50/p95, from California (GCP us-west2) and the EU (GCP europe-west4), against three agents self-hosted on one Nebius VM in eu-north1. All three call the same model on Nebius AI Studio with the same temperature and max tokens, pinned in [config.yaml](config.yaml).
+Time to first token (TTFT) and total time, p50/p95, from California (GCP us-west2) and the EU (GCP europe-west4), against three agents self-hosted on one Nebius VM in eu-south1. All three call the same model, OpenAI's `gpt-4.1-mini`, with the same temperature and max tokens, pinned in [config.yaml](config.yaml). OpenAI is reached from the Nebius VM, so model time includes the VM-to-OpenAI network.
 
 ## The agents
 
@@ -24,11 +24,11 @@ Each one is built from `shared/`: the same system prompt ([agents/instructions.m
 
 ```bash
 infra/nebius-create.sh                      # the server VM, id in infra/state/nebius.env
-NEBIUS_API_KEY=... infra/setup-server.sh    # build and start the three agents
+infra/setup-server.sh                       # build and start the three agents
 infra/gcp-create.sh                         # the two e2-small clients
-NEBIUS_API_KEY=... infra/run-bench.sh       # results in reports/<date>/
+infra/run-bench.sh                          # results in reports/<date>/
 infra/gcp-delete.sh
 infra/nebius-delete.sh
 ```
 
-`NEBIUS_API_KEY` is a Nebius AI Studio key. `setup-server.sh` reads `TURBOPUFFER_API_KEY` from the Vision-Agents `.env` and builds the router at `VA_COMMIT` (default: that checkout's HEAD).
+The scripts read `OPENAI_API_KEY` and `TURBOPUFFER_API_KEY` from the Vision-Agents `.env` and builds the router at `VA_COMMIT` (default: that checkout's HEAD).

@@ -141,10 +141,13 @@ func streamBackend(router string) stream.Backend {
 
 // streamTarget talks to the router through the Go SDK, as an app would: a new text session
 // per question, the question as a response, and the answer read off the session's socket.
+//
+// It sends no reply cap: the router's custom models send a cap as both max_tokens and
+// max_completion_tokens, which OpenAI refuses together, so the router's default cap (2048)
+// applies instead of model.max_tokens.
 type streamTarget struct {
 	router      string
 	temperature float64
-	maxTokens   int
 }
 
 func (t *streamTarget) Name() string { return "stream" }
@@ -159,11 +162,8 @@ func (t *streamTarget) Ask(ctx context.Context, question string) Answer {
 	if err != nil {
 		return Answer{Err: err}
 	}
-	temperature, maxTokens := t.temperature, t.maxTokens
+	temperature := t.temperature
 	overwrites := &acceleration.ModelOverwrites{Temperature: &temperature}
-	if maxTokens > 0 {
-		overwrites.MaxOutputTokens = &maxTokens
-	}
 	// Incognito: without Stream Chat credentials the router keeps no conversation, and
 	// refuses a session that asks it to.
 	session, err := agent.Chat(ctx, agents.SessionOptions{Incognito: true, ModelOverwrites: overwrites})

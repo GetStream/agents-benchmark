@@ -5,7 +5,7 @@
 #   direct.jsonl  the model alone, no tools, streamed from the Nebius VM
 # Then renders REPORT.md's tables into reports/<date>/tables.md.
 #
-#   NEBIUS_API_KEY=... infra/run-bench.sh
+#   infra/run-bench.sh    (OPENAI_API_KEY from the environment or the Vision-Agents .env)
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -15,7 +15,7 @@ repo="$(cd "$bench/.." && pwd)"
 source "$here/state/nebius.env"
 # shellcheck disable=SC1091
 source "$here/state/gcp.env"
-: "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (Nebius AI Studio key)}"
+: "${OPENAI_API_KEY:=$(grep '^OPENAI_API_KEY=' "${VISION_AGENTS:-$HOME/workspace/Vision-Agents}/.env" | cut -d= -f2-)}"
 out="$bench/reports/${REPORT_DATE:-$(date -u +%F)}"
 mkdir -p "$out"
 
@@ -44,7 +44,7 @@ done
 
 ssh "bench@$NEBIUS_IP" "mkdir -p ~/direct-baseline"
 scp "$repo/shared/questions.yaml" "bench@$NEBIUS_IP:direct-baseline/"
-ssh "bench@$NEBIUS_IP" "cd ~/direct-baseline && NEBIUS_API_KEY='$NEBIUS_API_KEY' ~/bench/chat-latency/bin/chatbench direct \
+ssh "bench@$NEBIUS_IP" "cd ~/direct-baseline && OPENAI_API_KEY='$OPENAI_API_KEY' ~/bench/chat-latency/bin/chatbench direct \
   -config ~/bench/chat-latency/config.yaml -instructions ~/bench/chat-latency/agents/instructions.md \
   -questions questions.yaml -out direct.jsonl"
 scp "bench@$NEBIUS_IP:direct-baseline/direct.jsonl" "$out/direct.jsonl"

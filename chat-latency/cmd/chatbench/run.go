@@ -67,7 +67,7 @@ func run(args []string) error {
 		return err
 	}
 	all := map[string]Target{
-		"stream":    &streamTarget{router: fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream), temperature: config.Model.Temperature, maxTokens: config.Model.MaxTokens},
+		"stream":    &streamTarget{router: fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream), temperature: config.Model.Temperature},
 		"langchain": &langchainTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.LangChain)},
 		"eve":       &eveTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.Eve)},
 	}

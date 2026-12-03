@@ -6,7 +6,8 @@
 #   - eve: `eve build`, then `eve start` as a systemd unit
 # Only shared/knowledge and shared/skills go to the VM, never shared/questions.yaml.
 #
-#   NEBIUS_API_KEY=... VISION_AGENTS=~/workspace/Vision-Agents infra/setup-server.sh
+#   VISION_AGENTS=~/workspace/Vision-Agents infra/setup-server.sh
+# OPENAI_API_KEY and TURBOPUFFER_API_KEY come from the environment or the Vision-Agents .env.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -16,9 +17,9 @@ repo="$(cd "$bench/.." && pwd)"
 source "$here/state/nebius.env"
 vision_agents="${VISION_AGENTS:-$HOME/workspace/Vision-Agents}"
 va_commit="${VA_COMMIT:-$(git -C "$vision_agents" rev-parse HEAD)}"
-: "${NEBIUS_API_KEY:?NEBIUS_API_KEY must be set (Nebius AI Studio key)}"
+: "${OPENAI_API_KEY:=$(grep '^OPENAI_API_KEY=' "$vision_agents/.env" | cut -d= -f2-)}"
 : "${TURBOPUFFER_API_KEY:=$(grep '^TURBOPUFFER_API_KEY=' "$vision_agents/.env" | cut -d= -f2-)}"
-export NEBIUS_API_KEY
+export OPENAI_API_KEY
 
 ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
 remote() { ssh "${ssh_opts[@]}" "bench@$NEBIUS_IP" "$@"; }
@@ -36,10 +37,13 @@ rsync -a --exclude node_modules --exclude .venv --exclude .eve --exclude .output
   "$bench/" "$stage/bench/chat-latency/"
 git -C "$vision_agents" archive "$va_commit" acceleration | tar -x -C "$stage/vision-agents"
 (cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$stage/bench/chat-latency/bin/chatbench" ./cmd/chatbench)
-rsync -az --delete -e "ssh ${ssh_opts[*]}" "$stage/" "bench@$NEBIUS_IP:/home/bench/"
+for dir in bench vision-agents; do
+  rsync -az --delete --exclude router.env --exclude .env --exclude node_modules --exclude .venv \
+    --exclude .eve --exclude .output --exclude .langgraph_api \
+    -e "ssh ${ssh_opts[*]}" "$stage/$dir/" "bench@$NEBIUS_IP:/home/bench/$dir/"
+done
 
 agent_env="$(cd "$bench" && go run ./cmd/chatbench env -config config.yaml)"
-kek="$(openssl rand -hex 32)"
 
 remote bash -s <<EOF
 set -euo pipefail
@@ -47,8 +51,10 @@ cd /home/bench/bench/chat-latency
 echo "$va_commit" > VISION_AGENTS_COMMIT
 bash agents/prepare.sh
 
+kek="\$(grep -s '^ROUTER_DEV_KEK=' agents/stream/router.env | cut -d= -f2 || true)"
+kek="\${kek:-\$(openssl rand -hex 32)}"
 cat > agents/stream/router.env <<ENV
-ROUTER_DEV_KEK=$kek
+ROUTER_DEV_KEK=\$kek
 ROUTER_PUBLIC_URL=http://$NEBIUS_IP:8080
 TURBOPUFFER_API_KEY=$TURBOPUFFER_API_KEY
 TURBOPUFFER_REGION=gcp-europe-west3
@@ -61,7 +67,7 @@ cp agents/langchain/.env agents/eve/.env
 
 (cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
 until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
-NEBIUS_API_KEY='$NEBIUS_API_KEY' ./bin/chatbench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
+OPENAI_API_KEY='$OPENAI_API_KEY' ./bin/chatbench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
 
 (cd agents/langchain && ~/.local/bin/uv sync --frozen 2>/dev/null || ~/.local/bin/uv sync)
 (cd agents/eve && npm ci && npx eve build)
@@ -94,7 +100,8 @@ Restart=always
 WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
-sudo systemctl enable --now chatbench-langchain chatbench-eve
+sudo systemctl enable chatbench-langchain chatbench-eve
+sudo systemctl restart chatbench-langchain chatbench-eve
 until curl -s -o /dev/null http://127.0.0.1:2024/ok; do sleep 2; done
 until curl -s -o /dev/null http://127.0.0.1:3000/eve/v1/health; do sleep 2; done
 echo "all three agents are up"

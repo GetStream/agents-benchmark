@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Creates the server VM on Nebius: eu-north1, cpu-d3 8 vCPU / 32 GB, Ubuntu 24.04, a public
+# Creates the server VM on Nebius: eu-south1, cpu-d3 8 vCPU / 32 GB, Ubuntu 24.04, a public
 # IP, Docker, Node 24 and uv. Writes its id and address to infra/state/nebius.env.
 #
 #   NEBIUS_PROJECT=project-... infra/nebius-create.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-project="${NEBIUS_PROJECT:-project-e00n9w6apr00wmxwj0021p}"
+project="${NEBIUS_PROJECT:-project-e07dqta2ma00vwvhd92038}"
 name="${NEBIUS_VM_NAME:-chatbench-server}"
 ssh_key="${SSH_PUBLIC_KEY:-$HOME/.ssh/id_ed25519.pub}"
 nebius="${NEBIUS:-nebius}"

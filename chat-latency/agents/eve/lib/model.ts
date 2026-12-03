@@ -6,9 +6,12 @@ function env(name: string): string {
   return value;
 }
 
-// The Nebius AI Studio endpoint, through the AI SDK's OpenAI-compatible provider.
+// The model's endpoint (config.yaml's model.base_url), through the AI SDK's
+// OpenAI-compatible provider.
 export const host = createOpenAICompatible({
-  name: "nebius",
+  // Not "openai": the provider would then send eve's OpenAI-only options
+  // (promptCacheKey, safetyIdentifier) as raw body fields, which OpenAI refuses.
+  name: "chatbench",
   baseURL: env("CHATBENCH_MODEL_BASE_URL"),
   apiKey: env("CHATBENCH_MODEL_API_KEY"),
   includeUsage: true,

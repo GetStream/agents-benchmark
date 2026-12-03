@@ -1,18 +1,19 @@
-# One spec for all three frameworks. Every agent reads its model settings from here (the
-# Stream setup sends them to the router, the LangGraph graph and the eve agent read them
-# from the environment that infra/setup-server.sh writes from this file).
+# One spec for all three frameworks. The LangGraph graph and the eve agent read the model
+# settings from the environment that infra/setup-server.sh writes from this file;
+# `chatbench stream-setup` registers the model on the router as custom/kitebase, and
+# chatbench sends Stream's temperature with each session (max_tokens: see streamTarget).
 model:
-  # Nebius AI Studio (Token Factory), OpenAI-compatible.
-  base_url: https://api.tokenfactory.nebius.com/v1
-  name: meta-llama/Llama-3.3-70B-Instruct
-  api_key_env: NEBIUS_API_KEY
+  # OpenAI, reached from the Nebius VM: model time includes the VM-to-OpenAI network.
+  base_url: https://api.openai.com/v1
+  name: gpt-4.1-mini
+  api_key_env: OPENAI_API_KEY
   temperature: 0
   max_tokens: 512
 
 # LangChain's vector store and eve's search tool embed with this model, on the same host.
 # Stream's knowledge base ranks with BM25 on turbopuffer and embeds nothing.
 embedding:
-  name: Qwen/Qwen3-Embedding-8B
+  name: text-embedding-3-small
   top_k: 4
 
 # Ports on the Nebius VM.
