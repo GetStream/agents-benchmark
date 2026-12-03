@@ -1,0 +1,70 @@
+{
+  "label": "single-node-r2",
+  "target": "https://accelerate-benchmark.gcp.stream-io-api.com",
+  "models": {
+    "stt": "mock/mock-stt",
+    "tts": "mock/mock-tts",
+    "llm": "mock/mock-llm"
+  },
+  "started_at": "2026-12-03T22:20:31.670608187Z",
+  "hold_s": 120,
+  "steps": [
+    {
+      "agents": 1,
+      "sessions": 1,
+      "joined": 1,
+      "turns": 14,
+      "answered": 1,
+      "session_ms": {
+        "count": 1,
+        "p50": 572.246,
+        "p95": 572.246,
+        "p99": 572.246,
+        "max": 572.246
+      },
+      "track_ms": {
+        "count": 1,
+        "p50": 470.963,
+        "p95": 470.963,
+        "p99": 470.963,
+        "max": 470.963
+      },
+      "reply_ms": {
+        "count": 1,
+        "p50": 1739.854,
+        "p95": 1739.854,
+        "p99": 1739.854,
+        "max": 1739.854
+      },
+      "gap_ms": {
+        "count": 1,
+        "p50": 21.026,
+        "p95": 21.026,
+        "p99": 21.026,
+        "max": 21.026
+      },
+      "audio": {
+        "replies": 1,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 82,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 51,
+        "memory_mib": 205,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.00382483237209329,
+        "cores": 16
+      },
+      "broke": "13 of 14 turns went unanswered"
+    }
+  ],
+  "held": 0,
+  "broke": "13 of 14 turns went unanswered"
+}

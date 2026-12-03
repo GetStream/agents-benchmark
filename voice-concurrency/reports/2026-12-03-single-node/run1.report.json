@@ -1,0 +1,560 @@
+{
+  "label": "single-node-r1",
+  "target": "https://accelerate-benchmark.gcp.stream-io-api.com",
+  "models": {
+    "stt": "mock/mock-stt",
+    "tts": "mock/mock-tts",
+    "llm": "mock/mock-llm"
+  },
+  "started_at": "2026-12-03T21:53:41.690200823Z",
+  "hold_s": 120,
+  "steps": [
+    {
+      "agents": 1,
+      "sessions": 1,
+      "joined": 1,
+      "turns": 10,
+      "answered": 10,
+      "session_ms": {
+        "count": 1,
+        "p50": 510.636,
+        "p95": 510.636,
+        "p99": 510.636,
+        "max": 510.636
+      },
+      "track_ms": {
+        "count": 1,
+        "p50": 445.692,
+        "p95": 445.692,
+        "p99": 445.692,
+        "max": 445.692
+      },
+      "reply_ms": {
+        "count": 10,
+        "p50": 1758.841,
+        "p95": 1760.083,
+        "p99": 1760.083,
+        "max": 1760.083
+      },
+      "gap_ms": {
+        "count": 10,
+        "p50": 40.854,
+        "p95": 41.121,
+        "p99": 41.121,
+        "max": 41.121
+      },
+      "audio": {
+        "replies": 9,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 738,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 54,
+        "memory_mib": 112,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.003907715494799784,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 2,
+      "sessions": 2,
+      "joined": 2,
+      "turns": 19,
+      "answered": 19,
+      "session_ms": {
+        "count": 2,
+        "p50": 620.11,
+        "p95": 822.321,
+        "p99": 822.321,
+        "max": 822.321
+      },
+      "track_ms": {
+        "count": 2,
+        "p50": 537.493,
+        "p95": 659.62,
+        "p99": 659.62,
+        "max": 659.62
+      },
+      "reply_ms": {
+        "count": 19,
+        "p50": 1739.613,
+        "p95": 1740.384,
+        "p99": 1740.384,
+        "max": 1740.384
+      },
+      "gap_ms": {
+        "count": 19,
+        "p50": 21.121,
+        "p95": 40.42,
+        "p99": 40.42,
+        "max": 40.42
+      },
+      "audio": {
+        "replies": 18,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 1476,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 82,
+        "memory_mib": 123,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.007259291463540291,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 4,
+      "sessions": 4,
+      "joined": 4,
+      "turns": 40,
+      "answered": 40,
+      "session_ms": {
+        "count": 4,
+        "p50": 491.174,
+        "p95": 596.337,
+        "p99": 596.337,
+        "max": 596.337
+      },
+      "track_ms": {
+        "count": 4,
+        "p50": 516.051,
+        "p95": 556.25,
+        "p99": 556.25,
+        "max": 556.25
+      },
+      "reply_ms": {
+        "count": 40,
+        "p50": 1739.654,
+        "p95": 1740.523,
+        "p99": 1760.043,
+        "max": 1760.043
+      },
+      "gap_ms": {
+        "count": 40,
+        "p50": 40.152,
+        "p95": 40.895,
+        "p99": 60.096,
+        "max": 60.096
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 34.08975956047449,
+        "windows": 2957,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 128,
+        "memory_mib": 134,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.012729785888045903,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 8,
+      "sessions": 8,
+      "joined": 8,
+      "turns": 80,
+      "answered": 80,
+      "session_ms": {
+        "count": 8,
+        "p50": 363.728,
+        "p95": 493.698,
+        "p99": 493.698,
+        "max": 493.698
+      },
+      "track_ms": {
+        "count": 8,
+        "p50": 606.016,
+        "p95": 724.077,
+        "p99": 724.077,
+        "max": 724.077
+      },
+      "reply_ms": {
+        "count": 80,
+        "p50": 1739.842,
+        "p95": 1740.56,
+        "p99": 1760.51,
+        "max": 1760.51
+      },
+      "gap_ms": {
+        "count": 80,
+        "p50": 40.594,
+        "p95": 41.195,
+        "p99": 59.881,
+        "max": 59.881
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 35.26729785963592,
+        "windows": 2969,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 192,
+        "memory_mib": 151,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.022023719610953438,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 16,
+      "sessions": 16,
+      "joined": 16,
+      "turns": 160,
+      "answered": 160,
+      "session_ms": {
+        "count": 16,
+        "p50": 374.891,
+        "p95": 670.64,
+        "p99": 670.64,
+        "max": 670.64
+      },
+      "track_ms": {
+        "count": 16,
+        "p50": 703.223,
+        "p95": 786.354,
+        "p99": 786.354,
+        "max": 786.354
+      },
+      "reply_ms": {
+        "count": 160,
+        "p50": 1739.698,
+        "p95": 1759.677,
+        "p99": 1760.153,
+        "max": 1760.607
+      },
+      "gap_ms": {
+        "count": 160,
+        "p50": 40.387,
+        "p95": 41.159,
+        "p99": 41.322,
+        "max": 41.479
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 35.53395442316264,
+        "windows": 2980,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 321,
+        "memory_mib": 191,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.03915877156699332,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 32,
+      "sessions": 32,
+      "joined": 32,
+      "turns": 320,
+      "answered": 320,
+      "session_ms": {
+        "count": 32,
+        "p50": 348.823,
+        "p95": 476.186,
+        "p99": 511.035,
+        "max": 511.035
+      },
+      "track_ms": {
+        "count": 32,
+        "p50": 773.808,
+        "p95": 794.934,
+        "p99": 799.722,
+        "max": 799.722
+      },
+      "reply_ms": {
+        "count": 320,
+        "p50": 1739.609,
+        "p95": 1759.139,
+        "p99": 1759.967,
+        "max": 1760.362
+      },
+      "gap_ms": {
+        "count": 320,
+        "p50": 40.352,
+        "p95": 41.135,
+        "p99": 41.325,
+        "max": 59.939
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 35.80337247550069,
+        "windows": 3019,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 517,
+        "memory_mib": 269,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.06687400888624906,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 64,
+      "sessions": 64,
+      "joined": 64,
+      "turns": 640,
+      "answered": 640,
+      "session_ms": {
+        "count": 64,
+        "p50": 345.257,
+        "p95": 411.386,
+        "p99": 493.101,
+        "max": 493.101
+      },
+      "track_ms": {
+        "count": 64,
+        "p50": 781.884,
+        "p95": 791.706,
+        "p99": 795.029,
+        "max": 795.029
+      },
+      "reply_ms": {
+        "count": 640,
+        "p50": 1739.316,
+        "p95": 1740.561,
+        "p99": 1759.748,
+        "max": 1760.645
+      },
+      "gap_ms": {
+        "count": 640,
+        "p50": 40.155,
+        "p95": 41.107,
+        "p99": 41.338,
+        "max": 42.18
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 3085,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 839,
+        "memory_mib": 402,
+        "restarts": 0,
+        "readings": 13
+      },
+      "host": {
+        "busy": 0.12463318068559374,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 128,
+      "sessions": 128,
+      "joined": 128,
+      "turns": 1280,
+      "answered": 1280,
+      "session_ms": {
+        "count": 128,
+        "p50": 349.11,
+        "p95": 398.848,
+        "p99": 590.035,
+        "max": 783.674
+      },
+      "track_ms": {
+        "count": 128,
+        "p50": 776.719,
+        "p95": 792.154,
+        "p99": 794.76,
+        "max": 795.34
+      },
+      "reply_ms": {
+        "count": 1280,
+        "p50": 1739.543,
+        "p95": 1740.116,
+        "p99": 1759.86,
+        "max": 1799.746
+      },
+      "gap_ms": {
+        "count": 1280,
+        "p50": 40.14,
+        "p95": 43.442,
+        "p99": 60.585,
+        "max": 80.504
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 3208,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 1455,
+        "memory_mib": 636,
+        "restarts": 0,
+        "readings": 14
+      },
+      "host": {
+        "busy": 0.22926112766961976,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 256,
+      "sessions": 256,
+      "joined": 256,
+      "turns": 2553,
+      "answered": 2553,
+      "session_ms": {
+        "count": 256,
+        "p50": 355.84,
+        "p95": 572.88,
+        "p99": 675.356,
+        "max": 903.976
+      },
+      "track_ms": {
+        "count": 256,
+        "p50": 778.621,
+        "p95": 817.661,
+        "p99": 1169.765,
+        "max": 1231.198
+      },
+      "reply_ms": {
+        "count": 2553,
+        "p50": 1759.94,
+        "p95": 1859.928,
+        "p99": 1919.984,
+        "max": 2060.028
+      },
+      "gap_ms": {
+        "count": 2553,
+        "p50": 119.965,
+        "p95": 220.067,
+        "p99": 299.62,
+        "max": 320.129
+      },
+      "audio": {
+        "replies": 40,
+        "snr_p50_db": 36.00663334366557,
+        "snr_min_db": 36.00663334366557,
+        "windows": 3280,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "router": {
+        "milli_cpu": 2608,
+        "memory_mib": 829,
+        "restarts": 0,
+        "readings": 14
+      },
+      "host": {
+        "busy": 0.4372450962249034,
+        "cores": 16
+      }
+    },
+    {
+      "agents": 512,
+      "sessions": 512,
+      "joined": 377,
+      "turns": 7857,
+      "answered": 5556,
+      "session_ms": {
+        "count": 390,
+        "p50": 363.992,
+        "p95": 23012.38,
+        "p99": 61241.461,
+        "max": 89449.397
+      },
+      "track_ms": {
+        "count": 377,
+        "p50": 777.681,
+        "p95": 1916.405,
+        "p99": 8367.534,
+        "max": 8948.946
+      },
+      "reply_ms": {
+        "count": 5556,
+        "p50": 1059.828,
+        "p95": 4419.788,
+        "p99": 5599.814,
+        "max": 6020.189
+      },
+      "gap_ms": {
+        "count": 4983,
+        "p50": 180.269,
+        "p95": 620.129,
+        "p99": 699.988,
+        "max": 720.376
+      },
+      "audio": {
+        "replies": 44,
+        "snr_p50_db": 35.50591219300327,
+        "snr_min_db": 34.08975956047449,
+        "windows": 747,
+        "glitches": 0,
+        "dropouts": 0
+      },
+      "dropped_frames": 0,
+      "errors": {
+        "agent.track": 13,
+        "session.create": 122
+      },
+      "router": {
+        "milli_cpu": 3460,
+        "memory_mib": 993,
+        "restarts": 0,
+        "readings": 15
+      },
+      "host": {
+        "busy": 0.574451296622215,
+        "cores": 16
+      },
+      "broke": "135 of 512 conversations never got the agent onto the call"
+    }
+  ],
+  "held": 256,
+  "broke": "135 of 512 conversations never got the agent onto the call"
+}
