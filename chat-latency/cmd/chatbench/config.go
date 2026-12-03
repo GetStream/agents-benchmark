@@ -18,6 +18,7 @@ type Config struct {
 		APIKeyEnv   string  `yaml:"api_key_env"`
 		Temperature float64 `yaml:"temperature"`
 		MaxTokens   int     `yaml:"max_tokens"`
+		Reasoning   string  `yaml:"reasoning_effort"`
 	} `yaml:"model"`
 	Embedding struct {
 		Name string `yaml:"name"`
@@ -123,6 +124,7 @@ func printEnv(args []string) error {
 	fmt.Printf("CHATBENCH_MODEL_NAME=%s\n", config.Model.Name)
 	fmt.Printf("CHATBENCH_TEMPERATURE=%g\n", config.Model.Temperature)
 	fmt.Printf("CHATBENCH_MAX_TOKENS=%d\n", config.Model.MaxTokens)
+	fmt.Printf("CHATBENCH_REASONING_EFFORT=%s\n", config.Model.Reasoning)
 	fmt.Printf("CHATBENCH_EMBEDDING_MODEL=%s\n", config.Embedding.Name)
 	fmt.Printf("CHATBENCH_TOP_K=%d\n", config.Embedding.TopK)
 	fmt.Println("LANGSMITH_TRACING=false")

@@ -1,14 +1,18 @@
 # One spec for all three frameworks. The LangGraph graph and the eve agent read the model
-# settings from the environment that infra/setup-server.sh writes from this file;
-# `chatbench stream-setup` registers the model on the router as custom/kitebase, and
-# chatbench sends Stream's temperature with each session (max_tokens: see streamTarget).
+# settings from the environment that infra/setup-server.sh writes from this file. Stream's
+# agent.yaml names the same model on the router's built-in provider (openai/<name>), and
+# chatbench sends it the temperature and max tokens with each session.
 model:
   # OpenAI, reached from the Nebius VM: model time includes the VM-to-OpenAI network.
   base_url: https://api.openai.com/v1
-  name: gpt-4.1-mini
+  name: gpt-6-luna
   api_key_env: OPENAI_API_KEY
   temperature: 0
+  # Sent as max_completion_tokens: gpt-6-luna refuses max_tokens.
   max_tokens: 512
+  # gpt-6-luna refuses function tools on /v1/chat/completions at any other effort. The
+  # router's provider asks for none by default, so Stream is sent nothing.
+  reasoning_effort: none
 
 # LangChain's vector store and eve's search tool embed with this model, on the same host.
 # Stream's knowledge base ranks with BM25 on turbopuffer and embeds nothing.

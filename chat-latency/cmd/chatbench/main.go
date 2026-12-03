@@ -4,7 +4,7 @@
 //	chatbench rtt    -host 1.2.3.4 -region us-west2 -out rtt.json
 //	chatbench run    -host 1.2.3.4 -region us-west2 -out results.jsonl
 //	chatbench direct -region nebius-vm -out direct.jsonl
-//	chatbench report -dir reports/2026-12-03
+//	chatbench report -dir reports/<date>
 //	chatbench env    > agents/langchain/.env
 package main
 

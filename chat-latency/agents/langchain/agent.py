@@ -79,6 +79,7 @@ model = ChatOpenAI(
     api_key=API_KEY,
     temperature=float(os.environ["CHATBENCH_TEMPERATURE"]),
     max_tokens=int(os.environ["CHATBENCH_MAX_TOKENS"]) or None,
+    reasoning_effort=os.environ["CHATBENCH_REASONING_EFFORT"],
     streaming=True,
 )
 

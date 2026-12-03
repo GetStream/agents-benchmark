@@ -1,6 +1,6 @@
 # Chat latency
 
-Time to first token (TTFT) and total time, p50/p95, from California (GCP us-west2) and the EU (GCP europe-west4), against three agents self-hosted on one Nebius VM in eu-south1. All three call the same model, OpenAI's `gpt-4.1-mini`, with the same temperature and max tokens, pinned in [config.yaml](config.yaml). OpenAI is reached from the Nebius VM, so model time includes the VM-to-OpenAI network.
+Time to first token (TTFT) and total time, p50/p95, from California (GCP us-west2) and the EU (GCP europe-west4), against three agents self-hosted on one Nebius VM in eu-south1. All three call the same model, OpenAI's `gpt-6-luna`, with the same temperature, max tokens and reasoning effort, pinned in [config.yaml](config.yaml). OpenAI is reached from the Nebius VM, so model time includes the VM-to-OpenAI network.
 
 ## The agents
 

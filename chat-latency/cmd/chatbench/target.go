@@ -62,4 +62,6 @@ func lines(response *http.Response, each func(line string) (done bool, err error
 	return scanner.Err()
 }
 
-var httpClient = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16, IdleConnTimeout: 90 * time.Second}}
+// httpClient drops an idle connection after 4 s, before uvicorn's 5 s keep-alive closes it on
+// the LangGraph side: a request written into a connection the server is closing fails with EOF.
+var httpClient = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 16, IdleConnTimeout: 4 * time.Second}}

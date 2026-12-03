@@ -67,7 +67,7 @@ func run(args []string) error {
 		return err
 	}
 	all := map[string]Target{
-		"stream":    &streamTarget{router: fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream), temperature: config.Model.Temperature},
+		"stream":    &streamTarget{router: fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream), temperature: config.Model.Temperature, maxTokens: config.Model.MaxTokens},
 		"langchain": &langchainTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.LangChain)},
 		"eve":       &eveTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.Eve)},
 	}
@@ -183,8 +183,9 @@ func completion(ctx context.Context, config Config, key, instructions, question 
 	var c clock
 	body, _ := json.Marshal(map[string]any{
 		"model": config.Model.Name, "stream": true,
-		"temperature": config.Model.Temperature, "max_tokens": config.Model.MaxTokens,
-		"messages": []map[string]string{{"role": "system", "content": instructions}, {"role": "user", "content": question}},
+		"temperature": config.Model.Temperature, "max_completion_tokens": config.Model.MaxTokens,
+		"reasoning_effort": config.Model.Reasoning,
+		"messages":         []map[string]string{{"role": "system", "content": instructions}, {"role": "user", "content": question}},
 	})
 	request, _ := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(config.Model.BaseURL, "/")+"/chat/completions", bytes.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")

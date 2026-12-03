@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts the three agents on the Nebius VM and starts them, from this machine:
 #   - Stream: the router from Vision-Agents at VA_COMMIT, built in Docker with Postgres and
-#     Redis, then the custom model and the agent directory synced to it
+#     Redis, then the agent directory synced to it
 #   - LangChain: `langgraph dev` (the open-source Agent Server, in-memory) as a systemd unit
 #   - eve: `eve build`, then `eve start` as a systemd unit
 # Only shared/knowledge and shared/skills go to the VM, never shared/questions.yaml.
@@ -54,6 +54,7 @@ bash agents/prepare.sh
 kek="\$(grep -s '^ROUTER_DEV_KEK=' agents/stream/router.env | cut -d= -f2 || true)"
 kek="\${kek:-\$(openssl rand -hex 32)}"
 cat > agents/stream/router.env <<ENV
+OPENAI_API_KEY=$OPENAI_API_KEY
 ROUTER_DEV_KEK=\$kek
 ROUTER_PUBLIC_URL=http://$NEBIUS_IP:8080
 TURBOPUFFER_API_KEY=$TURBOPUFFER_API_KEY
@@ -67,7 +68,7 @@ cp agents/langchain/.env agents/eve/.env
 
 (cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
 until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
-OPENAI_API_KEY='$OPENAI_API_KEY' ./bin/chatbench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
+./bin/chatbench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
 
 (cd agents/langchain && ~/.local/bin/uv sync --frozen 2>/dev/null || ~/.local/bin/uv sync)
 (cd agents/eve && npm ci && npx eve build)

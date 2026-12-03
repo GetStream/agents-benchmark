@@ -1,4 +1,4 @@
-import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { createOpenAI } from "@ai-sdk/openai";
 
 function env(name: string): string {
   const value = process.env[name];
@@ -6,15 +6,11 @@ function env(name: string): string {
   return value;
 }
 
-// The model's endpoint (config.yaml's model.base_url), through the AI SDK's
-// OpenAI-compatible provider.
-export const host = createOpenAICompatible({
-  // Not "openai": the provider would then send eve's OpenAI-only options
-  // (promptCacheKey, safetyIdentifier) as raw body fields, which OpenAI refuses.
-  name: "chatbench",
+// The AI SDK's OpenAI provider at config.yaml's model.base_url. It sends the reply cap as
+// max_completion_tokens, which gpt-6-luna requires.
+export const host = createOpenAI({
   baseURL: env("CHATBENCH_MODEL_BASE_URL"),
   apiKey: env("CHATBENCH_MODEL_API_KEY"),
-  includeUsage: true,
 });
 
 export const settings = {
@@ -22,6 +18,7 @@ export const settings = {
   embeddingModel: env("CHATBENCH_EMBEDDING_MODEL"),
   temperature: Number(env("CHATBENCH_TEMPERATURE")),
   maxOutputTokens: Number(env("CHATBENCH_MAX_TOKENS")) || undefined,
+  reasoningEffort: env("CHATBENCH_REASONING_EFFORT"),
   topK: Number(process.env.CHATBENCH_TOP_K ?? "4"),
   knowledgeDir: process.env.CHATBENCH_KNOWLEDGE_DIR ?? `${process.cwd()}/knowledge`,
 };
