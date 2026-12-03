@@ -1,0 +1,3 @@
+acceptance/web/node_modules/
+acceptance/web/test-results/
+acceptance/ios/*.xcodeproj/

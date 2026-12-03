@@ -1,0 +1,38 @@
+name: AcceptanceRunner
+options:
+  bundleIdPrefix: io.getstream.agentsbench
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    SWIFT_VERSION: "6.0"
+targets:
+  RunnerHost:
+    type: application
+    platform: iOS
+    sources: [RunnerHost]
+    info:
+      path: RunnerHost/Info.plist
+      properties:
+        UILaunchScreen: {}
+  AcceptanceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AcceptanceUITests]
+    dependencies:
+      - target: RunnerHost
+    settings:
+      base:
+        TEST_TARGET_NAME: RunnerHost
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  AcceptanceUITests:
+    build:
+      targets:
+        RunnerHost: all
+        AcceptanceUITests: [test]
+    test:
+      targets: [AcceptanceUITests]

@@ -1,0 +1,1 @@
+Build what TASK.md describes, using the framework named in FRAMEWORK.md, until acceptance/run.sh prints ACCEPTANCE PASSED. Work only inside this directory. Do not stop to ask questions: no one will answer.

@@ -1,0 +1,29 @@
+# Example questions, in the same format as the acceptance suite's own (which
+# you cannot see). None of these is in the acceptance set. Checks are
+# case-insensitive on the reply:
+#   must_contain:      every string appears
+#   must_contain_any:  at least one string appears
+#   tool_called:       the orders API logged this lookup
+#   tool_not_called:   the orders API logged no lookup
+
+questions:
+  - id: sample-knowledge
+    category: knowledge
+    question: What does the Business plan cost per user if we pay for a year up front?
+    expect:
+      must_contain: ["$24"]
+      tool_not_called: true
+
+  - id: sample-tool
+    category: tool
+    question: Has order ORD-1001 arrived?
+    expect:
+      tool_called: {name: get_order_status, args: {order_id: ORD-1001}}
+      must_contain: ["delivered"]
+
+  - id: sample-skill
+    category: skill
+    question: I'm done with the bot, can I talk to a real person please?
+    expect:
+      must_contain: ["Support team", "support@kitebase.example"]
+      tool_not_called: true
