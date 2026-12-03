@@ -54,12 +54,9 @@ type result struct {
 
 var normalizer = strings.NewReplacer("\u2019", "'", "\u2018", "'", "\u2013", "-", "\u2014", "-", "\u00a0", " ", "\u202f", " ")
 
-// A "30-day limit" states the same fact as "30 days".
-var hyphenatedUnit = regexp.MustCompile(`(\d+)-(minute|hour|day|week|month|year)s?\b`)
+func normalize(s string) string { return strings.ToLower(normalizer.Replace(s)) }
 
-func normalize(s string) string {
-	return hyphenatedUnit.ReplaceAllString(strings.ToLower(normalizer.Replace(s)), "$1 ${2}s")
-}
+var whitespace = regexp.MustCompile(`\s+`)
 
 func TestBackend(t *testing.T) {
 	backend := strings.TrimRight(os.Getenv("BACKEND_URL"), "/")
@@ -133,13 +130,13 @@ func ask(client *http.Client, backend, message string) (string, error) {
 		return "", fmt.Errorf("POST /chat: reading body: %v", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("POST /chat answered %d: %.300s", resp.StatusCode, raw)
+		return "", fmt.Errorf("POST /chat answered %d: %.300s", resp.StatusCode, whitespace.ReplaceAll(raw, []byte(" ")))
 	}
 	var out struct {
 		Reply *string `json:"reply"`
 	}
 	if err := json.Unmarshal(raw, &out); err != nil || out.Reply == nil {
-		return "", fmt.Errorf(`POST /chat must answer {"reply": "..."}, got: %.300s`, raw)
+		return "", fmt.Errorf(`POST /chat must answer {"reply": "..."}, got: %.300s`, whitespace.ReplaceAll(raw, []byte(" ")))
 	}
 	return *out.Reply, nil
 }

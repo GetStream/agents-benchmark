@@ -7,6 +7,7 @@ struct Question: Decodable {
     let must_contain_any: [String]?
 }
 
+@MainActor
 final class ChatTests: XCTestCase {
     private let env = ProcessInfo.processInfo.environment
     private var redact: Bool { env["REDACT"] == "1" }
@@ -82,7 +83,7 @@ final class ChatTests: XCTestCase {
     private func text(of element: XCUIElement) -> String {
         var parts = [element.label]
         if let value = element.value as? String { parts.append(value) }
-        parts += element.staticTexts.allElementsBoundByIndex.map(\.label)
+        parts += element.staticTexts.allElementsBoundByIndex.map { $0.label }
         return parts.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -91,7 +92,6 @@ final class ChatTests: XCTestCase {
             .replacingOccurrences(of: "\u{2013}", with: "-").replacingOccurrences(of: "\u{2014}", with: "-")
             .replacingOccurrences(of: "\u{00a0}", with: " ").replacingOccurrences(of: "\u{202f}", with: " ")
             .lowercased()
-            .replacingOccurrences(of: #"(\d+)-(minute|hour|day|week|month|year)s?\b"#, with: "$1 $2s", options: .regularExpression)
     }
 
     private func failures(_ q: Question, _ reply: String) -> [String] {

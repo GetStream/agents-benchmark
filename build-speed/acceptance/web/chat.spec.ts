@@ -16,8 +16,7 @@ const normalize = (s: string) =>
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/[\u00a0\u202f]/g, " ")
-    .toLowerCase()
-    .replace(/(\d+)-(minute|hour|day|week|month|year)s?\b/g, "$1 $2s");
+    .toLowerCase();
 
 async function askAndWait(page: Page, question: string): Promise<string> {
   const replies = page.getByTestId("assistant-message");

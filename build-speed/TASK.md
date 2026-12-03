@@ -9,7 +9,7 @@ You are done when `acceptance/run.sh` prints `ACCEPTANCE PASSED`.
 - Answers questions from the documents in `knowledge/` (33 markdown files). Answers come from these documents, not from the model's own knowledge.
 - Follows the two skills in `skills/` (refund policy, escalation) when they apply.
 - Looks up orders with one tool, `get_order_status(order_id)`, which calls the orders API below. It uses the tool only for questions about a specific order.
-- Uses OpenAI's `gpt-4.1-mini` for its replies. Credentials are in `.env`.
+- Uses OpenAI's `gpt-6-luna` for its replies. Credentials are in `.env`.
 
 ## The orders API
 

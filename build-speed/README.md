@@ -11,7 +11,7 @@ A fresh directory under `/Users/Shared/agents-bench/runs/<framework>-<n>/project
 - `acceptance/run.sh`, a wrapper around the harness installed in `/Users/Shared/agents-bench/harness`. `shared/questions.yaml` is never copied into the build.
 - `.env` with `OPENAI_API_KEY`, plus a dedicated Stream app's key and secret for Stream.
 
-The agent runs with an empty `HOME` (no user skills, rules or CLI logins), a minimal `PATH`, the fixed prompt in `PROMPT.txt`, `--force`, and a 3-hour cap. Every run uses OpenAI `gpt-4.1-mini` for the agent it builds.
+The agent runs with an empty `HOME` (no user skills, rules or CLI logins), a minimal `PATH`, the fixed prompt in `PROMPT.txt`, `--force`, and a 3-hour cap. Every run uses OpenAI `gpt-6-luna` for the agent it builds.
 
 ## Acceptance
 
