@@ -72,8 +72,12 @@ cat > "$PROJECT/acceptance/run.sh" <<EOF
 exec "$BENCH_ROOT/harness/acceptance/run.sh" "$PROJECT" "$RUN" "$BASE"
 EOF
 chmod +x "$PROJECT/acceptance/run.sh"
+UDID=$(DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer "$BENCH_ROOT/harness/acceptance/simulator.sh" "agents-bench-$RUN")
 {
   echo "OPENAI_API_KEY=$OPENAI_API_KEY"
+  echo "DEV_PORT_FIRST=$((BASE + 3))"
+  echo "DEV_PORT_LAST=$((BASE + 9))"
+  echo "IOS_SIMULATOR_UDID=$UDID"
   if [ "$FRAMEWORK" = stream ]; then
     echo "STREAM_API_KEY=$STREAM_API_KEY"
     echo "STREAM_API_SECRET=$STREAM_API_SECRET"
@@ -81,6 +85,17 @@ chmod +x "$PROJECT/acceptance/run.sh"
 } > "$PROJECT/.env"
 chmod 600 "$PROJECT/.env"
 printf '[user]\n\tname = Benchmark\n\temail = bench@example.com\n[init]\n\tdefaultBranch = main\n' > "$DIR/home/.gitconfig"
+
+# cursor-agent stores its session in the default keychain. Without one in the
+# empty HOME, macOS asks the person at the screen to pick one; a throwaway
+# keychain of the run's own answers instead, and the user's stays untouched.
+mkdir -p "$DIR/home/Library/Keychains"
+env -i HOME="$DIR/home" PATH=/usr/bin:/bin sh -c '
+  k="$HOME/Library/Keychains/login.keychain-db"
+  security create-keychain -p bench "$k" &&
+  security list-keychains -d user -s "$k" &&
+  security default-keychain -d user -s "$k" &&
+  security set-keychain-settings "$k"'
 
 NODE_BIN=$(dirname "$(command -v node)")
 AGENT_PATH="$NODE_BIN:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -119,6 +134,14 @@ agent_exit=$?
 set -e
 kill "$watcher" 2>/dev/null || true
 end_epoch=$(date +%s)
+
+ps -axeww -o pid=,command= | grep -F "HOME=$DIR/home" | grep -v grep | awk '{print $1}' | xargs kill 2>/dev/null || true
+for p in $(seq "$BASE" $((BASE + 9))); do
+  lsof -t -nP -iTCP:"$p" -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true
+done
+if [ "$FRAMEWORK" = stream ]; then
+  "$HERE/stream-reset.sh" "$(jq -r .started "$STATE/run.json")" > "$STATE/stream-reset.log" 2>&1 || true
+fi
 
 "$HERE/summarize.sh" "$DIR" "$start_epoch" "$end_epoch" "$agent_exit" > "$STATE/timing.json"
 "$HERE/archive.sh" "$DIR" "$HERE/runs/$RUN"
