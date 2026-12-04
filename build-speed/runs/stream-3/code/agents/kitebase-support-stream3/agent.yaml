@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../agent.schema.json
+name: kitebase-support-stream3   # unique: this Stream app is shared with other deployments
+description: Customer support for Kitebase, the docs SaaS, and the Scribe e-ink tablet.
+
+mode: text
+
+llm: openai/gpt-6-luna
+
+# get_order_status is declared by the backend on each session it opens and runs over that
+# session's socket; a session may only declare tools a group here names.
+tools:
+  - name: orders
+    loading: full
+    tools:
+      - get_order_status

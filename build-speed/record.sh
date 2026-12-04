@@ -18,7 +18,7 @@ mkdir -p "$OUT" "$WORK"
 
 median_run() {
   jq -s -r --arg fw "$1" '
-    map(select(.framework == $fw)) | sort_by(.build_minutes // 1e9)
+    map(select(.framework == $fw and .n > 0)) | sort_by(.build_minutes // 1e9)
     | if length == 0 then empty else .[(length - 1) / 2 | floor] | "\(.framework)-\(.n)" end' \
     "$HERE"/runs/*/timing.json
 }
@@ -56,9 +56,14 @@ for run in $RUNS; do
 
   if [ "${SKIP_IOS:-}" != 1 ]; then
     udid=$("$H/acceptance/simulator.sh" "agents-bench-$run")
-    xcrun simctl io "$udid" recordVideo --codec=h264 --force "$w/ios.mp4" > /dev/null 2>&1 &
+    # A device with two screens (iPhone Duo) needs one named; the app is on the primary one.
+    display=$(timeout --signal=INT 3 xcrun simctl io "$udid" recordVideo --codec=h264 --force "$w/probe.mp4" 2>&1 < /dev/null |
+      sed -n 's/.*--display=\([0-9]*\) .*(primary) .*/\1/p' || true)
+    rm -f "$w/probe.mp4"
+    xcrun simctl io "$udid" recordVideo ${display:+--display="$display"} --codec=h264 --force "$w/ios.mp4" > "$w/record.log" 2>&1 &
     rec=$!
     sleep 2
+    kill -0 "$rec" 2>/dev/null || { echo "recordVideo failed for $run: $(cat "$w/record.log")" >&2; exit 1; }
     TEST_RUNNER_QUESTIONS_JSON="$QUESTIONS" TEST_RUNNER_BACKEND_URL="http://localhost:$((base + 1))" TEST_RUNNER_CONVERSATION=1 \
       xcodebuild test-without-building -xctestrun "$(find "$H/ios-runner/Build/Products" -name '*.xctestrun' | head -1)" \
       -destination "id=$udid" > "$w/ios.log" 2>&1 || true
@@ -95,4 +100,4 @@ side_by_side() {
 }
 
 side_by_side "$OUT/web-side-by-side.mp4" 960 "${web_inputs[@]}"
-[ ${#ios_inputs[@]} -gt 0 ] && side_by_side "$OUT/ios-side-by-side.mp4" 1170 "${ios_inputs[@]}"
+[ ${#ios_inputs[@]} -gt 0 ] && side_by_side "$OUT/ios-side-by-side.mp4" 786 "${ios_inputs[@]}"

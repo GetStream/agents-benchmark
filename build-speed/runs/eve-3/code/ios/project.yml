@@ -1,0 +1,58 @@
+name: KitebaseSupport
+options:
+  bundleIdPrefix: com.kitebase
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGN_IDENTITY: ""
+targets:
+  KitebaseSupport:
+    type: application
+    platform: iOS
+    sources:
+      - KitebaseSupport
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support
+        PRODUCT_NAME: KitebaseSupport
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: KitebaseSupport/Info.plist
+      properties:
+        CFBundleDisplayName: Kitebase Support
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+  KitebaseSupportUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - KitebaseSupportUITests
+    dependencies:
+      - target: KitebaseSupport
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: KitebaseSupport
+schemes:
+  KitebaseSupport:
+    build:
+      targets:
+        KitebaseSupport: all
+    run:
+      config: Debug
+  KitebaseSupportUITests:
+    build:
+      targets:
+        KitebaseSupportUITests: all
+    test:
+      targets:
+        - KitebaseSupportUITests

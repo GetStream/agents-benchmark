@@ -1,0 +1,6 @@
+2026/12/03 16:31:25 backend on :21231, eve at http://127.0.0.1:51814
+2026/12/03 16:31:25 web app on :21232 from /Users/Shared/agents-bench/runs/eve-3/project/web/dist
+➜ Listening on: http://127.0.0.1:51814/
+[START] server listening at http://127.0.0.1:51814/
+Terminated: 15
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m
