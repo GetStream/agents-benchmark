@@ -53,6 +53,7 @@ Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and 
 | [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-08 us-east4 report](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) ([2026-12-03 eu-south1](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one node holds, Stream Agents only | Not validated: [2026-12-03 report](voice-concurrency/reports/2026-12-03-single-node/REPORT.md) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | In progress |
+| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-08 report](sdk-size/reports/2026-12-08/REPORT.md) |
 
 ## Chat latency
 
@@ -99,10 +100,23 @@ In progress: runs are underway. Results and videos will land in [build-speed/](b
 
 Reproduce: `setup.sh` once, then `run.sh <framework> <n>`, as in [build-speed/README.md](build-speed/README.md).
 
+## SDK size results
+
+Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report and native library breakdowns: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md).
+
+| Platform | LiveKit (install / download) | Stream Video RTC (install / download) | Stream Agents (install / download) |
+| --- | ---: | ---: | ---: |
+| Android (Kotlin, arm64) | +14.88 MB / +7.51 MB | +15.70 MB / +8.24 MB | +16.87 MB / +9.28 MB |
+| iOS (Swift, arm64) | +19.25 MB / +8.49 MB | +21.31 MB / +9.04 MB | +28.91 MB / +11.81 MB |
+| Flutter (Android arm64) | +17.10 MB / +8.17 MB | +17.59 MB / +8.21 MB | +17.91 MB / +8.31 MB |
+| React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | +14.87 MB / +7.09 MB |
+
+Reproduce: `./run.sh` in [sdk-size/README.md](sdk-size/README.md#running-it) builds all four platforms and writes `reports/<date>/`.
+
 ## Layout
 
 - `shared/knowledge/`: support corpus for Kitebase, a fictional docs SaaS that also sells an e-ink tablet.
 - `shared/skills/`: two skills as plain markdown, refund policy and escalation.
 - `shared/fixtures/`: order data behind the `get_order_status(order_id)` tool.
 - `shared/questions.yaml`: held-out test questions. Test-only: it never goes into an agent's prompt, knowledge base or working directory.
-- `build-speed/`, `chat-latency/`, `voice-concurrency/`: one folder per benchmark.
+- `build-speed/`, `chat-latency/`, `sdk-size/`, `voice-concurrency/`: one folder per benchmark.

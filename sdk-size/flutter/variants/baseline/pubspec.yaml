@@ -1,0 +1,15 @@
+name: sdk_size_bench
+description: Minimal Flutter baseline app for SDK size benchmark.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

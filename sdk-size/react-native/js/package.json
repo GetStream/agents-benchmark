@@ -1,0 +1,16 @@
+{
+  "name": "sdk-size-rn-js",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@livekit/react-native": "3.2.0",
+    "@livekit/react-native-webrtc": "150.2.0",
+    "@stream-io/react-native-webrtc": "156.0.0",
+    "@stream-io/stream-agents": "0.7.2",
+    "@stream-io/video-react-native-sdk": "1.48.1",
+    "livekit-client": "2.26.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

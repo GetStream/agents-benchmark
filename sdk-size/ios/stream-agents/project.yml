@@ -1,0 +1,33 @@
+name: BenchStreamAgents
+options:
+  bundleIdPrefix: io.getstream.bench
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  VisionAgents:
+    url: https://github.com/GetStream/Vision-Agents.git
+    exactVersion: 0.8.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEAD_CODE_STRIPPING: YES
+    STRIP_INSTALLED_PRODUCT: YES
+    COPY_PHASE_STRIP: YES
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_IDENTITY: ""
+targets:
+  BenchStreamAgents:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../shared/App.swift
+      - path: VoiceClient.swift
+    info:
+      path: ../shared/Info.plist
+    dependencies:
+      - package: VisionAgents
+        product: StreamAgents
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.getstream.bench.sdksize.streamagents

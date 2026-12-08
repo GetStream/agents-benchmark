@@ -1,0 +1,33 @@
+name: BenchStreamVideo
+options:
+  bundleIdPrefix: io.getstream.bench
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  StreamVideo:
+    url: https://github.com/GetStream/stream-video-swift.git
+    exactVersion: 1.58.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEAD_CODE_STRIPPING: YES
+    STRIP_INSTALLED_PRODUCT: YES
+    COPY_PHASE_STRIP: YES
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_IDENTITY: ""
+targets:
+  BenchStreamVideo:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../shared/App.swift
+      - path: VoiceClient.swift
+    info:
+      path: ../shared/Info.plist
+    dependencies:
+      - package: StreamVideo
+        product: StreamVideo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.getstream.bench.sdksize.streamvideo

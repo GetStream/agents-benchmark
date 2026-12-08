@@ -1,0 +1,16 @@
+name: sdk_size_bench
+description: Stream Agents Flutter app for SDK size benchmark.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  stream_agents: 0.8.0
+
+flutter:
+  uses-material-design: true

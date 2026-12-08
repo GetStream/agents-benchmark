@@ -1,0 +1,20 @@
+# Build outputs & caches
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+ios/build/
+ios/*/*.xcodeproj/
+
+flutter/build/
+
+react-native/js/node_modules/
+react-native/js/dist/
+react-native/js/package-lock.json
+react-native/android-native/.gradle/
+react-native/android-native/build/
+react-native/android-native/app/build/
+react-native/android-native/app/src/*/assets/index.android.bundle
+react-native/android-native/local.properties
+react-native/ios-native-sizes.json
