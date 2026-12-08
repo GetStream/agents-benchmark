@@ -1,0 +1,6 @@
+name: kitebase-voice
+description: Kitebase voice customer support agent for latency benchmarking.
+stt: deepgram/flux-general-en
+llm: openai/gpt-6-luna
+tts: inworld/inworld-tts-2-flash
+voice: Ashley

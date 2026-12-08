@@ -1,0 +1,47 @@
+# One spec for both voice vendors: Stream Agents and LiveKit Agents.
+# Both run on the same us-east4 GCP VM with the exact same direct provider keys,
+# models, voice, and system instructions.
+
+pipeline:
+  stt: deepgram/flux-general-en
+  llm: openai/gpt-6-luna
+  tts: inworld/inworld-tts-2-flash
+  voice: Ashley
+  temperature: 0
+  max_tokens: 256
+  reasoning_effort: none
+
+ports:
+  stream: 8080
+
+voice:
+  # Per vendor per region: the first `warmup` calls are recorded but excluded from stats.
+  # 18 calls = 2 warmup + 16 measured (2 full passes over the 8 knowledge questions).
+  calls: 18
+  warmup: 2
+  categories: [knowledge]
+  # Timeouts and acoustic detection thresholds (16-bit PCM @ 48 kHz mono).
+  join_timeout_seconds: 30
+  reply_timeout_seconds: 20
+  # Speech onset requires consecutive loud 20 ms frames above threshold to avoid codec clicks.
+  speech_threshold: 450
+  onset_frames: 2
+  # Silence after speech that ends the agent's reply.
+  quiet_end_ms: 900
+  # Silence sent before speaking so the SFU/STT stream is fully settled.
+  pre_speech_silence_ms: 800
+  # Silence sent after agent finishes before closing.
+  post_reply_silence_ms: 300
+
+rtc:
+  # Audio & Video RTC latency probes per vendor per region (sender -> SFU -> receiver on same host).
+  probes: 40
+  warmup: 5
+  probe_interval_ms: 500
+  probe_timeout_ms: 3000
+  # Audio pulse: 40 ms 1000 Hz tone burst above silence.
+  audio_pulse_ms: 40
+  audio_threshold: 1500
+  # Video: 640x360 VP8 @ 30 fps flipping dark/bright keyframes on each probe.
+  video_fps: 30
+  video_luma_threshold: 128

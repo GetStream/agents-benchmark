@@ -1,0 +1,12 @@
+.env
+*.env
+!*.env.example
+.venv/
+__pycache__/
+bin/
+infra/state/
+# copied from agents/instructions.md by agents/prepare.sh
+agents/*/instructions.md
+!agents/instructions.md
+agents/stream/agent/instructions.md
+agents/stream/agent/.agent_sync

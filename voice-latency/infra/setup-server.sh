@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Deploys both voice agents on the us-east4 server VM:
+#   - Stream Agents: acceleration/cmd/router at VA_COMMIT in Docker + Postgres 19 + Redis 7
+#   - LiveKit Agents: livekit-agents[openai,deepgram,inworld] worker as a systemd unit
+#
+# Required env vars (or loaded from VOICEBENCH_ENV_FILE):
+#   OPENAI_API_KEY, DEEPGRAM_API_KEY, INWORLD_API_KEY,
+#   STREAM_API_KEY, STREAM_API_SECRET,
+#   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+bench="$(cd "$here/.." && pwd)"
+# shellcheck disable=SC1091
+source "$here/state/server.env"
+if [ -n "${VOICEBENCH_ENV_FILE:-}" ] && [ -f "$VOICEBENCH_ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$VOICEBENCH_ENV_FILE"
+  set +a
+fi
+
+for var in OPENAI_API_KEY DEEPGRAM_API_KEY INWORLD_API_KEY STREAM_API_KEY STREAM_API_SECRET LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET; do
+  if [ -z "${!var:-}" ]; then
+    echo "missing required env var: $var" >&2
+    exit 1
+  fi
+done
+
+va_commit="${VA_COMMIT:-773a88ede056ce1c447c7bf6846a1e382a20e3f8}"
+ssh-keygen -R "$SERVER_IP" >/dev/null 2>&1 || true
+ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
+remote() { ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "$@"; }
+
+echo "waiting for cloud-init on $SERVER_IP"
+until remote test -f /var/lib/cloud/voicebench-ready 2>/dev/null; do sleep 10; done
+
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/bench/voice-latency" "$stage/vision-agents"
+
+rsync -a --exclude .venv --exclude bin --exclude audio --exclude reports \
+  --exclude infra/state --exclude '.env' --exclude router.env --exclude .agent_sync \
+  "$bench/" "$stage/bench/voice-latency/"
+
+if [ -n "${VISION_AGENTS:-}" ] && [ -d "$VISION_AGENTS/acceleration" ]; then
+  if git -C "$VISION_AGENTS" rev-parse --verify "$va_commit^{commit}" >/dev/null 2>&1; then
+    git -C "$VISION_AGENTS" archive "$va_commit" acceleration | tar -x -C "$stage/vision-agents"
+  else
+    rsync -a --exclude '.git' "$VISION_AGENTS/acceleration" "$stage/vision-agents/"
+  fi
+else
+  echo "fetching Vision-Agents acceleration/ at $va_commit..."
+  git clone --filter=blob:none --no-checkout --depth 1 https://github.com/GetStream/Vision-Agents.git "$stage/va-repo"
+  git -C "$stage/va-repo" fetch --depth 1 origin "$va_commit"
+  git -C "$stage/va-repo" archive "$va_commit" acceleration | tar -x -C "$stage/vision-agents"
+  rm -rf "$stage/va-repo"
+fi
+
+(cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$stage/bench/voice-latency/bin/voicebench" ./cmd/voicebench)
+
+for dir in bench vision-agents; do
+  rsync -az --delete --exclude router.env --exclude .env --exclude .venv \
+    -e "ssh ${ssh_opts[*]}" "$stage/$dir/" "bench@$SERVER_IP:/home/bench/$dir/"
+done
+
+remote bash -s <<EOF
+set -euo pipefail
+cd /home/bench/bench/voice-latency
+echo "$va_commit" > VISION_AGENTS_COMMIT
+bash agents/prepare.sh
+
+kek="\$(grep -s '^ROUTER_DEV_KEK=' agents/stream/router.env | cut -d= -f2 || true)"
+kek="\${kek:-\$(openssl rand -hex 32)}"
+cat > agents/stream/router.env <<ENV
+OPENAI_API_KEY=$OPENAI_API_KEY
+DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
+INWORLD_API_KEY=$INWORLD_API_KEY
+STREAM_API_KEY=$STREAM_API_KEY
+STREAM_API_SECRET=$STREAM_API_SECRET
+ROUTER_DEV_KEK=\$kek
+ROUTER_PUBLIC_URL=http://$SERVER_IP:8080
+ROUTER_LOG_LEVEL=info
+ENV
+chmod 600 agents/stream/router.env
+
+cat > agents/livekit/.env <<ENV
+LIVEKIT_URL=$LIVEKIT_URL
+LIVEKIT_API_KEY=$LIVEKIT_API_KEY
+LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET
+OPENAI_API_KEY=$OPENAI_API_KEY
+DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
+INWORLD_API_KEY=$INWORLD_API_KEY
+VOICEBENCH_STT=deepgram/flux-general-en
+VOICEBENCH_LLM=openai/gpt-6-luna
+VOICEBENCH_TTS=inworld/inworld-tts-2-flash
+VOICEBENCH_VOICE=Ashley
+VOICEBENCH_MAX_TOKENS=256
+VOICEBENCH_AGENT_NAME=kitebase-voice
+ENV
+chmod 600 agents/livekit/.env
+
+(cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
+until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
+./bin/voicebench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
+
+(cd agents/livekit && ~/.local/bin/uv sync)
+
+sudo tee /etc/systemd/system/voicebench-livekit.service >/dev/null <<UNIT
+[Unit]
+Description=voicebench LiveKit voice agent worker
+After=network-online.target
+[Service]
+User=bench
+WorkingDirectory=/home/bench/bench/voice-latency/agents/livekit
+EnvironmentFile=/home/bench/bench/voice-latency/agents/livekit/.env
+ExecStart=/home/bench/.local/bin/uv run --no-sync python agent.py start
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+sudo systemctl daemon-reload
+sudo systemctl enable voicebench-livekit
+sudo systemctl restart voicebench-livekit
+sleep 5
+sudo systemctl is-active --quiet voicebench-livekit
+echo "both Stream router and LiveKit worker are up"
+EOF

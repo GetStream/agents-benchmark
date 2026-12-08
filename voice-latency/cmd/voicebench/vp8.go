@@ -1,0 +1,100 @@
+package main
+
+import (
+	"bytes"
+	_ "embed"
+	"fmt"
+	"sync"
+	"time"
+
+	"github.com/pion/rtp"
+	"github.com/pion/rtp/codecs"
+	"golang.org/x/image/vp8"
+)
+
+// Pre-encoded 640x360 VP8 keyframes: dark (avg Y=20) and bright (avg Y=235), generated
+// with ffmpeg libvpx. Every frame is a self-contained VP8 keyframe so any SFU subscriber
+// decodes it immediately upon arrival without waiting for a PLI round trip.
+//
+//go:embed frames/dark.vp8
+var vp8DarkFrame []byte
+
+//go:embed frames/bright.vp8
+var vp8BrightFrame []byte
+
+// videoFrame is a decoded video frame's luma and wall-clock arrival time.
+type videoFrame struct {
+	ReceivedAt time.Time
+	Luma       uint8
+}
+
+// vp8Reassembler reassembles VP8 frames from RTP packets and decodes each keyframe's luma.
+type vp8Reassembler struct {
+	mu     sync.Mutex
+	curTS  uint32
+	hasCur bool
+	buf    []byte
+	dec    *vp8.Decoder
+}
+
+func newVP8Reassembler() *vp8Reassembler {
+	return &vp8Reassembler{dec: vp8.NewDecoder()}
+}
+
+// push feeds one RTP packet and returns a decoded videoFrame when a complete frame finishes.
+func (r *vp8Reassembler) push(pkt *rtp.Packet) (videoFrame, bool) {
+	if len(pkt.Payload) == 0 {
+		return videoFrame{}, false
+	}
+	var vp8pkt codecs.VP8Packet
+	payload, err := vp8pkt.Unmarshal(pkt.Payload)
+	if err != nil || len(payload) == 0 {
+		return videoFrame{}, false
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if vp8pkt.S == 1 && vp8pkt.PID == 0 {
+		r.buf = append(r.buf[:0], payload...)
+		r.curTS = pkt.Timestamp
+		r.hasCur = true
+	} else if r.hasCur && pkt.Timestamp == r.curTS {
+		r.buf = append(r.buf, payload...)
+	} else {
+		return videoFrame{}, false
+	}
+
+	if !pkt.Marker {
+		return videoFrame{}, false
+	}
+	frameBytes := r.buf
+	r.hasCur = false
+	r.buf = r.buf[:0]
+
+	luma, err := r.decodeLuma(frameBytes)
+	if err != nil {
+		return videoFrame{}, false
+	}
+	return videoFrame{ReceivedAt: time.Now(), Luma: luma}, true
+}
+
+func (r *vp8Reassembler) decodeLuma(frame []byte) (uint8, error) {
+	r.dec.Init(bytes.NewReader(frame), len(frame))
+	if _, err := r.dec.DecodeFrameHeader(); err != nil {
+		return 0, err
+	}
+	img, err := r.dec.DecodeFrame()
+	if err != nil {
+		return 0, err
+	}
+	if len(img.Y) == 0 {
+		return 0, fmt.Errorf("empty Y plane")
+	}
+	cx := img.Rect.Dx() / 2
+	cy := img.Rect.Dy() / 2
+	idx := cy*img.YStride + cx
+	if idx >= len(img.Y) {
+		idx = 0
+	}
+	return img.Y[idx], nil
+}

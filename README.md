@@ -25,6 +25,8 @@ Measures time to first audio and average RTC (audio/video) latency.
 Vendors: Livekit/Stream Agents
 Scenario: Usage from US-east, US-west and EU
 
+Latest run (`us-east4` server, 96 voice calls & 420 RTC probes, 0 errors): Stream Agents was 281–481 ms faster than LiveKit on TTFA p50 across all three regions (`1638–1778 ms` vs `1919–2139 ms`) and faster on audio RTC latency in all three regions (`3.4–10.4 ms` vs `5.2–11.7 ms` RTT avg), while video RTC was close (`10.5–16.9 ms` vs `9.7–16.9 ms` RTT avg). Full details: [2026-12-08 us-east4 report](voice-latency/reports/2026-12-08-us-east4/REPORT.md) · [benchmark setup](voice-latency/).
+
 ## Concurrency for Voice
 
 See how many concurrent voice agents can run on a single Google Cloud server. 
@@ -53,6 +55,7 @@ Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and 
 | Benchmark | What it measures | Status |
 | --- | --- | --- |
 | [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-08 us-east4 report](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) ([2026-12-03 eu-south1](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
+| [Voice latency](voice-latency/) | Voice agent time to first audio (TTFA) and RTC audio/video SFU latency for Stream Agents and LiveKit across US-East, US-West, and EU | [2026-12-08 us-east4 report](voice-latency/reports/2026-12-08-us-east4/REPORT.md) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one node holds, Stream Agents only | Not validated: [2026-12-03 report](voice-concurrency/reports/2026-12-03-single-node/REPORT.md) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | In progress |
 | [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-08 report](sdk-size/reports/2026-12-08/REPORT.md) |
@@ -77,6 +80,34 @@ The answer check is a sanity check, not a quality score. 6 of the 7 misses acros
 Caveat: Stream's router uses OpenAI's Responses API and raises reasoning effort to `low` on the turn that answers a tool result, at the default temperature, while LangChain and eve stay on Chat Completions at `none`. Router timing logs show Turbopuffer lookup in `gcp-us-east4` took 16 ms p50 and `load_skill` took 0 ms, while OpenAI's Responses API call at `effort=low` spiked from 476 ms TTFT p50 (`us-west2`) to 1468 ms p50 / 7739 ms p95 (`europe-west4`).
 
 Reproduce: the `infra/` scripts in [chat-latency/README.md](chat-latency/README.md#running-it) create the VM and clients, run the benchmark and write `reports/<date>/`.
+
+## Voice latency
+
+One GCP VM in `us-east4` (`c3d-standard-8`, 8 vCPU / 32 GB) hosts both the Stream Agents router and the LiveKit Agents worker (`livekit-agents==1.7.0`), connected to Stream Video Edge and LiveKit Cloud (`US East B`). Clients in GCP `us-east4` (Northern Virginia), `us-west2` (Los Angeles), and `europe-west4` (Netherlands) run 16 measured interleaved calls per vendor (`deepgram/flux-general-en` STT, `openai/gpt-6-luna` LLM, `inworld/inworld-tts-2-flash` TTS) plus 35 measured same-host Opus audio and 640×360 VP8 video SFU probes per media type. Full report: [2026-12-08-us-east4](voice-latency/reports/2026-12-08-us-east4/REPORT.md).
+
+**Voice Agent TTFA** (0 errors, 96/96 answer check passed):
+
+| Region | Vendor | TTFA p50 | TTFA avg | TTFA p95 | Total p50 | Setup p50 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| us-east4 | Stream | 1778 ms | 2053 ms | 4559 ms | 6619 ms | 1175 ms |
+| us-east4 | LiveKit | 2077 ms | 2113 ms | 2616 ms | 7417 ms | 722 ms |
+| us-west2 | Stream | 1638 ms | 1770 ms | 2838 ms | 6380 ms | 1639 ms |
+| us-west2 | LiveKit | 1919 ms | 2060 ms | 2861 ms | 7439 ms | 1067 ms |
+| europe-west4 | Stream | 1658 ms | 1830 ms | 2899 ms | 6598 ms | 1667 ms |
+| europe-west4 | LiveKit | 2139 ms | 2134 ms | 2496 ms | 6837 ms | 1197 ms |
+
+**RTC Media Latency** (Sender → Cloud SFU → Receiver, same region, 35 probes each, 0 errors):
+
+| Region | Media | Stream RTT avg (1-way) | LiveKit RTT avg (1-way) |
+| --- | --- | ---: | ---: |
+| us-east4 | audio | 3.4 ms (1.7 ms) | 5.2 ms (2.6 ms) |
+| us-east4 | video | 10.5 ms (5.2 ms) | 9.7 ms (4.9 ms) |
+| us-west2 | audio | 8.8 ms (4.4 ms) | 10.8 ms (5.4 ms) |
+| us-west2 | video | 13.7 ms (6.8 ms) | 15.7 ms (7.9 ms) |
+| europe-west4 | audio | 10.4 ms (5.2 ms) | 11.7 ms (5.9 ms) |
+| europe-west4 | video | 16.9 ms (8.5 ms) | 16.9 ms (8.4 ms) |
+
+Reproduce: the `infra/` scripts in [voice-latency/README.md](voice-latency/README.md) create the server and client VMs, run both suites, and write `reports/<date>/`.
 
 ## Voice concurrency
 
@@ -121,4 +152,4 @@ Reproduce: `./run.sh` in [sdk-size/README.md](sdk-size/README.md#running-it) bui
 - `shared/skills/`: two skills as plain markdown, refund policy and escalation.
 - `shared/fixtures/`: order data behind the `get_order_status(order_id)` tool.
 - `shared/questions.yaml`: held-out test questions. Test-only: it never goes into an agent's prompt, knowledge base or working directory.
-- `build-speed/`, `chat-latency/`, `sdk-size/`, `voice-concurrency/`: one folder per benchmark.
+- `build-speed/`, `chat-latency/`, `sdk-size/`, `voice-concurrency/`, `voice-latency/`: one folder per benchmark.
