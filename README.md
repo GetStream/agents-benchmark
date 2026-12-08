@@ -1,5 +1,50 @@
 # Agents benchmarks
 
+The following benchmarks are open source and tracked here for Stream agents
+
+1. Chat latency. How fast does the agent respond in a chat/text only use case
+2. Voice latency. How fast is time to first byte, how fast is average voice/video latency
+3. Concurrency. How many concurrent voice agents can run on a hosted server
+4. Agentic build speed. How good are the skills/ how fast can you build customer support chat on iOS/Android
+5. Voice quality bench. Link to external benchmarks on voice quality
+
+This is a work in progress. Not finished yet. 
+
+## Chat Latency
+
+Measures latency a modern but fast LLM. Currently we measure with GPT-6 Luna.
+
+Vendors: Eve/Langchain/Stream Agents
+Scenario: Usage from US-east, US-west and EU
+
+## Voice Latency
+
+Measures time to first audio and average RTC (audio/video) latency.
+
+Vendors: Livekit/Stream Agents
+Scenario: Usage from US-east, US-west and EU
+
+## Concurrency for Voice
+
+See how many concurrent voice agents can run on a single Google Cloud server. 
+
+Vendors: Stream Agents only
+
+## Agentic Build Speed
+
+Build customer support using Neon & Cursor. Measure how long it takes before the app is built and passes quality checks for React & iOS.
+
+## SDK size
+
+SDK size for voice AI capable usage on Android, iOS, Flutter and RN.
+
+Vendors: Stream, Livekit
+
+## Voice Quality Bench
+
+External benchmarks for voice AI. 
+
+
 Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and Vercel eve. Each one gives every framework the same task, model and data, reports every run (failed ones included), and records the commits and commands it used.
 
 | Benchmark | What it measures | Status |
