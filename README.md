@@ -6,7 +6,8 @@ The following benchmarks are open source and tracked here for Stream agents
 2. Voice latency. How fast is time to first byte, how fast is average voice/video latency
 3. Concurrency. How many concurrent voice agents can run on a hosted server
 4. Agentic build speed. How good are the skills/ how fast can you build customer support chat on iOS/Android
-5. Voice quality bench. Link to external benchmarks on voice quality
+5. SDK size for voice AI on Kotlin, Swift etc. 
+6. Voice quality bench. Link to external benchmarks on voice quality
 
 This is a work in progress. Not finished yet. 
 
