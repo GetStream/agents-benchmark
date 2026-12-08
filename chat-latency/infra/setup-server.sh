@@ -14,7 +14,14 @@ here="$(cd "$(dirname "$0")" && pwd)"
 bench="$(cd "$here/.." && pwd)"
 repo="$(cd "$bench/.." && pwd)"
 # shellcheck disable=SC1091
-source "$here/state/nebius.env"
+if [ -f "$here/state/server.env" ]; then
+  source "$here/state/server.env"
+else
+  source "$here/state/nebius.env"
+  SERVER_IP="$NEBIUS_IP"
+  TURBOPUFFER_REGION="${TURBOPUFFER_REGION:-gcp-europe-west3}"
+fi
+turbopuffer_region="${TURBOPUFFER_REGION:-gcp-us-east4}"
 vision_agents="${VISION_AGENTS:-$HOME/workspace/Vision-Agents}"
 va_commit="${VA_COMMIT:-$(git -C "$vision_agents" rev-parse HEAD)}"
 : "${OPENAI_API_KEY:=$(grep '^OPENAI_API_KEY=' "$vision_agents/.env" | cut -d= -f2-)}"
@@ -22,9 +29,9 @@ va_commit="${VA_COMMIT:-$(git -C "$vision_agents" rev-parse HEAD)}"
 export OPENAI_API_KEY
 
 ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
-remote() { ssh "${ssh_opts[@]}" "bench@$NEBIUS_IP" "$@"; }
+remote() { ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "$@"; }
 
-echo "waiting for cloud-init on $NEBIUS_IP"
+echo "waiting for cloud-init on $SERVER_IP"
 until remote test -f /var/lib/cloud/chatbench-ready 2>/dev/null; do sleep 10; done
 
 stage="$(mktemp -d)"
@@ -40,7 +47,7 @@ git -C "$vision_agents" archive "$va_commit" acceleration | tar -x -C "$stage/vi
 for dir in bench vision-agents; do
   rsync -az --delete --exclude router.env --exclude .env --exclude node_modules --exclude .venv \
     --exclude .eve --exclude .output --exclude .langgraph_api \
-    -e "ssh ${ssh_opts[*]}" "$stage/$dir/" "bench@$NEBIUS_IP:/home/bench/$dir/"
+    -e "ssh ${ssh_opts[*]}" "$stage/$dir/" "bench@$SERVER_IP:/home/bench/$dir/"
 done
 
 agent_env="$(cd "$bench" && go run ./cmd/chatbench env -config config.yaml)"
@@ -56,9 +63,9 @@ kek="\${kek:-\$(openssl rand -hex 32)}"
 cat > agents/stream/router.env <<ENV
 OPENAI_API_KEY=$OPENAI_API_KEY
 ROUTER_DEV_KEK=\$kek
-ROUTER_PUBLIC_URL=http://$NEBIUS_IP:8080
+ROUTER_PUBLIC_URL=http://$SERVER_IP:8080
 TURBOPUFFER_API_KEY=$TURBOPUFFER_API_KEY
-TURBOPUFFER_REGION=gcp-europe-west3
+TURBOPUFFER_REGION=$turbopuffer_region
 ROUTER_LOG_LEVEL=info
 ENV
 cat > agents/langchain/.env <<'ENV'

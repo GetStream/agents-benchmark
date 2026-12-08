@@ -1,6 +1,6 @@
 # Chat latency
 
-Time to first token (TTFT) and total time, p50/p95, from California (GCP us-west2) and the EU (GCP europe-west4), against three agents self-hosted on one Nebius VM in eu-south1. All three call the same model, OpenAI's `gpt-6-luna`, with the same temperature, max tokens and reasoning effort, pinned in [config.yaml](config.yaml). OpenAI is reached from the Nebius VM, so model time includes the VM-to-OpenAI network.
+Time to first token (TTFT) and total time, p50/p95, from California (GCP `us-west2`) and the EU (GCP `europe-west4`), against three agents self-hosted on one server VM (GCP `us-east4` in the latest run; Nebius `eu-south1` in the earlier run). All three call the same model, OpenAI's `gpt-6-luna`, with the same temperature, max tokens and reasoning effort, pinned in [config.yaml](config.yaml). OpenAI is reached from the server VM, so model time includes the VM-to-OpenAI network.
 
 ## The agents
 
@@ -23,12 +23,12 @@ Each one is built from `shared/`: the same system prompt ([agents/instructions.m
 ## Running it
 
 ```bash
-infra/nebius-create.sh                      # the server VM, id in infra/state/nebius.env
+infra/gcp-server-create.sh                  # server VM in GCP us-east4 (or infra/nebius-create.sh for Nebius)
 infra/setup-server.sh                       # build and start the three agents
 infra/gcp-create.sh                         # the two e2-small clients
 infra/run-bench.sh                          # results in reports/<date>/
 infra/gcp-delete.sh
-infra/nebius-delete.sh
+infra/gcp-server-delete.sh                  # or infra/nebius-delete.sh
 ```
 
 The scripts read `OPENAI_API_KEY` and `TURBOPUFFER_API_KEY` from the Vision-Agents `.env` and builds the router at `VA_COMMIT` (default: that checkout's HEAD).

@@ -1,5 +1,5 @@
-github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261203213823-f1bfd34baaee h1:WxY2CSz6YGJCoymzFdMrJoZu+uPHyQNNpiBUeC4MBRc=
-github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261203213823-f1bfd34baaee/go.mod h1:WMgP0UqK0EI/WvWPUNqvTF2A5cdfvHAA7zpWBd2R8uQ=
+github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261208174455-8a61aced1aa1 h1:YwEzi35LgM/gLQieY4GhOmiILJTdHayoZ8kJEKQzR4U=
+github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261208174455-8a61aced1aa1/go.mod h1:WMgP0UqK0EI/WvWPUNqvTF2A5cdfvHAA7zpWBd2R8uQ=
 github.com/GetStream/getstream-go/v5 v5.2.0 h1:nrZkIL0mzHtByMeAeNFD4jpGIT5XPa0P3ItFL9bCIr8=
 github.com/GetStream/getstream-go/v5 v5.2.0/go.mod h1:qnod4MVOSwxfpqtXLpxjbMo7lDcepOlg8X2GrpBs/cw=
 github.com/RaveNoX/go-jsoncommentstrip v1.0.0/go.mod h1:78ihd09MekBnJnxpICcwzCMzGrKSKYe4AqU6PDYYpjk=

@@ -12,14 +12,20 @@ here="$(cd "$(dirname "$0")" && pwd)"
 bench="$(cd "$here/.." && pwd)"
 repo="$(cd "$bench/.." && pwd)"
 # shellcheck disable=SC1091
-source "$here/state/nebius.env"
+if [ -f "$here/state/server.env" ]; then
+  source "$here/state/server.env"
+else
+  source "$here/state/nebius.env"
+  SERVER_IP="$NEBIUS_IP"
+  SERVER_REGION="nebius-vm"
+fi
 # shellcheck disable=SC1091
 source "$here/state/gcp.env"
 : "${OPENAI_API_KEY:=$(grep '^OPENAI_API_KEY=' "${VISION_AGENTS:-$HOME/workspace/Vision-Agents}/.env" | cut -d= -f2-)}"
 out="$bench/reports/${REPORT_DATE:-$(date -u +%F)}"
 mkdir -p "$out"
 
-my_ip="$(curl -s https://api.ipify.org)"
+my_ip="$(curl -4 -s https://api.ipify.org)"
 "$here/firewall.sh" "$US_WEST2_IP" "$EUROPE_WEST4_IP" "$my_ip"
 
 linux_bin="$(mktemp -d)/chatbench"
@@ -43,9 +49,9 @@ for region in us-west2 europe-west4; do
 
   gc scp "$linux_bin" "$bench/config.yaml" "$repo/shared/questions.yaml" "$name:~/"
   gc ssh "$name" --command "rm -f rtt-before.json rtt-after.json $region.jsonl run.log done
-    nohup sh -c './chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-before.json &&
-      ./chatbench run -config config.yaml -questions questions.yaml -host $NEBIUS_IP -region $region -out $region.jsonl &&
-      ./chatbench rtt -config config.yaml -host $NEBIUS_IP -region $region -out rtt-after.json; echo \$? > done' > run.log 2>&1 &"
+    nohup sh -c './chatbench rtt -config config.yaml -host $SERVER_IP -region $region -out rtt-before.json &&
+      ./chatbench run -config config.yaml -questions questions.yaml -host $SERVER_IP -region $region -out $region.jsonl &&
+      ./chatbench rtt -config config.yaml -host $SERVER_IP -region $region -out rtt-after.json; echo \$? > done' > run.log 2>&1 &"
   until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 30; done
   gc ssh "$name" --command "tail -3 run.log; exit \$(cat done)"
   gc scp "$name:~/run.log" "$out/run-$region.log"
@@ -54,13 +60,14 @@ for region in us-west2 europe-west4; do
   gc scp "$name:~/rtt-after.json" "$out/rtt-$region-after.json"
 done
 
-ssh "bench@$NEBIUS_IP" "mkdir -p ~/direct-baseline"
-scp "$repo/shared/questions.yaml" "bench@$NEBIUS_IP:direct-baseline/"
-ssh "bench@$NEBIUS_IP" "cd ~/direct-baseline && OPENAI_API_KEY='$OPENAI_API_KEY' ~/bench/chat-latency/bin/chatbench direct \
+ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
+ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "mkdir -p ~/direct-baseline"
+scp "${ssh_opts[@]}" "$repo/shared/questions.yaml" "bench@$SERVER_IP:direct-baseline/"
+ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "cd ~/direct-baseline && OPENAI_API_KEY='$OPENAI_API_KEY' ~/bench/chat-latency/bin/chatbench direct \
   -config ~/bench/chat-latency/config.yaml -instructions ~/bench/chat-latency/agents/instructions.md \
-  -questions questions.yaml -out direct.jsonl"
-scp "bench@$NEBIUS_IP:direct-baseline/direct.jsonl" "$out/direct.jsonl"
-ssh "bench@$NEBIUS_IP" "rm -rf ~/direct-baseline"
+  -questions questions.yaml -region '${SERVER_REGION:-server-vm}' -out direct.jsonl"
+scp "${ssh_opts[@]}" "bench@$SERVER_IP:direct-baseline/direct.jsonl" "$out/direct.jsonl"
+ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "rm -rf ~/direct-baseline"
 
 (cd "$bench" && go run ./cmd/chatbench report -dir "$out") > "$out/tables.md"
 echo "results in $out"

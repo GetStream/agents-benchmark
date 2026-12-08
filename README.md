@@ -4,28 +4,28 @@ Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and 
 
 | Benchmark | What it measures | Status |
 | --- | --- | --- |
-| [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-03 report](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md) |
+| [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-08 us-east4 report](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) ([2026-12-03 eu-south1](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one node holds, Stream Agents only | Not validated: [2026-12-03 report](voice-concurrency/reports/2026-12-03-single-node/REPORT.md) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | In progress |
 
 ## Chat latency
 
-One Nebius VM in eu-south1 serves all three agents; clients in GCP us-west2 (Los Angeles) and europe-west4 (Netherlands) send 45 measured requests per framework, each a new conversation. All three call OpenAI `gpt-6-luna` at temperature 0, 512 output tokens and reasoning effort none. Full report: [2026-12-03-gpt-6-luna](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md).
+One GCP VM in `us-east4` (Northern Virginia, `c3d-standard-8`, 8 vCPU / 32 GB AMD EPYC Genoa) serves all three agents; clients in GCP `us-west2` (Los Angeles) and `europe-west4` (Netherlands) send 45 measured requests per framework, each a new conversation. All three call OpenAI `gpt-6-luna` at temperature 0, 512 output tokens and reasoning effort none. Full report: [2026-12-08-gpt-6-luna-us-east4](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) (previous EU server run: [2026-12-03-gpt-6-luna](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)).
 
 | Region | Framework | TTFT p50 | TTFT p95 | Total p50 | Total p95 | Answer check |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| us-west2 | Stream | 1387 ms | 2270 ms | 1607 ms | 2527 ms | 43/45 |
-| us-west2 | LangChain | 1510 ms | 2555 ms | 1788 ms | 2849 ms | 45/45 |
-| us-west2 | eve | 2146 ms | 5325 ms | 2412 ms | 5696 ms | 43/45 |
-| europe-west4 | Stream | 1189 ms | 2872 ms | 1419 ms | 3258 ms | 42/45 |
-| europe-west4 | LangChain | 1496 ms | 2901 ms | 1796 ms | 3343 ms | 44/45 |
-| europe-west4 | eve | 2041 ms | 4637 ms | 2361 ms | 5178 ms | 43/45 |
+| us-west2 | LangChain | 1590 ms | 4005 ms | 2017 ms | 4765 ms | 45/45 |
+| us-west2 | Stream | 1973 ms | 4273 ms | 2240 ms | 4633 ms | 43/45 |
+| us-west2 | eve | 2420 ms | 7005 ms | 2693 ms | 7459 ms | 43/45 |
+| europe-west4 | LangChain | 1841 ms | 4135 ms | 2174 ms | 4906 ms | 44/45 |
+| europe-west4 | eve | 2384 ms | 4647 ms | 2596 ms | 5228 ms | 45/45 |
+| europe-west4 | Stream | 2684 ms | 8681 ms | 2902 ms | 8872 ms | 43/45 |
 
-Baselines: client-to-VM RTT is about 154 ms from us-west2 and 35 ms from europe-west4. The model alone, streamed from the VM with no tools, has TTFT p50 637 ms (p95 910 ms). Every answer takes at least two model calls (choose a tool, then answer), so about 1.3 s plus one RTT is the floor.
+Baselines: client-to-VM RTT is about 61 ms from `us-west2` and 88.5 ms from `europe-west4`. The model alone, streamed from the `us-east4` VM with no tools, has TTFT p50 521 ms (p95 728 ms). Every answer takes at least two model calls (choose a tool, then answer), so about 1.05 s plus one RTT is the floor.
 
-The answer check is a sanity check, not a quality score. It was rescored from the saved replies after a fix that accepts either dash form (s01's "5–10 business days"); every remaining miss is one question, s03, where the agent asks for a date or sends the customer to support instead of refunding a duplicate charge.
+The answer check is a sanity check, not a quality score. 6 of the 7 misses across 270 measured requests are `s03` (duplicate charge refund); the remaining miss is one Stream `s01` reply that omitted "5–10 business days".
 
-Caveat: Stream's router raises reasoning effort to low on the turn that answers a tool result, at the default temperature. Every Stream answer here follows a tool result, so its answer turns ran at low while LangChain and eve stayed at none.
+Caveat: Stream's router uses OpenAI's Responses API and raises reasoning effort to `low` on the turn that answers a tool result, at the default temperature, while LangChain and eve stay on Chat Completions at `none`. Router timing logs show Turbopuffer lookup in `gcp-us-east4` took 16 ms p50 and `load_skill` took 0 ms, while OpenAI's Responses API call at `effort=low` spiked from 476 ms TTFT p50 (`us-west2`) to 1468 ms p50 / 7739 ms p95 (`europe-west4`).
 
 Reproduce: the `infra/` scripts in [chat-latency/README.md](chat-latency/README.md#running-it) create the VM and clients, run the benchmark and write `reports/<date>/`.
 

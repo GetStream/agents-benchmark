@@ -8,10 +8,22 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck disable=SC1091
-source "$here/state/nebius.env"
+if [ -f "$here/state/server.env" ]; then
+  source "$here/state/server.env"
+else
+  source "$here/state/nebius.env"
+  SERVER_IP="$NEBIUS_IP"
+  SERVER_PROVIDER=nebius
+fi
 allowed=("$@")
 
-ssh -o StrictHostKeyChecking=accept-new "bench@$NEBIUS_IP" sudo bash -s -- "${allowed[@]}" <<'EOF'
+if [ "${SERVER_PROVIDER:-nebius}" = "gcp" ]; then
+  ranges="$(printf '%s/32,' "${allowed[@]}")"
+  gcloud compute firewall-rules update chatbench-server-allow-agents \
+    --project "$SERVER_GCP_PROJECT" --source-ranges "${ranges%,}" --quiet >/dev/null
+fi
+
+ssh -o StrictHostKeyChecking=accept-new "bench@$SERVER_IP" sudo bash -s -- "${allowed[@]}" <<'EOF'
 set -euo pipefail
 ufw --force reset >/dev/null
 ufw default deny incoming >/dev/null
