@@ -41,6 +41,8 @@ SDK size for voice AI capable usage on Android, iOS, Flutter and RN.
 
 Vendors: Stream, Livekit
 
+**Recap (2026-12-08, `arm64` delta over baseline):** WebRTC accounts for 65%–90% of the footprint on every platform (12–14 MB uncompressed `arm64`). Download sizes are closely matched between LiveKit and Stream Video RTC on Android (+7.51 MB vs +8.24 MB), iOS (+8.49 MB vs +9.04 MB), Flutter (+8.17 MB vs +8.21 MB), and React Native (+6.32 MB vs +7.05 MB). Stream's native libraries are smaller on Android, iOS, and Flutter because LiveKit also ships a Rust FFI binary; adding the full Stream Agents layer (chat/AI UI + agent session) adds +0.10 MB download on Flutter, +42 KB gzipped JS on React Native, +1.03 MB on Android, and +2.77 MB on iOS. See [full results](sdk-size/reports/2026-12-08/REPORT.md).
+
 ## Voice Quality Bench
 
 External benchmarks for voice AI. 
