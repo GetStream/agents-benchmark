@@ -1,12 +1,12 @@
 # Build speed
 
-How long Opus 5.5 in headless Cursor takes to build the same support agent with Stream Agents, LangChain and Vercel eve, until the acceptance suite passes.
+How long Gemini 4 Neon High (`gemini-4-neon-high`) in headless Cursor takes to build the same Kitebase support agent (Go backend, React web app and SwiftUI iOS app matching `DESIGN.md`) with Stream Agents, LangChain and Vercel eve, until the acceptance suite passes.
 
 ## What each run gets
 
 A fresh directory under `/Users/Shared/agents-bench/runs/<framework>-<n>/project`, with no `AGENTS.md`, `CLAUDE.md`, `.cursor` or `.git` in it or any parent:
 
-- `TASK.md` (identical for all three) and `FRAMEWORK.md`, from `frameworks/`: the framework's public docs links, nothing else.
+- `TASK.md`, `DESIGN.md` and `design/` mockups (identical for all three), plus `FRAMEWORK.md` from `frameworks/`: the framework's public docs links, nothing else.
 - `knowledge/`, `skills/`, `fixtures/` from `shared/`, `public/sample-questions.yaml` (three examples, none in the held-out set) and `bin/orders-api`.
 - `acceptance/run.sh`, a wrapper around the harness installed in `/Users/Shared/agents-bench/harness`. `shared/questions.yaml` is never copied into the build.
 - `.env` with `OPENAI_API_KEY`, plus a dedicated Stream app's key and secret for Stream.
@@ -28,7 +28,8 @@ Failures name the question id, category and kind of check, never the question or
 ```bash
 ./setup.sh                                  # once: installs the harness and builds the XCUITest runner
 # fill /Users/Shared/agents-bench/secrets.env: CURSOR_API_KEY, OPENAI_API_KEY, STREAM_API_KEY, STREAM_API_SECRET
-MODEL=<opus 5.5 id> ./run.sh stream 1      # one run; results in runs/stream-1/
+MODEL=gemini-4-neon-high ./run.sh stream 1  # one run; results in runs/stream-1/
+MODEL=gemini-4-neon-high ./run-all.sh 1 3   # 3 waves (all 3 frameworks in parallel per wave)
 ./record.sh                                 # videos of each framework's median run, in videos/
 ```
 

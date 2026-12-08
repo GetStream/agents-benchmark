@@ -1,2 +1,2 @@
 stream-2: building in /Users/Shared/agents-bench/runs/stream-2/project (ports 21020-21022, cap 3h)
-{"framework":"stream","n":2,"pass":true,"build_minutes":59.2,"wall_minutes":59.7,"acceptance_attempts":3}
+{"framework":"stream","n":2,"pass":true,"build_minutes":30.6,"wall_minutes":31.2,"acceptance_attempts":3}

@@ -1,164 +1,205 @@
-// Command backend is the Kitebase support HTTP API. It forwards each chat
-// message to the LangChain agent service and, when WEB_PORT is set, also
-// serves the built React web chat.
 package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
-	"sync/atomic"
 	"time"
 )
 
 type chatRequest struct {
-	Message string `json:"message"`
+	Message        string `json:"message"`
+	ConversationID string `json:"conversation_id,omitempty"`
 }
 
 type chatResponse struct {
 	Reply string `json:"reply"`
 }
 
-func env(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
+type errorResponse struct {
+	Error string `json:"error"`
+}
+
+type server struct {
+	agentClient  *http.Client
+	agentBaseURL string
+}
+
+func newAgentClient(socketPath string) (*http.Client, string) {
+	if socketPath != "" {
+		transport := &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				var d net.Dialer
+				return d.DialContext(ctx, "unix", socketPath)
+			},
+			MaxIdleConns:        32,
+			IdleConnTimeout:     60 * time.Second,
+			TLSHandshakeTimeout: 10 * time.Second,
+		}
+		return &http.Client{
+			Transport: transport,
+			Timeout:   120 * time.Second,
+		}, "http://unix"
 	}
-	return def
+
+	baseURL := strings.TrimRight(os.Getenv("AGENT_URL"), "/")
+	if baseURL == "" {
+		baseURL = "http://127.0.0.1:8001"
+	}
+	return &http.Client{
+		Timeout: 120 * time.Second,
+	}, baseURL
 }
 
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
-func cors(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func withCORS(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		next.ServeHTTP(w, r)
-	})
+		next(w, r)
+	}
 }
 
-type server struct {
-	agentURL string
-	client   *http.Client
-	ready    atomic.Bool
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func (s *server) agentHealthy() bool {
-	c := http.Client{Timeout: 2 * time.Second}
-	resp, err := c.Get(s.agentURL + "/health")
+func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.agentBaseURL+"/health", nil)
 	if err != nil {
-		return false
+		writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent unavailable"})
+		return
 	}
-	resp.Body.Close()
-	return resp.StatusCode == http.StatusOK
-}
 
-func (s *server) health(w http.ResponseWriter, r *http.Request) {
-	if !s.ready.Load() {
-		if !s.agentHealthy() {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "starting"})
-			return
-		}
-		s.ready.Store(true)
+	resp, err := s.agentClient.Do(req)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent not ready"})
+		return
 	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent unhealthy"})
+		return
+	}
+
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
-func (s *server) chat(w http.ResponseWriter, r *http.Request) {
+func (s *server) handleChat(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method_not_allowed"})
-		return
-	}
-	var req chatRequest
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil || strings.TrimSpace(req.Message) == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message_required"})
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
 		return
 	}
 
-	var reply string
-	var err error
-	for attempt := 0; attempt < 3; attempt++ {
-		if reply, err = s.askAgent(req.Message); err == nil {
-			break
-		}
-		log.Printf("agent attempt %d failed: %v", attempt+1, err)
-		time.Sleep(time.Duration(attempt+1) * time.Second)
+	var reqBody chatRequest
+	dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+	if err := dec.Decode(&reqBody); err != nil {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "invalid JSON body"})
+		return
 	}
+
+	reqBody.Message = strings.TrimSpace(reqBody.Message)
+	if reqBody.Message == "" {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "message is required"})
+		return
+	}
+
+	encoded, err := json.Marshal(reqBody)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "agent_unavailable"})
+		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "failed to encode request"})
 		return
 	}
-	writeJSON(w, http.StatusOK, chatResponse{Reply: reply})
-}
 
-func (s *server) askAgent(message string) (string, error) {
-	body, _ := json.Marshal(chatRequest{Message: message})
-	resp, err := s.client.Post(s.agentURL+"/chat", "application/json", bytes.NewReader(body))
+	agentReq, err := http.NewRequestWithContext(
+		r.Context(),
+		http.MethodPost,
+		s.agentBaseURL+"/chat",
+		bytes.NewReader(encoded),
+	)
 	if err != nil {
-		return "", err
+		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "failed to create agent request"})
+		return
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		b, _ := io.ReadAll(resp.Body)
-		return "", fmt.Errorf("agent status %d: %s", resp.StatusCode, b)
-	}
-	var out chatResponse
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return "", err
-	}
-	if strings.TrimSpace(out.Reply) == "" {
-		return "", fmt.Errorf("empty reply")
-	}
-	return out.Reply, nil
-}
+	agentReq.Header.Set("Content-Type", "application/json")
 
-func webHandler(dir, backendURL string) http.Handler {
-	files := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/config.js" {
-			w.Header().Set("Content-Type", "application/javascript")
-			w.Header().Set("Cache-Control", "no-store")
-			b, _ := json.Marshal(backendURL)
-			fmt.Fprintf(w, "window.BACKEND_URL = %s;\n", b)
-			return
-		}
-		w.Header().Set("Cache-Control", "no-store")
-		files.ServeHTTP(w, r)
-	})
+	agentResp, err := s.agentClient.Do(agentReq)
+	if err != nil {
+		log.Printf("agent request failed: %v", err)
+		writeJSON(w, http.StatusBadGateway, errorResponse{Error: "support agent unavailable"})
+		return
+	}
+	defer agentResp.Body.Close()
+
+	bodyBytes, err := io.ReadAll(io.LimitReader(agentResp.Body, 4<<20))
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, errorResponse{Error: "failed to read agent response"})
+		return
+	}
+
+	if agentResp.StatusCode != http.StatusOK {
+		log.Printf("agent returned %d: %s", agentResp.StatusCode, string(bodyBytes))
+		writeJSON(w, http.StatusBadGateway, errorResponse{Error: "support agent returned an error"})
+		return
+	}
+
+	var parsed chatResponse
+	if err := json.Unmarshal(bodyBytes, &parsed); err != nil || strings.TrimSpace(parsed.Reply) == "" {
+		log.Printf("invalid agent response: %s", string(bodyBytes))
+		writeJSON(w, http.StatusBadGateway, errorResponse{Error: "invalid response from support agent"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, parsed)
 }
 
 func main() {
-	port := env("PORT", "8080")
-	s := &server{
-		agentURL: strings.TrimRight(env("AGENT_URL", "http://127.0.0.1:8787"), "/"),
-		client:   &http.Client{Timeout: 150 * time.Second},
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
 	}
 
-	if webPort := os.Getenv("WEB_PORT"); webPort != "" {
-		dir := env("WEB_DIR", "web/dist")
-		backendURL := env("BACKEND_URL", "http://localhost:"+port)
-		go func() {
-			log.Printf("web listening on :%s (serving %s)", webPort, dir)
-			log.Fatal(http.ListenAndServe(":"+webPort, webHandler(dir, backendURL)))
-		}()
+	agentSocket := os.Getenv("AGENT_SOCKET")
+	client, baseURL := newAgentClient(agentSocket)
+	srv := &server{
+		agentClient:  client,
+		agentBaseURL: baseURL,
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/health", s.health)
-	mux.HandleFunc("/chat", s.chat)
-	log.Printf("backend listening on :%s (agent %s)", port, s.agentURL)
-	log.Fatal(http.ListenAndServe(":"+port, cors(mux)))
+	mux.HandleFunc("/health", withCORS(srv.handleHealth))
+	mux.HandleFunc("/chat", withCORS(srv.handleChat))
+
+	httpServer := &http.Server{
+		Addr:              ":" + port,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Printf("Kitebase Go backend listening on :%s (agent=%s socket=%q)", port, baseURL, agentSocket)
+	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatalf("server error: %v", err)
+	}
 }

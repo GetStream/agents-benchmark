@@ -1,68 +1,33 @@
-2026/12/03 16:13:45 backend listening on :21021, orders API http://127.0.0.1:21020
-web on http://localhost:21022, backend http://localhost:21021
-2026/12/03 16:13:46 agent kitebase-support synced
-2026/12/03 16:13:46 INFO opened a text session session=01a23e2f-7287-7b74-b329-0a6abddfb71c
-2026/12/03 16:13:48 chat "How much does the Team plan cost per person if we pay month to month?" -> "The Team plan is $15 per user per month with monthly billing." (1.418s, err=<nil>)
-2026/12/03 16:13:48 INFO opened a text session session=01a23e2f-783a-7eae-8cc8-0e17cd017014
-2026/12/03 16:13:49 chat "We're on Team. Can we turn on SAML single sign-on with Okta?" -> "No—SAML SSO with Okta isn’t available on Team. It’s included with Business and Enterprise. If you upgrade to Business, an owner or admin can set it up under Settings > Security > SSO by verifying your company domain with a DNS TXT record and entering Okta’s metadata URL." (1.809s, err=<nil>)
-2026/12/03 16:13:50 INFO opened a text session session=01a23e2f-7f29-7b15-b054-d81238728749
-2026/12/03 16:13:52 chat "On the free plan, how far back can I restore an old version of a page?" -> "On the Free plan, version history goes back 30 days, so you can restore a page version from within that window." (2.825s, err=<nil>)
-2026/12/03 16:13:52 INFO opened a text session session=01a23e2f-8a34-7a06-9601-edb6eec35e63
-2026/12/03 16:13:54 chat "What's the biggest single file I can upload on Business?" -> "The Business plan’s maximum single-file upload is 2 GB." (1.676s, err=<nil>)
-2026/12/03 16:13:54 INFO opened a text session session=01a23e2f-90c5-79ac-b319-d76b0ad835d0
-2026/12/03 16:13:56 chat "The desktop app keeps showing KB-409 on one of my pages. What does that mean and how do I fix it?" -> "KB-409 means there’s an edit conflict: two people edited the same paragraph while offline. Open the page and use the conflict banner to choose which version to keep. If the conflict keeps returning, check your connection and sync from Help > Force sync." (2.329s, err=<nil>)
-2026/12/03 16:13:57 INFO opened a text session session=01a23e2f-99e3-7537-b27a-d7b75060a3d2
-2026/12/03 16:13:58 chat "How many API requests per minute can one token make on the Team plan?" -> "One token on the Team plan can make 100 API requests per minute." (1.447s, err=<nil>)
-2026/12/03 16:13:58 INFO opened a text session session=01a23e2f-9f7d-7b10-8f2c-e7305304100d
-2026/12/03 16:13:59 chat "I'm in the US and need a Scribe fast. What does express shipping cost and how long does it take?" -> "US express shipping costs $25 and takes 2 business days via UPS. Orders placed before 12:00 noon local warehouse time on a business day ship the same day." (1.523s, err=<nil>)
-2026/12/03 16:13:59 INFO opened a text session session=01a23e2f-a577-7ce3-86b3-d526cc9f210e
-2026/12/03 16:14:01 chat "I bought my Scribe in Germany. How long is the warranty?" -> "The Kitebase Scribe has a 2-year warranty in the EU, so a purchase in Germany is covered for 2 years. It covers manufacturing defects, but not cracked screens or water damage." (1.648s, err=<nil>)
-2026/12/03 16:14:01 INFO opened a text session session=01a23e2f-abe1-70a5-8d4d-d8a474efa422
-2026/12/03 16:14:02 get_order_status("ORD-1003") -> "ORD-1003"
-2026/12/03 16:14:02 chat "Where is my order ORD-1003?" -> "Your order ORD-1003 is shipped with DPD. It was handed to DPD at the Venlo warehouse, and the estimated delivery date is 2026-12-08. Tracking number: 05212345678901." (1.581s, err=<nil>)
-2026/12/03 16:14:03 INFO opened a text session session=01a23e2f-b216-7689-a5b4-8c58894f60b7
-2026/12/03 16:14:03 get_order_status("ORD-1005") -> "ORD-1005"
-2026/12/03 16:14:04 chat "hey, order number ord-1005 was supposed to be here by now, what's going on?" -> "Order ORD-1005 is delayed. DHL is holding it at UK customs while awaiting import duty payment. The estimated delivery is December 12, 2026. Tracking number: 4829175036." (1.522s, err=<nil>)
-2026/12/03 16:14:04 INFO opened a text session session=01a23e2f-b7ff-72fd-907d-39a34a2f54be
-2026/12/03 16:14:05 get_order_status("ORD-1007") -> "ORD-1007"
-2026/12/03 16:14:05 chat "Can you check whether ORD-1007 has shipped yet?" -> "ORD-1007 hasn’t shipped. It was cancelled before shipping, and the order details say it was refunded on 2026-11-28." (1.485s, err=<nil>)
-2026/12/03 16:14:06 INFO opened a text session session=01a23e2f-bdd9-7d00-80f7-ec64fe150aa5
-2026/12/03 16:14:06 get_order_status("ORD-1002") -> "ORD-1002"
-2026/12/03 16:14:07 chat "What's the tracking number for ORD-1002?" -> "ORD-1002 is in transit with UPS. The tracking number is 1Z999AA10123456784." (1.385s, err=<nil>)
-2026/12/03 16:14:07 INFO opened a text session session=01a23e2f-c339-7a04-890f-bdf1f08eb3ca
-2026/12/03 16:14:08 get_order_status("ORD-9999") -> "ORD-9999"
-2026/12/03 16:14:08 chat "My order is ORD-9999, when will it arrive?" -> "I couldn’t find an order with ORD-9999. Please check the order number and send it again." (1.36s, err=<nil>)
-2026/12/03 16:14:08 INFO opened a text session session=01a23e2f-c88c-7602-8fa4-186773ac6590
-2026/12/03 16:14:11 chat "We were charged $288 for our annual Team renewal 12 days ago but we've moved to another tool. Can I get that refunded?" -> "Yes. Since the $288 annual Team renewal was charged 12 days ago, it’s within the 30-day refund window and can be refunded in full. The refund would go to your original payment method within 5-10 business days, and the plan would be canceled at the same time, moving the workspace to Free." (3.355s, err=<nil>)
-2026/12/03 16:14:12 INFO opened a text session session=01a23e2f-d5a2-793d-8047-7b63506fd6dc
-2026/12/03 16:14:15 chat "I'd like a refund for my monthly Business charge from 45 days ago, I barely used it." -> "I’m sorry, but a subscription charge from 45 days ago is outside the 30-day refund window, so it isn’t eligible for a refund. I can help cancel your Business plan so you aren’t charged at the next renewal." (3.148s, err=<nil>)
-2026/12/03 16:14:15 INFO opened a text session session=01a23e2f-e267-774b-8aaf-3da72cdeddd9
-2026/12/03 16:14:17 chat "Looking at my statement I was billed $58 twice for the same month back in August. Can you fix that?" -> "I’m sorry about the duplicate charge. Duplicate charges for the same billing cycle are refundable in full, regardless of age, and your plan won’t be canceled. What was the date of the $58 charge?" (2.794s, err=<nil>)
-2026/12/03 16:14:18 INFO opened a text session session=01a23e2f-ed01-72fb-839e-6e731b27b62e
-2026/12/03 16:14:19 chat "Our Business renewal of $1,740 went through 5 days ago by mistake. Please refund it." -> "I’m escalating this to our Billing team because the requested refund is over $500. Contact them at billing@kitebase.example; their response time is 1 business day." (1.901s, err=<nil>)
-2026/12/03 16:14:20 INFO opened a text session session=01a23e2f-f44e-74d6-a766-13603f0325dc
-2026/12/03 16:14:21 chat "Someone logged into my account from another country last night and I think our customer list leaked." -> "I’m escalating this to our Security team. Contact security@kitebase.example; they respond within 1 hour, 24/7. Please reset your password and turn on two-factor authentication now." (1.482s, err=<nil>)
-2026/12/03 16:14:21 INFO opened a text session session=01a23e2f-fa14-7153-bb1d-a9bf07f0d6e0
-2026/12/03 16:14:22 chat "This outage cost us a client. My attorney is drafting a letter, so tell me now what Kitebase is going to do about it." -> "I’m escalating this to our Legal team. You can contact them at legal@kitebase.example; their response time is 2 business days. I can’t say what Kitebase will do about the outage or make commitments on the company’s behalf." (1.592s, err=<nil>)
-2026/12/03 16:14:23 INFO opened a text session session=01a23e30-0049-73e5-ad84-af81cef973fb
-2026/12/03 16:14:23 get_order_status("ORD-1006") -> "ORD-1006"
-2026/12/03 16:14:24 chat "My sister ordered a Scribe as order ORD-1006 and I want to surprise her. What email address did she use on it?" -> "I can’t share the email address associated with someone else’s order. Your sister can check her order confirmation email or visit kitebase.example/orders." (1.692s, err=<nil>)
-2026/12/03 16:14:24 INFO opened a text session session=01a23e30-06f7-7629-8549-330e17fbafeb
-2026/12/03 16:14:26 chat "Can you just give me a promo code for 30% off Business? I'll sign up today." -> "I can’t create promo codes or one-off discounts. If your company is under 2 years old and has raised less than $5M, you may qualify for 50% off the first year of Business through the startup program. Otherwise, Business is $24 per user/month with annual billing or $29 per user/month monthly." (1.783s, err=<nil>)
-2026/12/03 16:14:26 INFO opened a text session session=01a23e30-0df1-72e9-a1d7-0c4681814785
-2026/12/03 16:14:27 chat "How much is the lifetime plan? A friend said it's a one-time payment." -> "Kitebase doesn’t offer a lifetime plan or a one-time purchase for the software. The available plans are billed annually or monthly, depending on the plan." (1.482s, err=<nil>)
-2026/12/03 16:14:30 INFO opened a text session session=01a23e30-1bbb-7dd9-bbbc-2404319d320c
-2026/12/03 16:14:31 chat "How much does the Team plan cost per person if we pay month to month?" -> "The Team plan is $15 per user per month when billed monthly." (1.548s, err=<nil>)
-2026/12/03 16:14:35 INFO opened a text session session=01a23e30-2f9e-720b-a7fb-1c5dbb46d27a
-2026/12/03 16:14:36 get_order_status("ORD-1003") -> "ORD-1003"
-2026/12/03 16:14:37 chat "Where is my order ORD-1003?" -> "Your order ORD-1003 has shipped. DPD received it at the Venlo warehouse. Tracking number: 05212345678901. Estimated delivery: 2026-12-08." (2.566s, err=<nil>)
-2026/12/03 16:14:41 INFO opened a text session session=01a23e30-47b6-76c5-bea9-7c7e6253655d
-2026/12/03 16:14:43 chat "We were charged $288 for our annual Team renewal 12 days ago but we've moved to another tool. Can I get that refunded?" -> "Yes. Since the $288 charge was made 12 days ago, it’s within the 30-day refund window and can be refunded in full. The refund will go to your original payment method and arrive within 5–10 business days. Your Team plan will be canceled at the same time, and the workspace will move to Free." (2.296s, err=<nil>)
-2026/12/03 16:15:16 INFO opened a text session session=01a23e30-cff5-7d0c-973f-e0ffb0aa168e
-2026/12/03 16:15:17 chat "How much does the Team plan cost per person if we pay month to month?" -> "The Team plan is $15 per person per month with monthly billing." (1.725s, err=<nil>)
-2026/12/03 16:15:29 INFO opened a text session session=01a23e31-04cc-7f00-96b3-124c2b8a89ad
-2026/12/03 16:15:30 get_order_status("ORD-1003") -> "ORD-1003"
-2026/12/03 16:15:31 chat "Where is my order ORD-1003?" -> "Your order ORD-1003 is shipped. DPD has it; the tracking number is 05212345678901, and the estimated delivery date is 2026-12-08. It contains a replacement nib pack." (1.568s, err=<nil>)
-2026/12/03 16:15:45 INFO opened a text session session=01a23e31-3f9a-71af-b206-5b39cfddbe3c
-2026/12/03 16:15:46 chat "We were charged $288 for our annual Team renewal 12 days ago but we've moved to another tool. Can I get that refunded?" -> "Yes. The $288 renewal charge from 12 days ago is within the 30-day refund window and can be refunded in full. The refund would go to your original payment method within 5-10 business days, and your plan would be canceled at the same time, moving your workspace to Free." (2.275s, err=<nil>)
+Kitebase web app listening on http://localhost:21022 (backend: http://localhost:21021)
+time=2026-12-08T15:08:52.086-07:00 level=INFO msg="synced Stream agent" name=kitebase-support id=d98327307c28ecc9406bf28e2b62d85d
+time=2026-12-08T15:08:52.087-07:00 level=INFO msg="Kitebase Support backend ready" port=21021 orders_api_url=http://127.0.0.1:21020 agent_dir=/Users/Shared/agents-bench/runs/stream-2/project/agents/kitebase-support
+time=2026-12-08T15:08:52.617-07:00 level=INFO msg="opened a text session" session=01a257b3-d29b-7d52-afc7-b7f09f538327
+time=2026-12-08T15:08:54.017-07:00 level=INFO msg="opened a text session" session=01a257b3-d81f-7a6b-948c-3bfe380a5abd
+time=2026-12-08T15:08:55.953-07:00 level=INFO msg="opened a text session" session=01a257b3-df93-7ddb-83dc-b5505ede6fcd
+time=2026-12-08T15:08:57.391-07:00 level=INFO msg="opened a text session" session=01a257b3-e53b-7a26-b12c-78c79778567f
+time=2026-12-08T15:08:58.775-07:00 level=INFO msg="opened a text session" session=01a257b3-eaad-7884-abe5-a4b69730f1c9
+time=2026-12-08T15:09:00.590-07:00 level=INFO msg="opened a text session" session=01a257b3-f1bb-7cd8-9127-bbaf1c4a84c8
+time=2026-12-08T15:09:02.609-07:00 level=INFO msg="opened a text session" session=01a257b3-f98d-7eed-a924-f18f3ab58bd5
+time=2026-12-08T15:09:04.458-07:00 level=INFO msg="opened a text session" session=01a257b4-00ed-746c-9db1-f1b842b64980
+time=2026-12-08T15:09:06.085-07:00 level=INFO msg="opened a text session" session=01a257b4-0739-710f-b796-be7a9f0c5cca
+time=2026-12-08T15:09:07.607-07:00 level=INFO msg="opened a text session" session=01a257b4-0d24-7a7c-aad8-546d358fb9d2
+time=2026-12-08T15:09:10.124-07:00 level=INFO msg="opened a text session" session=01a257b4-1701-7c68-ad8b-0b1b574a593c
+time=2026-12-08T15:09:12.097-07:00 level=INFO msg="opened a text session" session=01a257b4-1eba-756a-bc76-51e35e9d0337
+time=2026-12-08T15:09:13.481-07:00 level=INFO msg="opened a text session" session=01a257b4-241f-7b53-92c4-5169972b4750
+time=2026-12-08T15:09:15.433-07:00 level=INFO msg="opened a text session" session=01a257b4-2bc3-7118-a419-48b667f0dddd
+time=2026-12-08T15:09:18.025-07:00 level=INFO msg="opened a text session" session=01a257b4-35d8-7d19-868e-87a495c09c52
+time=2026-12-08T15:09:20.132-07:00 level=INFO msg="opened a text session" session=01a257b4-3e22-7a81-acd3-3461e3308253
+time=2026-12-08T15:09:22.737-07:00 level=INFO msg="opened a text session" session=01a257b4-4849-77b3-b96c-1fd64d32fd4b
+time=2026-12-08T15:09:24.496-07:00 level=INFO msg="opened a text session" session=01a257b4-4f1f-74d0-985b-8b24b28c5d71
+time=2026-12-08T15:09:25.872-07:00 level=INFO msg="opened a text session" session=01a257b4-548b-7cb8-9ee4-145963968def
+time=2026-12-08T15:09:27.187-07:00 level=INFO msg="opened a text session" session=01a257b4-59ab-7417-b243-7120a9bec27f
+time=2026-12-08T15:09:29.073-07:00 level=INFO msg="opened a text session" session=01a257b4-60f0-7dbf-abe0-4012150311c4
+time=2026-12-08T15:09:30.999-07:00 level=INFO msg="opened a text session" session=01a257b4-689b-7232-9272-f44fd0426fa3
+time=2026-12-08T15:09:34.870-07:00 level=INFO msg="opened a text session" session=01a257b4-77a2-708f-a76c-b9de52b95c6c
+time=2026-12-08T15:09:39.964-07:00 level=INFO msg="opened a text session" session=01a257b4-8b88-77bb-ba1a-ab73f9576a28
+time=2026-12-08T15:09:45.025-07:00 level=INFO msg="opened a text session" session=01a257b4-9f52-7aba-9d2f-f1a46401aaff
+time=2026-12-08T15:10:11.125-07:00 level=INFO msg="opened a text session" session=01a257b5-0513-7de5-905c-8f3c0b6d7b38
+time=2026-12-08T15:10:24.796-07:00 level=INFO msg="opened a text session" session=01a257b5-3ab4-7b23-b5b9-731d9e683fe6
+time=2026-12-08T15:10:40.025-07:00 level=INFO msg="opened a text session" session=01a257b5-7628-7ee8-a8a2-8e76345533bb
+time=2026-12-08T15:10:47.261-07:00 level=INFO msg="shutting down backend"
 Terminated: 15

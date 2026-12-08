@@ -1,2 +1,2 @@
 langchain-2: building in /Users/Shared/agents-bench/runs/langchain-2/project (ports 21120-21122, cap 3h)
-{"framework":"langchain","n":2,"pass":true,"build_minutes":8.8,"wall_minutes":9,"acceptance_attempts":1}
+{"framework":"langchain","n":2,"pass":true,"build_minutes":13,"wall_minutes":13.3,"acceptance_attempts":1}

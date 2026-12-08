@@ -1,4 +1,39 @@
-agent listening on /tmp/kitebase.bSwf4r/agent.sock
-2026/12/03 15:23:32 backend listening on :21121
-2026/12/03 15:23:32 web listening on :21122
-Terminated: 15
+2026/12/08 14:50:50 kitebase-backend listening on :21121 (agent=http://127.0.0.1:58579)
+kitebase-web listening on http://localhost:21122 (backend=http://localhost:21121)
+INFO:     Started server process [17403]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:58579 (Press CTRL+C to quit)
+INFO:     127.0.0.1:58593 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58593 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60894 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60979 - "POST /chat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61103 - "POST /chat HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [17403]

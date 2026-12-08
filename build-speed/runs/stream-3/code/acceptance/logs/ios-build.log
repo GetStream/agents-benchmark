@@ -23,27 +23,15 @@ GatherProvisioningInputs
 
 CreateBuildDescription
 
-ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -x c -c /dev/null
-
-ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
-
-ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
-
-Build description signature: 845f40cef0a420e37af4d55bd1b4b819
-Build description path: /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Intermediates.noindex/XCBuildData/845f40cef0a420e37af4d55bd1b4b819.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
     cd /Users/Shared/agents-bench/runs/stream-3/project/ios/KitebaseSupport.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
 
-ProcessInfoPlistFile /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist /Users/Shared/agents-bench/runs/stream-3/project/ios/KitebaseSupport/Info.plist (in target 'KitebaseSupport' from project 'KitebaseSupport')
-    cd /Users/Shared/agents-bench/runs/stream-3/project/ios
-    builtin-infoPlistUtility /Users/Shared/agents-bench/runs/stream-3/project/ios/KitebaseSupport/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist
-
-PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
 
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-3/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
 ** BUILD SUCCEEDED **
 

@@ -1,10 +1,8 @@
-[start] building agent
-[start] building backend
-[start] starting eve agent on 127.0.0.1:63343
-➜ Listening on: http://127.0.0.1:63343/
-[START] server listening at http://127.0.0.1:63343/
-[start] starting backend on :21221 and web app on :21222
-2026/12/03 15:26:52 web app listening on :21222
-2026/12/03 15:26:52 backend listening on :21221
-Terminated: 15
-[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m
+2026/12/08 14:53:05 kitebase-backend listening on :21221 (eve=http://127.0.0.1:61037)
+kitebase-web listening on http://localhost:21222 (backend=http://localhost:21221)
+➜ Listening on: http://127.0.0.1:61037/
+[START] server listening at http://127.0.0.1:61037/
+[START] schedules disabled
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m[2K[32mServer closed successfully.
+[39m./start.sh: line 54: 19890 Terminated: 15          ( cd "$ROOT_DIR/backend"; exec env PORT="$PORT" EVE_URL="http://127.0.0.1:${EVE_PORT}" ./server )
+./start.sh: line 54: 19891 Terminated: 15          ( cd "$ROOT_DIR/web"; exec env WEB_PORT="$WEB_PORT" BACKEND_URL="$BACKEND_URL" node server.mjs )

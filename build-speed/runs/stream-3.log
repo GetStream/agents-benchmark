@@ -1,1 +1,2 @@
 stream-3: building in /Users/Shared/agents-bench/runs/stream-3/project (ports 21030-21032, cap 3h)
+{"framework":"stream","n":3,"pass":true,"build_minutes":38.7,"wall_minutes":39.2,"acceptance_attempts":6}

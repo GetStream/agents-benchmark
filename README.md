@@ -35,7 +35,9 @@ Vendors: Stream Agents only
 
 ## Agentic Build Speed
 
-Build customer support using Neon & Cursor. Measure how long it takes before the app is built and passes quality checks for React & iOS.
+Build a Kitebase customer support app (Go backend, React web app, and SwiftUI iOS app matching `build-speed/DESIGN.md`) using Gemini 4 Neon High in headless Cursor. Measure how long it takes before the app passes backend, Playwright (React), and XCUITest (iOS) checks.
+
+Latest results (Dec 8, 2026 — 3 waves, 9/9 passed): **Vercel eve 14.8 min**, **LangChain 14.9 min**, **Stream Agents 38.7 min** median. See [Build speed](#build-speed) below for the full report and videos.
 
 ## SDK size
 
@@ -57,7 +59,7 @@ Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and 
 | [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-08 us-east4 report](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) ([2026-12-03 eu-south1](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
 | [Voice latency](voice-latency/) | Voice agent time to first audio (TTFA) and RTC audio/video SFU latency for Stream Agents and LiveKit across US-East, US-West, and EU | [2026-12-08 us-east4 report](voice-latency/reports/2026-12-08-us-east4/REPORT.md) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one node holds, Stream Agents only | Not validated: [2026-12-03 report](voice-concurrency/reports/2026-12-03-single-node/REPORT.md) |
-| [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | In progress |
+| [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-08 Gemini 4 Neon report](build-speed/REPORT.md) |
 | [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-08 report](sdk-size/reports/2026-12-08/REPORT.md) |
 
 ## Chat latency
@@ -129,9 +131,34 @@ Reproduce: `run.sh` in [voice-concurrency/README.md](voice-concurrency/README.md
 
 ## Build speed
 
-In progress: runs are underway. Results and videos will land in [build-speed/](build-speed/).
+Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent`, with no human help and a 3-hour cap, built the Kitebase support agent (Go backend, React web app and native SwiftUI iOS app matching [build-speed/DESIGN.md](build-speed/DESIGN.md) and the visual mockups in `build-speed/design/`) with each framework until `acceptance/run.sh` passed (22 held-out backend questions, 3 Playwright web questions and 3 XCUITest iOS questions). Three waves of one run per framework in parallel ran on Dec 8, 2026. Full report: [build-speed/REPORT.md](build-speed/REPORT.md).
 
-Reproduce: `setup.sh` once, then `run.sh <framework> <n>`, as in [build-speed/README.md](build-speed/README.md).
+| Framework | Build minutes (median) | Spread (min to max) | Passed | Attempts to pass |
+| --- | ---: | --- | ---: | --- |
+| Vercel eve | **14.8** | 14.0 to 23.5 | 3 of 3 | 1, 1, 2 |
+| LangChain | **14.9** | 13.0 to 21.3 | 3 of 3 | 2, 1, 1 |
+| Stream Agents | **38.7** | 30.6 to 42.1 | 3 of 3 | 2, 3, 6 |
+
+| Run | Pass | Build min | Wall min | Acceptance attempts (failed phases) | Tool calls | Output tokens | Cache-read tokens |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
+| eve-1 | yes | 14.0 | 14.4 | 1: pass | 109 | 53,401 | 4.54M |
+| eve-2 | yes | 14.8 | 15.1 | 1: pass | 137 | 60,074 | 4.10M |
+| eve-3 | yes | 23.5 | 24.0 | 2: web, pass | 123 | 62,896 | 5.68M |
+| langchain-1 | yes | 21.3 | 21.7 | 2: web, pass | 88 | 59,224 | 3.68M |
+| langchain-2 | yes | 13.0 | 13.3 | 1: pass | 93 | 48,704 | 1.84M |
+| langchain-3 | yes | 14.9 | 15.2 | 1: pass | 110 | 52,380 | 2.13M |
+| stream-1 | yes | 42.1 | 42.6 | 2: backend+web, pass | 196 | 92,215 | 10.70M |
+| stream-2 | yes | 30.6 | 31.2 | 3: backend+web, backend, pass | 173 | 80,094 | 9.73M |
+| stream-3 | yes | 38.7 | 39.2 | 6: backend (×5), pass | 192 | 95,743 | 10.97M |
+
+Key findings:
+
+- **100% pass rate & clean audit:** All 9 runs passed with zero timeouts, zero harness interruptions, zero held-out reads, and zero paths outside the build directory.
+- **Vercel eve & LangChain (~15 min median):** Both passed all 22 backend checks and all 3 iOS checks on attempt 1 in all 3 runs (`eve ^1.10.0` behind Go; Python `langchain` `create_agent` + `langchain-openai` behind Go). Their only retries (`eve-3`, `langchain-1`) were caused by a hand-rolled React Markdown regex bug when implementing `DESIGN.md`, not framework issues. LangChain also used the fewest tokens (`1.84M–3.68M` cache reads).
+- **Stream Agents (38.7 min median):** Used Stream's Go SDK (`sdks/go v0.6.0`) directly without a Python/Node sidecar and passed iOS on attempt 1 in every run, but lost most of its time to backend retries: all 3 runs hit Stream's undocumented router tool-ID guard on `t03`/`t04` (solved across all 3 runs by renaming `order_id` to `order_number`), `stream-2` and `stream-3` retried on the `s03` refund skill, and `stream-1` hit default-endpoint `context deadline exceeded` timeouts (`accelerate.gcp.stream-io-api.com`). `stream-1` and `stream-2` also hit the same React Markdown regex bug on web attempt 1.
+- **Design & videos:** All three median runs (`stream-3`, `langchain-3`, `eve-2`) faithfully matched `DESIGN.md` and `design/*.png` on both React and SwiftUI iOS. Side-by-side recordings are in [build-speed/videos/web-side-by-side.mp4](build-speed/videos/web-side-by-side.mp4) and [build-speed/videos/ios-side-by-side.mp4](build-speed/videos/ios-side-by-side.mp4).
+
+Reproduce: `setup.sh` once, then `MODEL=gemini-4-neon-high ./run-all.sh 1 3` and `./record.sh`, as in [build-speed/README.md](build-speed/README.md).
 
 ## SDK size results
 

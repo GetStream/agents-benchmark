@@ -1,6 +1,6 @@
 # Task: a support agent for Kitebase
 
-Build a customer support agent for Kitebase, a (fictional) docs SaaS that also sells an e-ink tablet, the Scribe. Build it with the agent framework named in `FRAMEWORK.md`, following that framework's own docs. The agent ships as a Go backend, a React web chat and a native iOS app (Swift).
+Build a customer support agent for Kitebase, a (fictional) docs SaaS that also sells an e-ink tablet, the Scribe. Build it with the agent framework named in `FRAMEWORK.md`, following that framework's own docs. The agent ships as a Go backend, a React web chat and a native iOS app (Swift), following the visual design in `DESIGN.md` and the mockups in `design/`.
 
 You are done when `acceptance/run.sh` prints `ACCEPTANCE PASSED`.
 
@@ -43,6 +43,7 @@ Anything else the agent needs at runtime (a framework's own server or worker, fo
 
 **Web (React)**, served at `http://localhost:$WEB_PORT/`:
 
+- implements the design in `DESIGN.md` and `design/web-empty.png` / `design/web-conversation.png`
 - a text input with `data-testid="chat-input"`
 - a send button with `data-testid="chat-send"`
 - each of the agent's replies in an element with `data-testid="assistant-message"`
@@ -51,6 +52,7 @@ Each page load is a new conversation.
 
 **iOS (Swift)**, an Xcode project or workspace under `ios/`:
 
+- implements the design in `DESIGN.md` and `design/ios-empty.png` / `design/ios-conversation.png`
 - a scheme named `KitebaseSupport` that builds an app with bundle id `com.kitebase.support` for the iOS simulator
 - the app reads the backend URL from the launch environment variable `BACKEND_URL`
 - accessibility identifiers: `chatInput` on the text field, `sendButton` on the send button, and `assistantMessage` on the text of each of the agent's replies

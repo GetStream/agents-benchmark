@@ -29,9 +29,9 @@ ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefaul
 
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-3/state/ios-derived/SDKExplicitPrecompiledModules
 
-PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-3/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-3/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-3/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
 
 ** BUILD SUCCEEDED **
 

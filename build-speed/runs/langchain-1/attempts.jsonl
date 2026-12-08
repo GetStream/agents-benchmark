@@ -1,1 +1,2 @@
-{"attempt":1,"start":"2026-12-03T21:42:10Z","end":"2026-12-03T21:44:25Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}
+{"attempt":1,"start":"2026-12-08T21:08:54Z","end":"2026-12-08T21:15:25Z","pass":false,"backend":true,"web":false,"ios":true,"failed":["web"]}
+{"attempt":2,"start":"2026-12-08T21:16:27Z","end":"2026-12-08T21:18:28Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}

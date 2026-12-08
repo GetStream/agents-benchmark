@@ -7,30 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1FB86C055F6B28AD88B32F9B /* ChatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35B9F50CE4EFDCC65E6766EA /* ChatUITests.swift */; };
-		3856444ADF54F63881099F26 /* SupportClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C1FE506FC05B8C9D7478A8 /* SupportClient.swift */; };
 		40FD4D0A0DCD31C4548708E8 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A214B644492DB225C18DBD /* ChatView.swift */; };
+		AFA18328750043E3751D832E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60345166C19615098C6F0F35 /* Theme.swift */; };
+		B9A3229AC4423F4D5CC26CB8 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E20312B95173899993EF26A /* ChatViewModel.swift */; };
+		C0384EE714664BD1AF43F1E8 /* MarkdownFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAD901BA35D06C7C98638445 /* MarkdownFormatter.swift */; };
 		C0E81205EF96C6643A02CEE2 /* KitebaseSupportApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A6877904EA278937A2823D6 /* KitebaseSupportApp.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXContainerItemProxy section */
-		BD43D3BE77AB18FF4D22BC06 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D4CDB1C2D789CCBA0B27AC53 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = FF469A295E43E7F202BA5005;
-			remoteInfo = KitebaseSupport;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXFileReference section */
-		22971D8E5497AEFF134F8634 /* KitebaseSupportUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KitebaseSupportUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		35B9F50CE4EFDCC65E6766EA /* ChatUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatUITests.swift; sourceTree = "<group>"; };
 		3A6877904EA278937A2823D6 /* KitebaseSupportApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitebaseSupportApp.swift; sourceTree = "<group>"; };
-		89C1FE506FC05B8C9D7478A8 /* SupportClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportClient.swift; sourceTree = "<group>"; };
+		60345166C19615098C6F0F35 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8E20312B95173899993EF26A /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
 		993B38D1F5AA15E94DFAD55A /* KitebaseSupport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KitebaseSupport.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9DCDC1C51FAAB9DAB2C32CE4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C7A214B644492DB225C18DBD /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		CAD901BA35D06C7C98638445 /* MarkdownFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFormatter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -38,7 +29,6 @@
 			isa = PBXGroup;
 			children = (
 				51FB001C985703A2F88F43BD /* KitebaseSupport */,
-				AA1333B61C2DF899EC24B90B /* KitebaseSupportUITests */,
 				DD3A964B37240B73A5301362 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -47,26 +37,19 @@
 			isa = PBXGroup;
 			children = (
 				C7A214B644492DB225C18DBD /* ChatView.swift */,
+				8E20312B95173899993EF26A /* ChatViewModel.swift */,
 				9DCDC1C51FAAB9DAB2C32CE4 /* Info.plist */,
 				3A6877904EA278937A2823D6 /* KitebaseSupportApp.swift */,
-				89C1FE506FC05B8C9D7478A8 /* SupportClient.swift */,
+				CAD901BA35D06C7C98638445 /* MarkdownFormatter.swift */,
+				60345166C19615098C6F0F35 /* Theme.swift */,
 			);
 			path = KitebaseSupport;
-			sourceTree = "<group>";
-		};
-		AA1333B61C2DF899EC24B90B /* KitebaseSupportUITests */ = {
-			isa = PBXGroup;
-			children = (
-				35B9F50CE4EFDCC65E6766EA /* ChatUITests.swift */,
-			);
-			path = KitebaseSupportUITests;
 			sourceTree = "<group>";
 		};
 		DD3A964B37240B73A5301362 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				993B38D1F5AA15E94DFAD55A /* KitebaseSupport.app */,
-				22971D8E5497AEFF134F8634 /* KitebaseSupportUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,24 +57,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		8C36EF02F1DD82AEA5BFD9E6 /* KitebaseSupportUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 375DEA6D42750A93782ADF80 /* Build configuration list for PBXNativeTarget "KitebaseSupportUITests" */;
-			buildPhases = (
-				6CBCFC38DB920B1087CD6F65 /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				20424649DBCFC25B37183917 /* PBXTargetDependency */,
-			);
-			name = KitebaseSupportUITests;
-			packageProductDependencies = (
-			);
-			productName = KitebaseSupportUITests;
-			productReference = 22971D8E5497AEFF134F8634 /* KitebaseSupportUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 		FF469A295E43E7F202BA5005 /* KitebaseSupport */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 500238A10F40B5D80BADE0BD /* Build configuration list for PBXNativeTarget "KitebaseSupport" */;
@@ -116,11 +81,8 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
-					8C36EF02F1DD82AEA5BFD9E6 = {
-						TestTargetID = FF469A295E43E7F202BA5005;
-					};
 				};
 			};
 			buildConfigurationList = 79DB3142AA36064FB9F95149 /* Build configuration list for PBXProject "KitebaseSupport" */;
@@ -138,7 +100,6 @@
 			projectRoot = "";
 			targets = (
 				FF469A295E43E7F202BA5005 /* KitebaseSupport */,
-				8C36EF02F1DD82AEA5BFD9E6 /* KitebaseSupportUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -149,48 +110,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				40FD4D0A0DCD31C4548708E8 /* ChatView.swift in Sources */,
+				B9A3229AC4423F4D5CC26CB8 /* ChatViewModel.swift in Sources */,
 				C0E81205EF96C6643A02CEE2 /* KitebaseSupportApp.swift in Sources */,
-				3856444ADF54F63881099F26 /* SupportClient.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6CBCFC38DB920B1087CD6F65 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				1FB86C055F6B28AD88B32F9B /* ChatUITests.swift in Sources */,
+				C0384EE714664BD1AF43F1E8 /* MarkdownFormatter.swift in Sources */,
+				AFA18328750043E3751D832E /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXTargetDependency section */
-		20424649DBCFC25B37183917 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = FF469A295E43E7F202BA5005 /* KitebaseSupport */;
-			targetProxy = BD43D3BE77AB18FF4D22BC06 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin XCBuildConfiguration section */
-		1AA43E12ADA5CFA4E3DC0979 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGNING_ALLOWED = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kitebase.support.uitests;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = KitebaseSupport;
-			};
-			name = Release;
-		};
 		2AD005383F8AFFCF24634D98 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -224,8 +153,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -237,15 +166,17 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kitebase.support;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.9;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -282,8 +213,8 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = NO;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -301,34 +232,18 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kitebase.support;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		7077E49D10E9EC56FBA1FD74 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGNING_ALLOWED = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.kitebase.support.uitests;
-				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = KitebaseSupport;
 			};
 			name = Debug;
 		};
@@ -337,13 +252,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = KitebaseSupport/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Kitebase Support";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -360,13 +273,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
-				CODE_SIGN_IDENTITY = "";
-				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = KitebaseSupport/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Kitebase Support";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -381,15 +292,6 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		375DEA6D42750A93782ADF80 /* Build configuration list for PBXNativeTarget "KitebaseSupportUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				7077E49D10E9EC56FBA1FD74 /* Debug */,
-				1AA43E12ADA5CFA4E3DC0979 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		500238A10F40B5D80BADE0BD /* Build configuration list for PBXNativeTarget "KitebaseSupport" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

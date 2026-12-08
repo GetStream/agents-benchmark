@@ -4,7 +4,8 @@ import SwiftUI
 struct KitebaseSupportApp: App {
     var body: some Scene {
         WindowGroup {
-            ChatView()
+            ContentView()
+                .preferredColorScheme(.light)
         }
     }
 }

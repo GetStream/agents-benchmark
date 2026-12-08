@@ -1,6 +1,3 @@
-// Command backend is the Kitebase support API. It forwards each chat message to
-// the eve agent as a new session and returns the agent's whole reply. With
-// -web-dir and WEB_PORT set, it also serves the built web chat.
 package main
 
 import (
@@ -9,205 +6,487 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
-type eveClient struct {
-	baseURL  string
-	username string
-	password string
-	http     *http.Client
+type chatRequest struct {
+	Message string `json:"message"`
 }
 
-func (c *eveClient) do(ctx context.Context, method, path string, body any) (*http.Response, error) {
-	var reader *bytes.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		reader = bytes.NewReader(b)
-	} else {
-		reader = bytes.NewReader(nil)
-	}
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, reader)
-	if err != nil {
-		return nil, err
-	}
-	req.SetBasicAuth(c.username, c.password)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	return c.http.Do(req)
+type chatResponse struct {
+	Reply string `json:"reply"`
 }
 
-func (c *eveClient) healthy(ctx context.Context) bool {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/eve/v1/health", nil)
-	if err != nil {
-		return false
+type errorResponse struct {
+	Error string `json:"error"`
+}
+
+type eveSessionResp struct {
+	OK         bool   `json:"ok"`
+	SessionID  string `json:"sessionId"`
+	DeliveryID string `json:"deliveryId"`
+	Code       string `json:"code"`
+	Error      string `json:"error"`
+}
+
+type eveStreamLine struct {
+	Eve      string          `json:"$eve"`
+	At       string          `json:"at"`
+	Facts    []eveFact       `json:"facts"`
+	Progress json.RawMessage `json:"progress"`
+}
+
+type eveFact struct {
+	Type  string          `json:"type"`
+	Scope eveScope        `json:"scope"`
+	Data  json.RawMessage `json:"data"`
+}
+
+type eveScope struct {
+	TurnID string `json:"turnId"`
+	RunID  string `json:"runId"`
+}
+
+type turnStartedData struct {
+	TurnID string `json:"turnId"`
+	Cause  struct {
+		DeliveryID string `json:"deliveryId"`
+	} `json:"cause"`
+}
+
+type deliveryConsumedData struct {
+	DeliveryID string `json:"deliveryId"`
+	TurnID     string `json:"turnId"`
+}
+
+type contentCompletedData struct {
+	PartID string `json:"partId"`
+	Kind   string `json:"kind"`
+	Phase  string `json:"phase"`
+	Value  string `json:"value"`
+}
+
+type turnSettledData struct {
+	TurnID  string   `json:"turnId"`
+	Outcome string   `json:"outcome"`
+	Reply   []string `json:"reply"`
+	Error   *struct {
+		Code    string `json:"code"`
+		Message string `json:"message"`
+	} `json:"error"`
+}
+
+type deliverySettledData struct {
+	DeliveryID string `json:"deliveryId"`
+	TurnID     string `json:"turnId"`
+	Outcome    string `json:"outcome"`
+}
+
+type clientSession struct {
+	mu           sync.Mutex
+	eveSessionID string
+}
+
+type server struct {
+	eveURL     string
+	httpClient *http.Client
+	streamHTTP *http.Client
+
+	sessionsMu sync.Mutex
+	sessions   map[string]*clientSession
+}
+
+func newServer(eveURL string) *server {
+	return &server{
+		eveURL: strings.TrimRight(eveURL, "/"),
+		httpClient: &http.Client{
+			Timeout: 30 * time.Second,
+		},
+		streamHTTP: &http.Client{
+			// No total client timeout; controlled via request context.
+			Timeout: 0,
+		},
+		sessions: make(map[string]*clientSession),
 	}
-	resp, err := c.http.Do(req)
+}
+
+func (s *server) getOrCreateClientSession(id string) *clientSession {
+	s.sessionsMu.Lock()
+	defer s.sessionsMu.Unlock()
+	cs, ok := s.sessions[id]
+	if !ok {
+		cs = &clientSession{}
+		s.sessions[id] = cs
+	}
+	return cs
+}
+
+func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.eveURL+"/eve/v1/health", nil)
 	if err != nil {
-		return false
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false})
+		return
+	}
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false})
+		return
 	}
 	defer resp.Body.Close()
-	var body struct {
-		OK bool `json:"ok"`
+	_, _ = io.Copy(io.Discard, resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false})
+		return
 	}
-	return resp.StatusCode == http.StatusOK && json.NewDecoder(resp.Body).Decode(&body) == nil && body.OK
+
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
-type fact struct {
-	Type string          `json:"type"`
-	Data json.RawMessage `json:"data"`
-}
+func (s *server) handleChat(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+		return
+	}
 
-type streamLine struct {
-	Eve   string `json:"$eve"`
-	Facts []fact `json:"facts"`
-}
+	var reqBody chatRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&reqBody); err != nil {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "invalid JSON body"})
+		return
+	}
 
-// ask runs one message as a fresh eve session and returns the reply text.
-func (c *eveClient) ask(ctx context.Context, message string) (string, error) {
-	resp, err := c.do(ctx, http.MethodPost, "/eve/v1/session", map[string]any{"message": message})
+	msg := strings.TrimSpace(reqBody.Message)
+	if msg == "" {
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: "message is required"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
+	defer cancel()
+
+	clientSessionID := strings.TrimSpace(r.Header.Get("X-Session-Id"))
+
+	var (
+		reply string
+		err   error
+	)
+
+	if clientSessionID == "" {
+		reply, err = s.runStatelessTurn(ctx, msg)
+	} else {
+		reply, err = s.runSessionTurn(ctx, clientSessionID, msg)
+		w.Header().Set("X-Session-Id", clientSessionID)
+	}
+
 	if err != nil {
-		return "", fmt.Errorf("create session: %w", err)
+		log.Printf("chat error: %v", err)
+		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: err.Error()})
+		return
 	}
-	var created struct {
-		OK        bool   `json:"ok"`
-		SessionID string `json:"sessionId"`
-	}
-	err = json.NewDecoder(resp.Body).Decode(&created)
-	resp.Body.Close()
-	if err != nil || created.SessionID == "" {
-		return "", fmt.Errorf("create session: HTTP %d", resp.StatusCode)
+
+	writeJSON(w, http.StatusOK, chatResponse{Reply: reply})
+}
+
+func (s *server) runStatelessTurn(ctx context.Context, message string) (string, error) {
+	sessionID, deliveryID, err := s.createEveSession(ctx, message)
+	if err != nil {
+		return "", err
 	}
 	defer func() {
-		endCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		if r, err := c.do(endCtx, http.MethodPost, "/eve/v1/session/"+created.SessionID+"/end", map[string]any{}); err == nil {
-			r.Body.Close()
-		}
+		go s.endEveSession(sessionID)
 	}()
-	return c.readReply(ctx, created.SessionID)
+
+	return s.waitForTurnReply(ctx, sessionID, deliveryID)
 }
 
-func (c *eveClient) readReply(ctx context.Context, sessionID string) (string, error) {
-	parts := map[string]string{}
-	var order []string
-	cursor := 0
-	for attempt := 0; attempt < 20; attempt++ {
-		path := "/eve/v1/session/" + sessionID + "/stream"
-		if cursor > 0 {
-			path += fmt.Sprintf("?startIndex=%d", cursor)
+func (s *server) runSessionTurn(ctx context.Context, clientSessionID, message string) (string, error) {
+	cs := s.getOrCreateClientSession(clientSessionID)
+	cs.mu.Lock()
+	defer cs.mu.Unlock()
+
+	if cs.eveSessionID != "" {
+		deliveryID, status, err := s.sendEveFollowUp(ctx, cs.eveSessionID, message)
+		if err == nil {
+			return s.waitForTurnReply(ctx, cs.eveSessionID, deliveryID)
 		}
-		resp, err := c.do(ctx, http.MethodGet, path, nil)
-		if err != nil {
-			return "", fmt.Errorf("stream: %w", err)
+		// If the session is no longer active, create a new one.
+		if status != http.StatusConflict && status != http.StatusNotFound {
+			return "", err
 		}
-		if resp.StatusCode != http.StatusOK {
-			resp.Body.Close()
-			return "", fmt.Errorf("stream: HTTP %d", resp.StatusCode)
-		}
-		scanner := bufio.NewScanner(resp.Body)
-		scanner.Buffer(make([]byte, 0, 1<<20), 16<<20)
-		for scanner.Scan() {
-			line := scanner.Bytes()
-			var sl streamLine
-			if err := json.Unmarshal(line, &sl); err != nil {
-				continue
-			}
-			if sl.Eve != "" {
-				switch sl.Eve {
-				case "stream.ended":
-					resp.Body.Close()
-					return finish(parts, order, nil)
-				}
-				continue
-			}
-			cursor++
-			if sl.Facts == nil {
-				continue // progress record
-			}
-			for _, f := range sl.Facts {
-				switch f.Type {
-				case "content.completed":
-					var d struct {
-						Kind   string `json:"kind"`
-						PartID string `json:"partId"`
-						Phase  string `json:"phase"`
-						Value  any    `json:"value"`
-					}
-					if json.Unmarshal(f.Data, &d) == nil && d.Kind == "text" {
-						if s, ok := d.Value.(string); ok {
-							parts[d.PartID] = s
-						}
-					}
-				case "turn.settled":
-					var d struct {
-						Outcome string   `json:"outcome"`
-						Reply   []string `json:"reply"`
-						Error   *struct {
-							Code    string `json:"code"`
-							Message string `json:"message"`
-						} `json:"error"`
-					}
-					_ = json.Unmarshal(f.Data, &d)
-					resp.Body.Close()
-					if d.Outcome != "completed" {
-						msg := d.Outcome
-						if d.Error != nil {
-							msg += ": " + d.Error.Code + " " + d.Error.Message
-						}
-						return "", errors.New("turn " + msg)
-					}
-					order = d.Reply
-					return finish(parts, order, nil)
-				case "turn.paused":
-					resp.Body.Close()
-					return "", errors.New("turn paused waiting for input")
-				case "session.ended":
-					resp.Body.Close()
-					return finish(parts, order, errors.New("session ended before a reply"))
-				}
-			}
-		}
-		resp.Body.Close()
+		cs.eveSessionID = ""
+	}
+
+	sessionID, deliveryID, err := s.createEveSession(ctx, message)
+	if err != nil {
+		return "", err
+	}
+	cs.eveSessionID = sessionID
+	return s.waitForTurnReply(ctx, sessionID, deliveryID)
+}
+
+func (s *server) createEveSession(ctx context.Context, message string) (string, string, error) {
+	payload, err := json.Marshal(map[string]string{"message": message})
+	if err != nil {
+		return "", "", err
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.eveURL+"/eve/v1/session", bytes.NewReader(payload))
+	if err != nil {
+		return "", "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return "", "", fmt.Errorf("create eve session: %w", err)
+	}
+	defer resp.Body.Close()
+
+	bodyBytes, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", "", fmt.Errorf("read create session response: %w", err)
+	}
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", "", fmt.Errorf("eve create session HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(bodyBytes)))
+	}
+
+	var parsed eveSessionResp
+	if err := json.Unmarshal(bodyBytes, &parsed); err != nil {
+		return "", "", fmt.Errorf("parse create session response: %w", err)
+	}
+	if parsed.SessionID == "" || parsed.DeliveryID == "" {
+		return "", "", fmt.Errorf("eve create session missing sessionId/deliveryId: %s", string(bodyBytes))
+	}
+
+	return parsed.SessionID, parsed.DeliveryID, nil
+}
+
+func (s *server) sendEveFollowUp(ctx context.Context, sessionID, message string) (string, int, error) {
+	payload, err := json.Marshal(map[string]string{"message": message})
+	if err != nil {
+		return "", 0, err
+	}
+
+	url := fmt.Sprintf("%s/eve/v1/session/%s", s.eveURL, sessionID)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
+	if err != nil {
+		return "", 0, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return "", 0, fmt.Errorf("send eve follow-up: %w", err)
+	}
+	defer resp.Body.Close()
+
+	bodyBytes, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return "", resp.StatusCode, fmt.Errorf("read follow-up response: %w", err)
+	}
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", resp.StatusCode, fmt.Errorf("eve follow-up HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(bodyBytes)))
+	}
+
+	var parsed eveSessionResp
+	if err := json.Unmarshal(bodyBytes, &parsed); err != nil {
+		return "", resp.StatusCode, fmt.Errorf("parse follow-up response: %w", err)
+	}
+	if parsed.DeliveryID == "" {
+		return "", resp.StatusCode, fmt.Errorf("eve follow-up missing deliveryId: %s", string(bodyBytes))
+	}
+
+	return parsed.DeliveryID, resp.StatusCode, nil
+}
+
+func (s *server) endEveSession(sessionID string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	url := fmt.Sprintf("%s/eve/v1/session/%s/end", s.eveURL, sessionID)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader([]byte(`{}`)))
+	if err != nil {
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, resp.Body)
+}
+
+func (s *server) waitForTurnReply(ctx context.Context, sessionID, deliveryID string) (string, error) {
+	startIndex := 0
+	targetTurnID := ""
+	partsByID := make(map[string]string)
+	replyPartsByTurn := make(map[string][]string)
+
+	for {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
 		}
-	}
-	return "", errors.New("stream did not settle")
-}
 
-func finish(parts map[string]string, order []string, fallback error) (string, error) {
-	var texts []string
-	for _, id := range order {
-		if t := strings.TrimSpace(parts[id]); t != "" {
-			texts = append(texts, t)
+		streamURL := fmt.Sprintf("%s/eve/v1/session/%s/stream?startIndex=%d", s.eveURL, sessionID, startIndex)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, streamURL, nil)
+		if err != nil {
+			return "", err
 		}
-	}
-	if len(texts) == 0 {
-		if fallback != nil {
-			return "", fallback
+
+		resp, err := s.streamHTTP.Do(req)
+		if err != nil {
+			return "", fmt.Errorf("open eve stream: %w", err)
 		}
-		return "", errors.New("agent returned no reply")
+
+		if resp.StatusCode != http.StatusOK {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+			resp.Body.Close()
+			return "", fmt.Errorf("eve stream HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+		}
+
+		scanner := bufio.NewScanner(resp.Body)
+		scanner.Buffer(make([]byte, 0, 64*1024), 10*1024*1024)
+
+		leaseEnded := false
+		streamEnded := false
+
+		for scanner.Scan() {
+			raw := strings.TrimSpace(scanner.Text())
+			if raw == "" {
+				continue
+			}
+
+			var line eveStreamLine
+			if err := json.Unmarshal([]byte(raw), &line); err != nil {
+				continue
+			}
+
+			if line.Eve != "" {
+				switch line.Eve {
+				case "stream.lease-ended":
+					leaseEnded = true
+				case "stream.ended":
+					streamEnded = true
+				}
+				if leaseEnded || streamEnded {
+					break
+				}
+				continue
+			}
+
+			// Stored line (event line or progress record) advances the cursor.
+			startIndex++
+
+			for _, fact := range line.Facts {
+				switch fact.Type {
+				case "turn.started":
+					var d turnStartedData
+					if json.Unmarshal(fact.Data, &d) == nil {
+						if d.Cause.DeliveryID == deliveryID && d.TurnID != "" {
+							targetTurnID = d.TurnID
+						}
+					}
+				case "delivery.consumed":
+					var d deliveryConsumedData
+					if json.Unmarshal(fact.Data, &d) == nil {
+						if d.DeliveryID == deliveryID && d.TurnID != "" {
+							targetTurnID = d.TurnID
+						}
+					}
+				case "content.completed":
+					var d contentCompletedData
+					if json.Unmarshal(fact.Data, &d) == nil && d.Kind == "text" {
+						partsByID[d.PartID] = d.Value
+						if d.Phase == "reply" && fact.Scope.TurnID != "" {
+							replyPartsByTurn[fact.Scope.TurnID] = append(replyPartsByTurn[fact.Scope.TurnID], d.PartID)
+						}
+					}
+				case "delivery.settled":
+					var d deliverySettledData
+					if json.Unmarshal(fact.Data, &d) == nil && d.DeliveryID == deliveryID {
+						if d.TurnID != "" && targetTurnID == "" {
+							targetTurnID = d.TurnID
+						}
+					}
+				case "turn.settled":
+					var d turnSettledData
+					if json.Unmarshal(fact.Data, &d) == nil {
+						turnID := d.TurnID
+						if turnID == "" {
+							turnID = fact.Scope.TurnID
+						}
+						if targetTurnID != "" && turnID == targetTurnID {
+							resp.Body.Close()
+							if d.Outcome != "completed" {
+								msg := fmt.Sprintf("agent turn %s ended with outcome %s", turnID, d.Outcome)
+								if d.Error != nil && d.Error.Message != "" {
+									msg = fmt.Sprintf("%s: %s", msg, d.Error.Message)
+								}
+								return "", errors.New(msg)
+							}
+							partIDs := d.Reply
+							if len(partIDs) == 0 {
+								partIDs = replyPartsByTurn[turnID]
+							}
+							var chunks []string
+							for _, pid := range partIDs {
+								if text, ok := partsByID[pid]; ok && strings.TrimSpace(text) != "" {
+									chunks = append(chunks, text)
+								}
+							}
+							return strings.TrimSpace(strings.Join(chunks, "\n\n")), nil
+						}
+					}
+				}
+			}
+		}
+
+		scanErr := scanner.Err()
+		resp.Body.Close()
+
+		if leaseEnded {
+			continue
+		}
+		if streamEnded {
+			return "", errors.New("eve session stream ended before turn settled")
+		}
+		if scanErr != nil {
+			if ctx.Err() != nil {
+				return "", ctx.Err()
+			}
+			// Reconnect from startIndex on transient stream EOF/reset.
+			time.Sleep(150 * time.Millisecond)
+			continue
+		}
+		// Clean EOF before turn settled; reconnect from current startIndex.
+		time.Sleep(150 * time.Millisecond)
 	}
-	return strings.Join(texts, "\n\n"), nil
 }
 
 func withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Session-Id")
+		w.Header().Set("Access-Control-Expose-Headers", "X-Session-Id")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -222,94 +501,30 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func apiHandler(eve *eveClient) http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
-		defer cancel()
-		if !eve.healthy(ctx) {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false})
-			return
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
-	})
-	mux.HandleFunc("POST /chat", func(w http.ResponseWriter, r *http.Request) {
-		var req struct {
-			Message string `json:"message"`
-		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil || strings.TrimSpace(req.Message) == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"error": "message is required"})
-			return
-		}
-		ctx, cancel := context.WithTimeout(r.Context(), 170*time.Second)
-		defer cancel()
-		var reply string
-		var err error
-		for attempt := 0; attempt < 2; attempt++ {
-			reply, err = eve.ask(ctx, req.Message)
-			if err == nil || ctx.Err() != nil {
-				break
-			}
-			log.Printf("chat attempt %d failed: %v", attempt+1, err)
-		}
-		if err != nil {
-			log.Printf("chat failed: %v", err)
-			writeJSON(w, http.StatusBadGateway, map[string]any{"error": "the agent could not answer"})
-			return
-		}
-		writeJSON(w, http.StatusOK, map[string]any{"reply": reply})
-	})
-	return withCORS(mux)
-}
-
-func webHandler(dir, backendURL string) http.Handler {
-	files := http.FileServer(http.Dir(dir))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/config.js" {
-			w.Header().Set("Content-Type", "application/javascript")
-			w.Header().Set("Cache-Control", "no-store")
-			b, _ := json.Marshal(backendURL)
-			fmt.Fprintf(w, "window.KITEBASE_BACKEND_URL = %s;\n", b)
-			return
-		}
-		if _, err := os.Stat(filepath.Join(dir, filepath.Clean(r.URL.Path))); err != nil {
-			r.URL.Path = "/"
-		}
-		w.Header().Set("Cache-Control", "no-store")
-		files.ServeHTTP(w, r)
-	})
-}
-
 func main() {
-	webDir := flag.String("web-dir", "", "directory of the built web chat to serve on WEB_PORT")
-	flag.Parse()
-
-	port := envOr("PORT", "8080")
-	eve := &eveClient{
-		baseURL:  strings.TrimRight(envOr("EVE_URL", "http://127.0.0.1:3000"), "/"),
-		username: "kitebase-backend",
-		password: os.Getenv("EVE_BACKEND_SECRET"),
-		http:     &http.Client{},
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	eveURL := os.Getenv("EVE_URL")
+	if eveURL == "" {
+		eveURL = "http://127.0.0.1:3001"
 	}
 
-	errc := make(chan error, 2)
-	go func() {
-		log.Printf("backend listening on :%s", port)
-		errc <- http.ListenAndServe(":"+port, apiHandler(eve))
-	}()
-	if webPort := os.Getenv("WEB_PORT"); *webDir != "" && webPort != "" {
-		backendURL := envOr("BACKEND_URL", "http://localhost:"+port)
-		go func() {
-			log.Printf("web app listening on :%s", webPort)
-			errc <- http.ListenAndServe(":"+webPort, webHandler(*webDir, backendURL))
-		}()
-	}
-	log.Fatal(<-errc)
-}
+	srv := newServer(eveURL)
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", srv.handleHealth)
+	mux.HandleFunc("/chat", srv.handleChat)
 
-func envOr(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
+	addr := ":" + port
+	httpSrv := &http.Server{
+		Addr:              addr,
+		Handler:           withCORS(mux),
+		ReadHeaderTimeout: 10 * time.Second,
 	}
-	return fallback
+
+	log.Printf("kitebase-backend listening on %s (eve=%s)", addr, eveURL)
+	if err := httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		log.Fatalf("server failed: %v", err)
+	}
 }

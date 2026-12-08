@@ -1,6 +1,6 @@
-2026/12/03 16:31:25 backend on :21231, eve at http://127.0.0.1:51814
-2026/12/03 16:31:25 web app on :21232 from /Users/Shared/agents-bench/runs/eve-3/project/web/dist
-➜ Listening on: http://127.0.0.1:51814/
-[START] server listening at http://127.0.0.1:51814/
-Terminated: 15
+2026/12/08 15:34:19 Kitebase Go backend listening on :21231 (eve=http://127.0.0.1:56483)
+Kitebase web app listening on http://localhost:21232 (backend=http://localhost:21231)
+➜ Listening on: http://127.0.0.1:56483/
+[START] server listening at http://127.0.0.1:56483/
+[START] schedules disabled
 [90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m

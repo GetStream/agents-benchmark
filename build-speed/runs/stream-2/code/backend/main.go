@@ -1,301 +1,463 @@
-// Command backend serves the Kitebase support agent over HTTP.
-//
-// The agent itself (instructions, knowledge, skills) lives in agents/kitebase-support and
-// runs in Stream's agents backend. This process syncs that folder, opens one session per
-// /chat request and runs the agent's one function, get_order_status, against the orders API.
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
+	"os/signal"
+	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/GetStream/Vision-Agents/sdks/go/agents"
+	"github.com/GetStream/Vision-Agents/sdks/go/client"
 	"github.com/GetStream/Vision-Agents/sdks/go/stream"
 	"github.com/GetStream/Vision-Agents/sdks/go/tools"
-	"github.com/google/uuid"
 )
 
-const agentName = "kitebase-support"
-
-var (
-	ordersAPI  = strings.TrimRight(envOr("ORDERS_API_URL", "http://127.0.0.1:8090"), "/")
-	agentDir   = envOr("AGENT_DIR", "agents/"+agentName)
-	httpClient = &http.Client{Timeout: 15 * time.Second}
-	ready      atomic.Bool
+const (
+	agentName        = "kitebase-support"
+	sessionIdleTTL   = 20 * time.Minute
+	turnTimeout      = 120 * time.Second
+	ordersHTTPTimeout = 10 * time.Second
 )
 
-func envOr(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
+type GetOrderStatusInput struct {
+	OrderNumber string `json:"order_number" schema:"The Kitebase store order number to look up, e.g. ORD-1001"`
+}
+
+type chatRequest struct {
+	Message   string `json:"message"`
+	SessionID string `json:"session_id,omitempty"`
+}
+
+type chatResponse struct {
+	Reply     string `json:"reply"`
+	SessionID string `json:"session_id,omitempty"`
+}
+
+type managedSession struct {
+	mu       sync.Mutex
+	session  *client.Session
+	lastUsed time.Time
+}
+
+type server struct {
+	api          *client.Client
+	toolRegistry *tools.Registry
+	ordersAPIURL string
+	httpClient   *http.Client
+	ready        atomic.Bool
+	logger       *slog.Logger
+
+	sessionsMu sync.Mutex
+	sessions   map[string]*managedSession
+}
+
+func main() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	slog.SetDefault(logger)
+
+	rootDir := findProjectRoot()
+	loadDotEnv(filepath.Join(rootDir, ".env"))
+
+	port := getenvDefault("PORT", "21023")
+	ordersAPIURL := strings.TrimRight(getenvDefault("ORDERS_API_URL", "http://127.0.0.1:8090"), "/")
+	agentDir := getenvDefault("AGENT_DIR", filepath.Join(rootDir, "agents", agentName))
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	srv := &server{
+		ordersAPIURL: ordersAPIURL,
+		httpClient:   &http.Client{Timeout: ordersHTTPTimeout},
+		logger:       logger,
+		sessions:     make(map[string]*managedSession),
 	}
-	return fallback
-}
 
-// GetOrderStatus is the agent's one tool.
-type GetOrderStatus struct {
-	OrderID string `json:"order_id" schema:"the order number exactly as the customer gave it, e.g. ORD-1001"`
-}
-
-func (GetOrderStatus) Name() string { return "get_order_status" }
-func (GetOrderStatus) Description() string {
-	return "Look up one store order (Scribe tablet and accessories) by its order number: status, items, carrier, tracking number, ETA and detail. Only for questions about a specific order."
-}
-
-func (g GetOrderStatus) Run(ctx context.Context) (any, error) {
-	id := normalizeOrderID(g.OrderID)
-	log.Printf("get_order_status(%q) -> %q", g.OrderID, id)
-	if id == "" {
-		return map[string]string{"error": "order_id is required"}, nil
+	if err := srv.initAgent(ctx, agentDir); err != nil {
+		logger.Error("failed to initialize Stream agent", "error", err)
+		os.Exit(1)
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ordersAPI+"/orders/"+url.PathEscape(id), nil)
+	srv.ready.Store(true)
+	logger.Info("Kitebase Support backend ready", "port", port, "orders_api_url", ordersAPIURL, "agent_dir", agentDir)
+
+	go srv.reapIdleSessions(ctx)
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", srv.handleHealth)
+	mux.HandleFunc("/chat", srv.handleChat)
+
+	httpServer := &http.Server{
+		Addr:              ":" + port,
+		Handler:           corsMiddleware(mux),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
+		}
+		close(errCh)
+	}()
+
+	select {
+	case <-ctx.Done():
+		logger.Info("shutting down backend")
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = httpServer.Shutdown(shutdownCtx)
+		srv.closeAllSessions(shutdownCtx)
+	case err := <-errCh:
+		if err != nil {
+			logger.Error("http server failed", "error", err)
+			os.Exit(1)
+		}
+	}
+}
+
+func (s *server) initAgent(ctx context.Context, agentDir string) error {
+	agent, err := agents.New(agents.Options{
+		Name:   agentName,
+		Dir:    agentDir,
+		Logger: s.logger,
+	})
 	if err != nil {
-		return nil, errors.New("could not look up the order")
+		return fmt.Errorf("loading agent directory %s: %w", agentDir, err)
 	}
-	resp, err := httpClient.Do(req)
+
+	syncCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	cfg, err := agent.Sync(syncCtx)
 	if err != nil {
-		log.Printf("orders api: %v", err)
-		return nil, errors.New("the order system is unavailable right now")
+		return fmt.Errorf("syncing agent %s: %w", agentName, err)
+	}
+	s.logger.Info("synced Stream agent", "name", cfg.Name, "id", cfg.Id)
+
+	api, err := client.New(stream.Backend{})
+	if err != nil {
+		return fmt.Errorf("creating Stream client: %w", err)
+	}
+	s.api = api
+
+	reg := tools.NewRegistry()
+	err = tools.Register(
+		reg,
+		"get_order_status",
+		"Look up the status, items, carrier, tracking number, estimated delivery date, and status details for a specific Kitebase store order ID (e.g. ORD-1001). Only call this tool when the customer asks about a specific order.",
+		s.getOrderStatus,
+	)
+	if err != nil {
+		return fmt.Errorf("registering get_order_status tool: %w", err)
+	}
+	s.toolRegistry = reg
+	return nil
+}
+
+func normalizeOrderID(raw string) string {
+	s := strings.ToUpper(strings.TrimSpace(raw))
+	s = strings.TrimPrefix(s, "#")
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return ""
+	}
+	// Normalize "ORD 1001" or "ORD_1001" -> "ORD-1001"
+	if strings.HasPrefix(s, "ORD ") || strings.HasPrefix(s, "ORD_") {
+		s = "ORD-" + strings.TrimSpace(s[4:])
+	}
+	// Normalize bare digits like "1002" -> "ORD-1002"
+	allDigits := true
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			allDigits = false
+			break
+		}
+	}
+	if allDigits {
+		return "ORD-" + s
+	}
+	return s
+}
+
+func (s *server) getOrderStatus(ctx context.Context, in GetOrderStatusInput) (any, error) {
+	orderID := normalizeOrderID(in.OrderNumber)
+	if orderID == "" {
+		return map[string]any{"error": "order_not_found"}, nil
+	}
+
+	endpoint := fmt.Sprintf("%s/orders/%s", s.ordersAPIURL, url.PathEscape(orderID))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, fmt.Errorf("building orders request: %w", err)
+	}
+
+	resp, err := s.httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("calling orders API: %w", err)
 	}
 	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return nil, fmt.Errorf("reading orders response: %w", err)
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
-		return map[string]string{"error": "order_not_found", "order_id": id}, nil
+		return map[string]any{"error": "order_not_found"}, nil
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("the order system answered %d", resp.StatusCode)
+		return nil, fmt.Errorf("orders API returned status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 	}
+
 	var order map[string]any
 	if err := json.Unmarshal(body, &order); err != nil {
-		return nil, errors.New("the order system sent an unreadable answer")
+		return nil, fmt.Errorf("decoding order response: %w", err)
 	}
-	for _, private := range []string{"customer_email", "customer_name", "email", "name", "shipping_address", "address", "phone"} {
-		delete(order, private)
-	}
+
+	// Enforce Kitebase privacy policy: never expose customer PII to the model.
+	delete(order, "customer_email")
+	delete(order, "email")
+	delete(order, "customer_name")
+	delete(order, "name")
+	delete(order, "shipping_address")
+
 	return order, nil
 }
 
-var (
-	orderIDDigits = regexp.MustCompile(`^#?\s*(\d+)$`)
-	orderIDLoose  = regexp.MustCompile(`^ORD[\s_#:.-]*(\d+)$`)
-)
-
-// normalizeOrderID turns what a customer typed ("ord 1004", "#1004", "1004") into ORD-1004.
-func normalizeOrderID(raw string) string {
-	id := strings.ToUpper(strings.TrimSpace(raw))
-	id = strings.Trim(id, ".,;:!?\"'`()[]")
-	if m := orderIDLoose.FindStringSubmatch(id); m != nil {
-		return "ORD-" + m[1]
+func (s *server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
 	}
-	if m := orderIDDigits.FindStringSubmatch(id); m != nil {
-		return "ORD-" + m[1]
+	if !s.ready.Load() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "starting"})
+		return
 	}
-	return id
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
-var orderMentions = []*regexp.Regexp{
-	regexp.MustCompile(`(?i)\bORD[\s_#:-]*(\d{3,})\b`),
-	regexp.MustCompile(`(?i)\border\s*(?:number|num|no\.?|id)?\s*[#:]?\s*(\d{3,})\b`),
-}
+func (s *server) handleChat(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if !s.ready.Load() {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "service starting"})
+		return
+	}
 
-// withOrderNumbers names the order numbers a message mentions, in their canonical ORD-<digits>
-// form. The router only lets the model look up an order whose number the customer gave as an
-// order's, and customers often write just "ORD 1004" or "order 1004".
-func withOrderNumbers(message string) string {
-	var ids []string
-	for _, pattern := range orderMentions {
-		for _, m := range pattern.FindAllStringSubmatch(message, -1) {
-			id := "ORD-" + m[1]
-			if !slices.Contains(ids, id) {
-				ids = append(ids, id)
-			}
-		}
+	var req chatRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON request body"})
+		return
 	}
-	if len(ids) == 0 {
-		return message
+	req.Message = strings.TrimSpace(req.Message)
+	req.SessionID = strings.TrimSpace(req.SessionID)
+	if req.Message == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message is required"})
+		return
 	}
-	word := regexp.MustCompile(`(?i)\border`).MatchString(message)
-	missing := false
-	for _, id := range ids {
-		if !strings.Contains(message, id) {
-			missing = true
-		}
-	}
-	if word && !missing {
-		return message
-	}
-	label := "Order number"
-	if len(ids) > 1 {
-		label = "Order numbers"
-	}
-	return fmt.Sprintf("%s\n\n(%s: %s)", message, label, strings.Join(ids, ", "))
-}
 
-// regions are the hosted router's regions to open sessions in, tried in turn. An empty name
-// is the router's nearest healthy region.
-var regions = strings.Split(envOr("STREAM_ACCELERATION_REGIONS", "us-east4,us-west1,europe-west4"), ",")
+	ctx, cancel := context.WithTimeout(r.Context(), turnTimeout)
+	defer cancel()
 
-func newAgent(region string) (*agents.Agent, error) {
-	return agents.New(agents.Options{
-		Name:  agentName,
-		Dir:   agentDir,
-		Tools: []tools.Tool{GetOrderStatus{}},
-		LLM: stream.Accelerated(stream.Config{
-			Agent:   agentName,
-			Backend: stream.Backend{Region: strings.TrimSpace(region)},
-		}),
+	var (
+		reply string
+		err   error
+	)
+	if req.SessionID == "" {
+		reply, err = s.askOneShot(ctx, req.Message)
+	} else {
+		reply, err = s.askInSession(ctx, req.SessionID, req.Message)
+	}
+	if err != nil {
+		s.logger.Error("chat turn failed", "session_id", req.SessionID, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, chatResponse{
+		Reply:     reply,
+		SessionID: req.SessionID,
 	})
 }
 
-func ask(ctx context.Context, region, message string) (string, error) {
-	agent, err := newAgent(region)
-	if err != nil {
-		return "", err
-	}
-	session, err := agent.Chat(ctx, agents.SessionOptions{
-		AgentID: "web-" + uuid.NewString(),
-		Title:   truncate(message, 80),
+func (s *server) newAgentSession(ctx context.Context) (*client.Session, error) {
+	return s.api.Agent(agentName).Sessions.Create(ctx, client.SessionOptions{
+		Incognito: true,
+		Tools:     s.toolRegistry,
+		Logger:    s.logger,
 	})
+}
+
+func (s *server) askOneShot(ctx context.Context, message string) (string, error) {
+	session, err := s.newAgentSession(ctx)
 	if err != nil {
-		return "", fmt.Errorf("opening a session: %w", err)
+		return "", fmt.Errorf("creating session: %w", err)
 	}
 	defer func() {
-		closeCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		closeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = session.Close(closeCtx)
 	}()
 
-	events := session.Events()
-	if _, err := session.Responses.Create(ctx, withOrderNumbers(message)); err != nil {
-		return "", fmt.Errorf("asking: %w", err)
+	return askSession(ctx, session, message)
+}
+
+func (s *server) askInSession(ctx context.Context, sessionID, message string) (string, error) {
+	s.sessionsMu.Lock()
+	ms, ok := s.sessions[sessionID]
+	if !ok {
+		ms = &managedSession{lastUsed: time.Now()}
+		s.sessions[sessionID] = ms
 	}
-	// Deltas can arrive out of order; a responded event carries the whole text of its reply.
-	var replies []string
-	answer := func() (string, error) {
-		text := strings.TrimSpace(strings.Join(replies, "\n\n"))
-		if text == "" {
-			return "", errors.New("the agent sent no reply")
+	s.sessionsMu.Unlock()
+
+	ms.mu.Lock()
+	defer ms.mu.Unlock()
+	ms.lastUsed = time.Now()
+
+	if ms.session == nil {
+		sess, err := s.newAgentSession(ctx)
+		if err != nil {
+			return "", fmt.Errorf("creating session: %w", err)
 		}
-		return text, nil
+		ms.session = sess
 	}
+
+	reply, err := askSession(ctx, ms.session, message)
+	if err != nil {
+		// If the session socket dropped, close and recreate once.
+		closeCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		_ = ms.session.Close(closeCtx)
+		cancel()
+		ms.session = nil
+
+		sess, recreateErr := s.newAgentSession(ctx)
+		if recreateErr != nil {
+			return "", err
+		}
+		ms.session = sess
+		reply, err = askSession(ctx, ms.session, message)
+		if err != nil {
+			return "", err
+		}
+	}
+	ms.lastUsed = time.Now()
+	return reply, nil
+}
+
+var numericDashRe = regexp.MustCompile(`(\d)[\x{2013}\x{2014}](\d)`)
+
+func normalizeReply(s string) string {
+	s = strings.TrimSpace(s)
+	return numericDashRe.ReplaceAllString(s, "$1-$2")
+}
+
+func askSession(ctx context.Context, session *client.Session, message string) (string, error) {
+	if _, err := session.Responses.Create(ctx, message); err != nil {
+		return "", fmt.Errorf("creating response: %w", err)
+	}
+
+	debug := os.Getenv("DEBUG_EVENTS") == "1"
+	var answer strings.Builder
+	events := session.Events()
 	for {
 		select {
 		case <-ctx.Done():
-			if len(replies) > 0 {
-				return answer()
-			}
 			return "", ctx.Err()
 		case event, ok := <-events:
 			if !ok {
-				return answer()
+				return "", errors.New("conversation ended before answer completed")
 			}
-			if os.Getenv("DEBUG_EVENTS") != "" && event.Kind != "response_delta" {
-				frame, _ := json.Marshal(event.Frame)
-				log.Printf("event %s %s", event.Kind, truncate(string(frame), 600))
+			if debug {
+				slog.Info("event", "kind", event.Kind, "text", event.Text, "pending_work", event.PendingWork, "frame", event.Frame)
 			}
 			switch event.Kind {
-			case "responded":
-				if text := strings.TrimSpace(event.Text); text != "" {
-					replies = append(replies, text)
-				}
-				if !event.PendingWork && len(replies) > 0 {
-					return answer()
-				}
+			case "response_delta":
+				answer.WriteString(event.Text)
 			case "error":
-				log.Printf("session error: %s", event.Error)
+				return "", fmt.Errorf("agent error: %s", event.Error)
+			case "responded":
+				if !event.PendingWork {
+					if event.Text != "" {
+						return normalizeReply(event.Text), nil
+					}
+					return normalizeReply(answer.String()), nil
+				}
 			}
 		}
 	}
 }
 
-// askHedged asks in a fresh session, and starts another one whenever the latest has failed
-// or has not answered within hedgeAfter, so one stuck session does not sink the request.
-func askHedged(parent context.Context, message string) (string, error) {
-	const (
-		maxAttempts = 6
-		hedgeAfter  = 15 * time.Second
-	)
-	ctx, cancel := context.WithTimeout(parent, 110*time.Second)
-	defer cancel()
-
-	type result struct {
-		reply string
-		err   error
-	}
-	results := make(chan result, maxAttempts)
-	attempt := 0
-	launch := func() {
-		region := regions[attempt%len(regions)]
-		attempt++
-		go func() {
-			reply, err := ask(ctx, region, message)
-			if err != nil {
-				err = fmt.Errorf("region %q: %w", region, err)
-			}
-			results <- result{reply, err}
-		}()
-	}
-
-	launch()
-	started, running := 1, 1
-	timer := time.NewTimer(hedgeAfter)
-	defer timer.Stop()
-	var lastErr error
+func (s *server) reapIdleSessions(ctx context.Context) {
+	ticker := time.NewTicker(2 * time.Minute)
+	defer ticker.Stop()
 	for {
 		select {
-		case res := <-results:
-			running--
-			if res.err == nil {
-				return res.reply, nil
-			}
-			lastErr = res.err
-			log.Printf("chat attempt failed: %v", res.err)
-			if ctx.Err() != nil || started >= maxAttempts {
-				if running == 0 {
-					return "", lastErr
-				}
-				continue
-			}
-			launch()
-			started++
-			running++
-			timer.Reset(hedgeAfter)
-		case <-timer.C:
-			if started < maxAttempts {
-				log.Printf("no answer after %s, starting another session", hedgeAfter)
-				launch()
-				started++
-				running++
-				timer.Reset(hedgeAfter)
-			}
 		case <-ctx.Done():
-			if lastErr == nil {
-				lastErr = ctx.Err()
+			return
+		case <-ticker.C:
+			cutoff := time.Now().Add(-sessionIdleTTL)
+			var expired []*managedSession
+			s.sessionsMu.Lock()
+			for id, ms := range s.sessions {
+				if ms.mu.TryLock() {
+					if ms.lastUsed.Before(cutoff) {
+						delete(s.sessions, id)
+						expired = append(expired, ms)
+					}
+					ms.mu.Unlock()
+				}
 			}
-			return "", lastErr
+			s.sessionsMu.Unlock()
+
+			for _, ms := range expired {
+				ms.mu.Lock()
+				if ms.session != nil {
+					closeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+					_ = ms.session.Close(closeCtx)
+					cancel()
+					ms.session = nil
+				}
+				ms.mu.Unlock()
+			}
 		}
 	}
 }
 
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
+func (s *server) closeAllSessions(ctx context.Context) {
+	s.sessionsMu.Lock()
+	all := make([]*managedSession, 0, len(s.sessions))
+	for id, ms := range s.sessions {
+		all = append(all, ms)
+		delete(s.sessions, id)
 	}
-	return s[:n]
+	s.sessionsMu.Unlock()
+
+	for _, ms := range all {
+		ms.mu.Lock()
+		if ms.session != nil {
+			_ = ms.session.Close(ctx)
+			ms.session = nil
+		}
+		ms.mu.Unlock()
+	}
 }
 
-func cors(next http.Handler) http.Handler {
+func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -314,53 +476,53 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func main() {
-	port := envOr("PORT", "8080")
+func getenvDefault(key, fallback string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return fallback
+}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		if !ready.Load() {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "starting"})
-			return
+func findProjectRoot() string {
+	wd, err := os.Getwd()
+	if err != nil {
+		return "."
+	}
+	dir := wd
+	for range 4 {
+		if _, err := os.Stat(filepath.Join(dir, "agents", agentName, "agent.yaml")); err == nil {
+			return dir
 		}
-		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-	})
-	mux.HandleFunc("POST /chat", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Message string `json:"message"`
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
 		}
-		if err := json.NewDecoder(r.Body).Decode(&in); err != nil || strings.TrimSpace(in.Message) == "" {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message is required"})
-			return
-		}
-		started := time.Now()
-		reply, err := askHedged(r.Context(), in.Message)
-		log.Printf("chat %q -> %q (%s, err=%v)", in.Message, reply, time.Since(started).Round(time.Millisecond), err)
-		if err != nil {
-			writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
-			return
-		}
-		writeJSON(w, http.StatusOK, map[string]string{"reply": reply})
-	})
+		dir = parent
+	}
+	return wd
+}
 
-	go func() {
-		for {
-			agent, err := newAgent(regions[0])
-			if err == nil {
-				ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-				_, err = agent.Sync(ctx)
-				cancel()
-			}
-			if err == nil {
-				log.Printf("agent %s synced", agentName)
-				ready.Store(true)
-				return
-			}
-			log.Printf("syncing the agent: %v; retrying", err)
-			time.Sleep(3 * time.Second)
-		}
-	}()
+func loadDotEnv(path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
 
-	log.Printf("backend listening on :%s, orders API %s", port, ordersAPI)
-	log.Fatal(http.ListenAndServe(":"+port, cors(mux)))
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		key, val, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		key = strings.TrimSpace(key)
+		val = strings.Trim(strings.TrimSpace(val), `"'`)
+		if key != "" && os.Getenv(key) == "" {
+			_ = os.Setenv(key, val)
+		}
+	}
 }

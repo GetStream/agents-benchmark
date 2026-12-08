@@ -1,4 +1,4 @@
-module kitebase/backend
+module kitebase-support
 
 go 1.25.0
 

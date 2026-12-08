@@ -4,56 +4,31 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"io"
 	"log"
-	"net"
 	"net/http"
 	"os"
-	"path/filepath"
+	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 )
 
-var agentClient *http.Client
-
-func main() {
-	port := envOr("PORT", "8080")
-	webPort := os.Getenv("WEB_PORT")
-	socket := os.Getenv("AGENT_SOCKET")
-	if socket == "" {
-		log.Fatal("AGENT_SOCKET is required")
-	}
-	agentClient = &http.Client{
-		Timeout: 3 * time.Minute,
-		Transport: &http.Transport{
-			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-				var d net.Dialer
-				return d.DialContext(ctx, "unix", socket)
-			},
-		},
-	}
-
-	api := http.NewServeMux()
-	api.HandleFunc("/health", handleHealth)
-	api.HandleFunc("/chat", handleChat)
-
-	if webPort != "" {
-		go serveWeb(webPort)
-	}
-	log.Printf("backend listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, cors(api)))
+type chatRequest struct {
+	Message string `json:"message"`
 }
 
-func envOr(k, d string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
-	}
-	return d
+type chatResponse struct {
+	Reply string `json:"reply"`
 }
 
-func cors(h http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+type errorResponse struct {
+	Error string `json:"error"`
+}
+
+func withCORS(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
@@ -61,98 +36,139 @@ func cors(h http.Handler) http.Handler {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
-		h.ServeHTTP(w, r)
-	})
+		next(w, r)
+	}
 }
 
-func writeJSON(w http.ResponseWriter, code int, v any) {
+func writeJSON(w http.ResponseWriter, status int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(v)
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(payload)
 }
 
-func handleHealth(w http.ResponseWriter, r *http.Request) {
-	resp, err := agentClient.Get("http://agent/health")
-	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "agent_unavailable"})
-		return
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
 	}
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "agent_unavailable"})
-		return
+	agentURL := strings.TrimRight(os.Getenv("AGENT_URL"), "/")
+	if agentURL == "" {
+		agentURL = "http://127.0.0.1:8001"
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-}
 
-func handleChat(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method_not_allowed"})
-		return
-	}
-	var req struct {
-		Message string `json:"message"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Message) == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "message_required"})
-		return
-	}
-	reply, err := askAgent(req.Message)
-	if err != nil {
-		log.Printf("chat error: %v", err)
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "agent_error"})
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]string{"reply": reply})
-}
+	healthClient := &http.Client{Timeout: 3 * time.Second}
+	chatClient := &http.Client{Timeout: 120 * time.Second}
 
-func askAgent(message string) (string, error) {
-	body, _ := json.Marshal(map[string]string{"message": message})
-	var lastErr error
-	for attempt := 0; attempt < 2; attempt++ {
-		resp, err := agentClient.Post("http://agent/chat", "application/json", bytes.NewReader(body))
-		if err != nil {
-			lastErr = err
-			continue
-		}
-		data, _ := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			lastErr = fmt.Errorf("agent status %d: %s", resp.StatusCode, data)
-			continue
-		}
-		var out struct {
-			Reply string `json:"reply"`
-		}
-		if err := json.Unmarshal(data, &out); err != nil {
-			lastErr = err
-			continue
-		}
-		return out.Reply, nil
-	}
-	return "", lastErr
-}
-
-func serveWeb(port string) {
-	dist := envOr("WEB_DIST", "web/dist")
-	backendURL := envOr("BACKEND_URL", "http://localhost:"+envOr("PORT", "8080"))
-	files := http.FileServer(http.Dir(dist))
 	mux := http.NewServeMux()
-	mux.HandleFunc("/config.js", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/javascript")
-		w.Header().Set("Cache-Control", "no-store")
-		b, _ := json.Marshal(backendURL)
-		fmt.Fprintf(w, "window.BACKEND_URL = %s;\n", b)
-	})
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		p := filepath.Join(dist, filepath.Clean("/"+r.URL.Path))
-		if st, err := os.Stat(p); err != nil || st.IsDir() {
-			w.Header().Set("Cache-Control", "no-store")
-			http.ServeFile(w, r, filepath.Join(dist, "index.html"))
+
+	mux.HandleFunc("/health", withCORS(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
 			return
 		}
-		files.ServeHTTP(w, r)
-	})
-	log.Printf("web listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+		req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, agentURL+"/health", nil)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent health request failed"})
+			return
+		}
+		resp, err := healthClient.Do(req)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent unavailable"})
+			return
+		}
+		defer resp.Body.Close()
+		_, _ = io.Copy(io.Discard, resp.Body)
+		if resp.StatusCode != http.StatusOK {
+			writeJSON(w, http.StatusServiceUnavailable, errorResponse{Error: "agent not ready"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	}))
+
+	mux.HandleFunc("/chat", withCORS(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSON(w, http.StatusMethodNotAllowed, errorResponse{Error: "method not allowed"})
+			return
+		}
+
+		var reqBody chatRequest
+		dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+		if err := dec.Decode(&reqBody); err != nil {
+			writeJSON(w, http.StatusBadRequest, errorResponse{Error: "invalid JSON body"})
+			return
+		}
+		reqBody.Message = strings.TrimSpace(reqBody.Message)
+		if reqBody.Message == "" {
+			writeJSON(w, http.StatusBadRequest, errorResponse{Error: "message is required"})
+			return
+		}
+
+		encoded, err := json.Marshal(reqBody)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "failed to encode request"})
+			return
+		}
+
+		upstreamReq, err := http.NewRequestWithContext(
+			r.Context(),
+			http.MethodPost,
+			agentURL+"/chat",
+			bytes.NewReader(encoded),
+		)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "failed to create upstream request"})
+			return
+		}
+		upstreamReq.Header.Set("Content-Type", "application/json")
+
+		upstreamResp, err := chatClient.Do(upstreamReq)
+		if err != nil {
+			log.Printf("agent request error: %v", err)
+			writeJSON(w, http.StatusBadGateway, errorResponse{Error: "failed to reach support agent"})
+			return
+		}
+		defer upstreamResp.Body.Close()
+
+		respBytes, err := io.ReadAll(io.LimitReader(upstreamResp.Body, 4<<20))
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, errorResponse{Error: "failed to read agent response"})
+			return
+		}
+
+		if upstreamResp.StatusCode != http.StatusOK {
+			log.Printf("agent returned status %d: %s", upstreamResp.StatusCode, string(respBytes))
+			writeJSON(w, http.StatusBadGateway, errorResponse{Error: "support agent returned an error"})
+			return
+		}
+
+		var agentResp chatResponse
+		if err := json.Unmarshal(respBytes, &agentResp); err != nil {
+			log.Printf("failed to decode agent response: %v", err)
+			writeJSON(w, http.StatusBadGateway, errorResponse{Error: "invalid agent response"})
+			return
+		}
+
+		writeJSON(w, http.StatusOK, agentResp)
+	}))
+
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+
+	go func() {
+		log.Printf("kitebase-backend listening on :%s (agent=%s)", port, agentURL)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("server error: %v", err)
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+	<-stop
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(ctx)
 }

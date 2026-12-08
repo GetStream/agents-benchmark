@@ -1,5 +1,39 @@
-<script src="/config.js"> in "/index.html" can't be bundled without type="module" attribute
-2026/12/03 14:42:12 web listening on :21112 (serving /Users/Shared/agents-bench/runs/langchain-1/project/web/dist)
-2026/12/03 14:42:12 backend listening on :21111 (agent http://127.0.0.1:57844)
-agent listening on 127.0.0.1:57844 (model gpt-6-luna, orders http://127.0.0.1:21110)
-Terminated: 15
+2026/12/08 14:16:28 Kitebase Go backend listening on :21111 (agent=http://unix socket="/tmp/kb-agent-21111-71571.sock")
+Kitebase Support Web listening on http://localhost:21112 (backend=http://localhost:21111)
+INFO:     Started server process [71578]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on unix socket /tmp/kb-agent-21111-71571.sock (Press CTRL+C to quit)
+INFO:      - "GET /health HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [71578]

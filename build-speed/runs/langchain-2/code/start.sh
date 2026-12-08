@@ -1,47 +1,68 @@
 #!/usr/bin/env bash
-# Starts the LangChain agent service, the Go backend (API on $PORT) and the web app (on $WEB_PORT).
 set -euo pipefail
-cd "$(dirname "$0")"
-ROOT="$(pwd)"
 
-if [ -f .env ]; then
-  set -a; . ./.env; set +a
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
+
+# Load .env defaults without overriding environment variables already set by the caller.
+if [ -f "$ROOT_DIR/.env" ]; then
+  while IFS='=' read -r key value; do
+    case "$key" in
+      ''|\#*) continue ;;
+    esac
+    if [ -z "${!key:-}" ]; then
+      export "$key=$value"
+    fi
+  done < "$ROOT_DIR/.env"
 fi
-export PORT="${PORT:-8080}"
-export WEB_PORT="${WEB_PORT:-5173}"
-export BACKEND_URL="${BACKEND_URL:-http://localhost:$PORT}"
-export ORDERS_API_URL="${ORDERS_API_URL:-http://127.0.0.1:8090}"
 
-[ -d agent/node_modules ] || (cd agent && npm ci --no-audit --no-fund)
-if [ ! -f web/dist/index.html ]; then
-  [ -d web/node_modules ] || (cd web && npm ci --no-audit --no-fund)
-  (cd web && npm run build)
+PORT="${PORT:-8080}"
+WEB_PORT="${WEB_PORT:-3000}"
+BACKEND_URL="${BACKEND_URL:-http://localhost:$PORT}"
+ORDERS_API_URL="${ORDERS_API_URL:-}"
+
+# Ensure Go backend binary exists
+if [ ! -x "$ROOT_DIR/backend/kitebase-backend" ]; then
+  (cd "$ROOT_DIR/backend" && go build -o kitebase-backend .)
 fi
-(cd backend && go build -o server .)
 
-RUNDIR="$(mktemp -d /tmp/kitebase.XXXXXX)"
-export AGENT_SOCKET="$RUNDIR/agent.sock"
-export WEB_DIST="$ROOT/web/dist"
+# Ensure Web dist exists
+if [ ! -f "$ROOT_DIR/web/dist/index.html" ]; then
+  (cd "$ROOT_DIR/web" && npm run build)
+fi
 
-pids=()
+# Pick a free local port for the internal LangChain agent service
+AGENT_PORT="$("$ROOT_DIR/agent/.venv/bin/python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
+export AGENT_URL="http://127.0.0.1:$AGENT_PORT"
+export PORT WEB_PORT BACKEND_URL ORDERS_API_URL
+
+PIDS=()
+
 cleanup() {
-  trap - EXIT INT TERM
-  for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
-  wait 2>/dev/null || true
-  rm -rf "$RUNDIR"
-}
-trap cleanup EXIT INT TERM
-
-node agent/server.js &
-pids+=($!)
-for _ in $(seq 1 100); do [ -S "$AGENT_SOCKET" ] && break; sleep 0.1; done
-
-backend/server &
-pids+=($!)
-
-while true; do
-  for p in "${pids[@]}"; do
-    kill -0 "$p" 2>/dev/null || exit 1
+  for pid in "${PIDS[@]:-}"; do
+    if kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+    fi
   done
-  sleep 1
-done
+  wait 2>/dev/null || true
+}
+
+trap cleanup INT TERM EXIT
+
+# 1. Start LangChain agent service
+"$ROOT_DIR/agent/.venv/bin/uvicorn" agent.server:app \
+  --host 127.0.0.1 \
+  --port "$AGENT_PORT" \
+  --log-level info &
+PIDS+=($!)
+
+# 2. Start Go backend
+"$ROOT_DIR/backend/kitebase-backend" &
+PIDS+=($!)
+
+# 3. Start React web app static server
+node "$ROOT_DIR/web/serve.mjs" &
+PIDS+=($!)
+
+# Keep running until killed or a child process exits
+wait

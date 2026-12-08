@@ -1,1 +1,2 @@
-{"framework":"eve","n":1,"pass":true,"build_minutes":12.1,"wall_minutes":14.2,"acceptance_attempts":1}
+eve-1: building in /Users/Shared/agents-bench/runs/eve-1/project (ports 21210-21212, cap 3h)
+{"framework":"eve","n":1,"pass":true,"build_minutes":14,"wall_minutes":14.4,"acceptance_attempts":1}

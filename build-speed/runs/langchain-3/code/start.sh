@@ -1,50 +1,68 @@
 #!/usr/bin/env bash
-# Starts the LangChain agent service, the Go backend and the web app.
 set -euo pipefail
-cd "$(dirname "$0")"
-ROOT="$PWD"
 
-set -a
-# shellcheck disable=SC1091
-. "$ROOT/.env"
-set +a
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT_DIR"
 
-: "${PORT:=8080}"
-: "${WEB_PORT:=5173}"
-: "${BACKEND_URL:=http://localhost:$PORT}"
-: "${ORDERS_API_URL:=http://127.0.0.1:8090}"
-export PORT WEB_PORT BACKEND_URL ORDERS_API_URL
-
-if [ ! -x "$ROOT/.venv/bin/python" ]; then
-  python3 -m venv "$ROOT/.venv"
-  "$ROOT/.venv/bin/pip" install -q -r "$ROOT/agent/requirements.txt"
-fi
-(cd "$ROOT/backend" && go build -o "$ROOT/bin/backend" .)
-if [ ! -f "$ROOT/web/dist/index.html" ]; then
-  (cd "$ROOT/web" && { [ -d node_modules ] || npm install; } && npm run build)
+# Load .env without overwriting variables already set by the caller.
+if [[ -f "$ROOT_DIR/.env" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    if [[ "$line" == *=* ]]; then
+      key="${line%%=*}"
+      val="${line#*=}"
+      key="${key#"${key%%[![:space:]]*}"}"
+      key="${key%"${key##*[![:space:]]}"}"
+      if [[ -n "$key" && -z "${!key+x}" ]]; then
+        export "$key=$val"
+      fi
+    fi
+  done < "$ROOT_DIR/.env"
 fi
 
-SOCK_DIR="$(mktemp -d /tmp/kitebase-agent.XXXXXX)"
-export AGENT_SOCKET="$SOCK_DIR/agent.sock"
+export PORT="${PORT:-8080}"
+export WEB_PORT="${WEB_PORT:-3000}"
+export BACKEND_URL="${BACKEND_URL:-http://localhost:${PORT}}"
+export ORDERS_API_URL="${ORDERS_API_URL:-http://127.0.0.1:8090}"
 
-PIDS=""
+if [[ -z "${AGENT_PORT:-}" ]]; then
+  AGENT_PORT="$("$ROOT_DIR/agent/.venv/bin/python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
+fi
+export AGENT_HOST="127.0.0.1"
+export AGENT_PORT
+export AGENT_URL="http://127.0.0.1:${AGENT_PORT}"
+
+PIDS=()
 cleanup() {
-  for pid in $PIDS; do kill "$pid" 2>/dev/null || true; done
-  wait 2>/dev/null || true
-  rm -rf "$SOCK_DIR"
-}
-trap cleanup EXIT
-trap 'exit 0' INT TERM
-
-"$ROOT/.venv/bin/uvicorn" --app-dir "$ROOT/agent" --uds "$AGENT_SOCKET" --workers 1 --log-level warning agent:app &
-PIDS="$PIDS $!"
-
-WEB_DIR="$ROOT/web/dist" "$ROOT/bin/backend" &
-PIDS="$PIDS $!"
-
-while true; do
-  for pid in $PIDS; do
-    kill -0 "$pid" 2>/dev/null || { echo "process $pid exited" >&2; exit 1; }
+  local pid
+  for pid in "${PIDS[@]:-}"; do
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+    fi
   done
-  sleep 1
-done
+  for pid in "${PIDS[@]:-}"; do
+    if [[ -n "$pid" ]]; then
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
+}
+trap cleanup INT TERM EXIT
+
+# 1. Start LangChain agent service
+"$ROOT_DIR/agent/.venv/bin/python" "$ROOT_DIR/agent/server.py" &
+AGENT_PID=$!
+PIDS+=("$AGENT_PID")
+
+# 2. Start Go backend
+"$ROOT_DIR/backend/server" &
+BACKEND_PID=$!
+PIDS+=("$BACKEND_PID")
+
+# 3. Start Web server
+node "$ROOT_DIR/web/server.mjs" &
+WEB_PID=$!
+PIDS+=("$WEB_PID")
+
+# Keep running until killed or a child process exits unexpectedly
+wait

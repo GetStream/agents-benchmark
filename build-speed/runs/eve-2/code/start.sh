@@ -1,86 +1,92 @@
 #!/usr/bin/env bash
-# Starts the eve agent server, the Go backend (PORT) and the web chat (WEB_PORT).
-# Runs until killed.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ -f "$ROOT/.env" ]]; then
-  while IFS='=' read -r key value; do
-    [[ -z "$key" || "$key" == \#* ]] && continue
-    if [[ -z "${!key:-}" ]]; then export "$key=$value"; fi
-  done < "$ROOT/.env"
+# Preserve caller-supplied runtime environment variables
+CALLER_PORT="${PORT:-}"
+CALLER_WEB_PORT="${WEB_PORT:-}"
+CALLER_BACKEND_URL="${BACKEND_URL:-}"
+CALLER_ORDERS_API_URL="${ORDERS_API_URL:-}"
+CALLER_OPENAI_API_KEY="${OPENAI_API_KEY:-}"
+
+if [ -f "$ROOT_DIR/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT_DIR/.env"
+  set +a
 fi
 
-: "${PORT:?PORT is required}"
-: "${WEB_PORT:?WEB_PORT is required}"
-: "${ORDERS_API_URL:?ORDERS_API_URL is required}"
-export BACKEND_URL="${BACKEND_URL:-http://localhost:$PORT}"
-
-free_port() {
-  node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})'
-}
-
-EVE_PORT="${EVE_PORT:-$(free_port)}"
-EVE_BACKEND_SECRET="$(node -e 'console.log(require("crypto").randomBytes(24).toString("hex"))')"
-export EVE_BACKEND_SECRET
-
-log() { echo "[start] $*"; }
-
-# Agent (eve)
-cp "$ROOT"/knowledge/*.md "$ROOT/eve-agent/knowledge/"
-if [[ ! -d "$ROOT/eve-agent/node_modules" ]]; then
-  log "installing agent dependencies"
-  (cd "$ROOT/eve-agent" && npm ci --no-audit --no-fund)
+export PORT="${CALLER_PORT:-8080}"
+export WEB_PORT="${CALLER_WEB_PORT:-5173}"
+export BACKEND_URL="${CALLER_BACKEND_URL:-http://localhost:${PORT}}"
+export ORDERS_API_URL="${CALLER_ORDERS_API_URL:-http://127.0.0.1:8090}"
+if [ -n "$CALLER_OPENAI_API_KEY" ]; then
+  export OPENAI_API_KEY="$CALLER_OPENAI_API_KEY"
 fi
-log "building agent"
-(cd "$ROOT/eve-agent" && npx eve build >/dev/null)
+export EVE_TELEMETRY_DISABLED=1
 
-# Web
-if [[ ! -d "$ROOT/web/node_modules" ]]; then
-  log "installing web dependencies"
-  (cd "$ROOT/web" && npm ci --no-audit --no-fund)
-fi
-if [[ ! -f "$ROOT/web/dist/index.html" ]]; then
-  log "building web app"
-  (cd "$ROOT/web" && npm run build >/dev/null)
-fi
+# Pick an unused local port for the internal eve agent server
+EVE_PORT="$(node -e '
+const net = require("net");
+const s = net.createServer();
+s.listen(0, "127.0.0.1", () => {
+  console.log(s.address().port);
+  s.close();
+});
+')"
 
-# Backend
-log "building backend"
-(cd "$ROOT/backend" && go build -o bin/backend .)
+# Ensure build artifacts exist
+if [ ! -d "$ROOT_DIR/eve-agent/.output" ]; then
+  (cd "$ROOT_DIR/eve-agent" && npm run build)
+fi
+if [ ! -x "$ROOT_DIR/backend/server" ]; then
+  (cd "$ROOT_DIR/backend" && go build -o server .)
+fi
+if [ ! -d "$ROOT_DIR/web/dist" ]; then
+  (cd "$ROOT_DIR/web" && npm run build)
+fi
 
 PIDS=()
+
 cleanup() {
   trap - EXIT INT TERM
   for pid in "${PIDS[@]:-}"; do
-    [[ -n "$pid" ]] || continue
-    kill "$pid" 2>/dev/null || true
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      # Kill child processes of the wrapper first (e.g., node spawned by npx/eve)
+      pkill -P "$pid" 2>/dev/null || true
+      kill "$pid" 2>/dev/null || true
+    fi
   done
   wait 2>/dev/null || true
 }
+
 trap cleanup EXIT INT TERM
 
-log "starting eve agent on 127.0.0.1:$EVE_PORT"
-(cd "$ROOT/eve-agent" && PORT="$EVE_PORT" exec node_modules/.bin/eve start --host 127.0.0.1 --port "$EVE_PORT") &
-PIDS+=($!)
+# 1. Start Vercel eve agent server on internal loopback port
+(
+  cd "$ROOT_DIR/eve-agent"
+  exec env PORT="$EVE_PORT" HOST="127.0.0.1" EVE_SCHEDULES_DISABLED=1 \
+    ./node_modules/.bin/eve start --host 127.0.0.1 --port "$EVE_PORT" --no-schedules
+) &
+EVE_PID=$!
+PIDS+=("$EVE_PID")
 
-for _ in $(seq 1 120); do
-  if curl -fsS "http://127.0.0.1:$EVE_PORT/eve/v1/health" >/dev/null 2>&1; then break; fi
-  sleep 0.5
-done
+# 2. Start Go backend talking to the internal eve server
+(
+  cd "$ROOT_DIR/backend"
+  exec env PORT="$PORT" EVE_URL="http://127.0.0.1:${EVE_PORT}" ./server
+) &
+BACKEND_PID=$!
+PIDS+=("$BACKEND_PID")
 
-log "starting backend on :$PORT and web app on :$WEB_PORT"
-EVE_URL="http://127.0.0.1:$EVE_PORT" "$ROOT/backend/bin/backend" -web-dir "$ROOT/web/dist" &
-PIDS+=($!)
+# 3. Start React web app server
+(
+  cd "$ROOT_DIR/web"
+  exec env WEB_PORT="$WEB_PORT" BACKEND_URL="$BACKEND_URL" node server.mjs
+) &
+WEB_PID=$!
+PIDS+=("$WEB_PID")
 
-while true; do
-  for pid in "${PIDS[@]}"; do
-    if ! kill -0 "$pid" 2>/dev/null; then
-      log "process $pid exited; shutting down"
-      exit 1
-    fi
-  done
-  sleep 1
-done
+# Keep running until killed or any child exits
+wait

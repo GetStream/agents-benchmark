@@ -1,60 +1,60 @@
 #!/usr/bin/env bash
-# Starts the Kitebase support backend (Go) and web chat (React) until killed.
-#
-# Env: PORT, WEB_PORT, BACKEND_URL, ORDERS_API_URL. Stream and OpenAI credentials come
-# from .env. The agent runs on Stream Agents' hosted router; the backend syncs
-# agents/kitebase-support-stream3 to it at start and serves get_order_status itself.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ -f .env ]]; then
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    [[ "$line" =~ ^[[:space:]]*# || ! "$line" =~ = ]] && continue
-    key="${line%%=*}"
-    key="${key// /}"
-    # The suite's own settings win over .env.
-    [[ -n "${!key+x}" ]] && continue
-    export "$key=${line#*=}"
-  done < .env
+# Preserve caller-supplied runtime overrides before loading .env
+_PORT="${PORT:-}"
+_WEB_PORT="${WEB_PORT:-}"
+_BACKEND_URL="${BACKEND_URL:-}"
+_ORDERS_API_URL="${ORDERS_API_URL:-}"
+
+if [[ -f "$ROOT_DIR/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT_DIR/.env"
+  set +a
 fi
 
-export PORT="${PORT:-8080}"
-export WEB_PORT="${WEB_PORT:-5173}"
-export BACKEND_URL="${BACKEND_URL:-http://localhost:$PORT}"
-export ORDERS_API_URL="${ORDERS_API_URL:-http://127.0.0.1:8090}"
-export AGENT_DIR="$ROOT/agents/kitebase-support-stream3"
+export PORT="${_PORT:-${PORT:-8080}}"
+export WEB_PORT="${_WEB_PORT:-${WEB_PORT:-3000}}"
+export BACKEND_URL="${_BACKEND_URL:-${BACKEND_URL:-http://localhost:$PORT}}"
+export ORDERS_API_URL="${_ORDERS_API_URL:-${ORDERS_API_URL:-http://127.0.0.1:8090}}"
+export AGENT_DIR="$ROOT_DIR/agents/kitebase-support"
 
-# Build what is missing or out of date.
-BACKEND_BIN="$ROOT/backend/bin/backend"
-if [[ ! -x "$BACKEND_BIN" ]] || [[ -n "$(find "$ROOT/backend" -name '*.go' -newer "$BACKEND_BIN" -o -name go.mod -newer "$BACKEND_BIN")" ]]; then
-  (cd "$ROOT/backend" && go build -o bin/backend .)
-fi
-if [[ ! -f "$ROOT/web/dist/index.html" ]] || [[ -n "$(find "$ROOT/web/src" "$ROOT/web/index.html" -newer "$ROOT/web/dist/index.html")" ]]; then
-  (cd "$ROOT/web" && { [[ -d node_modules ]] || npm ci; } && npm run build)
+if [[ ! -x "$ROOT_DIR/backend/server" ]]; then
+  (cd "$ROOT_DIR/backend" && go build -o server .)
 fi
 
-pids=()
+if [[ ! -f "$ROOT_DIR/web/dist/index.html" ]]; then
+  (cd "$ROOT_DIR/web" && npm run build)
+fi
+
+BACKEND_PID=""
+WEB_PID=""
+
 cleanup() {
-  trap - EXIT INT TERM
-  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
-  wait 2>/dev/null || true
+  local code=$?
+  if [[ -n "$WEB_PID" ]]; then
+    kill "$WEB_PID" 2>/dev/null || true
+  fi
+  if [[ -n "$BACKEND_PID" ]]; then
+    kill "$BACKEND_PID" 2>/dev/null || true
+  fi
+  wait "$WEB_PID" "$BACKEND_PID" 2>/dev/null || true
+  exit "$code"
 }
 trap cleanup EXIT INT TERM
 
-"$BACKEND_BIN" &
-pids+=($!)
-node "$ROOT/web/server.mjs" &
-pids+=($!)
+"$ROOT_DIR/backend/server" &
+BACKEND_PID=$!
 
-# Exit (and stop the other) if either one dies.
-while :; do
-  for pid in "${pids[@]}"; do
-    if ! kill -0 "$pid" 2>/dev/null; then
-      echo "start.sh: process $pid exited" >&2
-      exit 1
-    fi
-  done
+node "$ROOT_DIR/web/server.mjs" &
+WEB_PID=$!
+
+# Keep running until killed or either child exits
+while kill -0 "$BACKEND_PID" 2>/dev/null && kill -0 "$WEB_PID" 2>/dev/null; do
   sleep 1
 done
+
+wait "$BACKEND_PID" "$WEB_PID"

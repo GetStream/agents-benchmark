@@ -1,83 +1,74 @@
 #!/usr/bin/env bash
-# Starts the eve agent server, the Go backend and the web app; runs until killed.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ -f .env ]]; then
-  set -a
-  # shellcheck disable=SC1091
-  source .env
-  set +a
+# Load OPENAI_API_KEY from .env if not already provided in the environment.
+if [[ -z "${OPENAI_API_KEY:-}" && -f "$ROOT_DIR/.env" ]]; then
+  OPENAI_API_KEY="$(grep -E '^OPENAI_API_KEY=' "$ROOT_DIR/.env" | head -n1 | cut -d'=' -f2-)"
+  export OPENAI_API_KEY
 fi
 
-: "${PORT:=8080}"
-: "${WEB_PORT:=5173}"
-: "${BACKEND_URL:=http://localhost:$PORT}"
-: "${ORDERS_API_URL:=http://127.0.0.1:8090}"
-export PORT WEB_PORT BACKEND_URL ORDERS_API_URL
+export PORT="${PORT:-8080}"
+export WEB_PORT="${WEB_PORT:-3000}"
+export BACKEND_URL="${BACKEND_URL:-http://localhost:$PORT}"
+export ORDERS_API_URL="${ORDERS_API_URL:-http://127.0.0.1:8090}"
+export EVE_TELEMETRY_DISABLED=1
 
-pids=()
-tree_pids() {
-  local child
-  for child in $(pgrep -P "$1" 2>/dev/null); do tree_pids "$child"; done
-  echo "$1"
-}
+if [[ -z "${EVE_PORT:-}" ]]; then
+  EVE_PORT="$(node -e 'const net=require("net");const s=net.createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close();});')"
+fi
+
+# Start each run with a clean local workflow store so prior killed runs never replay.
+rm -rf "$ROOT_DIR/eve-agent/.eve/.workflow-data"
+
+EVE_PID=""
+BACKEND_PID=""
+
 cleanup() {
-  trap - EXIT INT TERM
-  local all=()
-  for pid in ${pids[@]+"${pids[@]}"}; do all+=($(tree_pids "$pid")); done
-  [[ ${#all[@]} -gt 0 ]] || return 0
-  kill "${all[@]}" 2>/dev/null || true
-  local alive
-  for _ in 1 2 3 4 5; do
-    alive=0
-    for pid in "${all[@]}"; do kill -0 "$pid" 2>/dev/null && alive=1; done
-    [[ $alive -eq 1 ]] || return 0
-    sleep 1
-  done
-  kill -9 "${all[@]}" 2>/dev/null || true
+  local code=$?
+  trap - INT TERM EXIT
+  if [[ -n "$BACKEND_PID" ]]; then
+    kill "$BACKEND_PID" 2>/dev/null || true
+  fi
+  if [[ -n "$EVE_PID" ]]; then
+    kill "$EVE_PID" 2>/dev/null || true
+  fi
+  wait "$BACKEND_PID" 2>/dev/null || true
+  wait "$EVE_PID" 2>/dev/null || true
+  exit "$code"
 }
-trap cleanup EXIT INT TERM
+trap cleanup INT TERM EXIT
 
-free_port() {
-  node -e 'const s=require("net").createServer();s.listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})'
-}
-
-echo "[start] building agent"
+# Start the compiled Vercel eve agent server on loopback.
 (
-  cd agent-svc
-  [[ -d node_modules ]] || npm ci --no-audit --no-fund
-  node scripts/sync-content.mjs
-  ./node_modules/.bin/eve build > /dev/null
-)
+  cd "$ROOT_DIR/eve-agent"
+  exec env \
+    PORT="$EVE_PORT" \
+    ORDERS_API_URL="$ORDERS_API_URL" \
+    OPENAI_API_KEY="$OPENAI_API_KEY" \
+    EVE_TELEMETRY_DISABLED=1 \
+    ./node_modules/.bin/eve start --host 127.0.0.1 --port "$EVE_PORT" --no-schedules
+) &
+EVE_PID=$!
 
-echo "[start] building backend"
-(cd backend && go build -o "$ROOT/.bin/backend" .)
-
-echo "[start] building web"
+# Start the Go backend (serves API on PORT and React web app on WEB_PORT).
 (
-  cd web
-  [[ -d node_modules ]] || npm ci --no-audit --no-fund
-  npx vite build --logLevel warn
-)
+  cd "$ROOT_DIR"
+  exec env \
+    PORT="$PORT" \
+    WEB_PORT="$WEB_PORT" \
+    BACKEND_URL="$BACKEND_URL" \
+    EVE_URL="http://127.0.0.1:$EVE_PORT" \
+    WEB_DIST="$ROOT_DIR/web/dist" \
+    "$ROOT_DIR/bin/backend"
+) &
+BACKEND_PID=$!
 
-EVE_PORT="${EVE_PORT:-$(free_port)}"
-echo "[start] eve agent server on 127.0.0.1:$EVE_PORT"
-(cd agent-svc && PORT="$EVE_PORT" exec ./node_modules/.bin/eve start --host 127.0.0.1) &
-pids+=($!)
-
-echo "[start] backend on :$PORT, web on :$WEB_PORT"
-EVE_URL="http://127.0.0.1:$EVE_PORT" WEB_DIR="$ROOT/web/dist" "$ROOT/.bin/backend" &
-pids+=($!)
-
-while true; do
-  for pid in "${pids[@]}"; do
-    if ! kill -0 "$pid" 2>/dev/null; then
-      echo "[start] process $pid exited; shutting down"
-      exit 1
-    fi
-  done
-  sleep 2
+# Keep running until killed or either process exits unexpectedly.
+while kill -0 "$EVE_PID" 2>/dev/null && kill -0 "$BACKEND_PID" 2>/dev/null; do
+  sleep 1
 done
+
+wait "$EVE_PID" 2>/dev/null || true
+wait "$BACKEND_PID" 2>/dev/null || true

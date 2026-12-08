@@ -27,11 +27,11 @@ ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefaul
     cd /Users/Shared/agents-bench/runs/stream-2/project/ios/KitebaseSupport.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/Shared/agents-bench/runs/stream-2/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
 
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-2/state/ios-derived/SDKExplicitPrecompiledModules
+
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-2/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
 PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-2/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
-PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/stream-2/state/ios-derived/SDKExplicitPrecompiledModules
 
 ** BUILD SUCCEEDED **
 

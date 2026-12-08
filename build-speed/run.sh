@@ -59,7 +59,8 @@ while [ "$d" != / ]; do
   done
 done
 
-cp "$HERE/TASK.md" "$PROJECT/"
+cp "$HERE/TASK.md" "$HERE/DESIGN.md" "$PROJECT/"
+cp -R "$HERE/design" "$PROJECT/"
 cp "$HERE/frameworks/$FRAMEWORK.md" "$PROJECT/FRAMEWORK.md"
 cp -R "$REPO/shared/knowledge" "$REPO/shared/skills" "$PROJECT/"
 mkdir -p "$PROJECT/fixtures" "$PROJECT/public" "$PROJECT/bin" "$PROJECT/acceptance"

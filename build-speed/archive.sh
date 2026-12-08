@@ -18,7 +18,7 @@ rsync -a --delete --delete-excluded --max-size=2m "${clones[@]+"${clones[@]}"}" 
   --exclude node_modules --exclude .build --exclude DerivedData --exclude build --exclude dist \
   --exclude .venv --exclude __pycache__ --exclude .next --exclude .eve --exclude '*.xcresult' \
   --exclude .env --exclude '.env.*' --exclude .stream --exclude .git --exclude bin/orders-api \
-  --exclude knowledge --exclude skills --exclude fixtures --exclude public --exclude TASK.md \
+  --exclude knowledge --exclude skills --exclude fixtures --exclude public --exclude design --exclude TASK.md --exclude DESIGN.md \
   "$DIR/project/" "$DEST/code/"
 cp "$DIR/state/timing.json" "$DIR/state/run.json" "$DEST/"
 cp "$DIR/state/attempts.jsonl" "$DEST/" 2>/dev/null || true

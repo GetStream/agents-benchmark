@@ -1,2 +1,6 @@
-{"attempt":1,"start":"2026-12-03T23:37:32Z","end":"2026-12-03T23:40:04Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
-{"attempt":2,"start":"2026-12-03T23:48:04Z","end":"2026-12-03T23:50:11Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}
+{"attempt":1,"start":"2026-12-08T22:29:07Z","end":"2026-12-08T22:31:43Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":2,"start":"2026-12-08T22:33:02Z","end":"2026-12-08T22:35:07Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":3,"start":"2026-12-08T22:36:28Z","end":"2026-12-08T22:38:45Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":4,"start":"2026-12-08T22:41:37Z","end":"2026-12-08T22:43:44Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":5,"start":"2026-12-08T22:44:17Z","end":"2026-12-08T22:46:28Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":6,"start":"2026-12-08T22:48:12Z","end":"2026-12-08T22:50:30Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}

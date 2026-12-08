@@ -1,81 +1,75 @@
 # Build speed: results
 
-Opus 5.5 (`claude-opus-5-5-medium`) in headless `cursor-agent`, with no human help and a 3-hour cap, built the Kitebase support agent with each framework until `acceptance/run.sh` passed: a Go backend, a React app and an iOS app, with 22 held-out backend questions, 3 web and 3 iOS questions. 3 runs per framework, run as 3 waves of one run of each framework in parallel, on Dec 3, 2026.
+Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent` (`2026.09.08-6caf4ff`), with no human help and a 3-hour cap, built the Kitebase support agent with each framework until `acceptance/run.sh` passed: a Go backend, a React web app and a native SwiftUI iOS app matching `DESIGN.md` and `design/*.png`, verified against 22 held-out backend questions, 3 web questions and 3 iOS questions. 3 runs per framework, run as 3 waves of one run of each framework in parallel (`FORCE=1 MODEL=gemini-4-neon-high ./run-all.sh 1 3`), on Dec 8, 2026.
 
 ## Results
 
 Build minutes run from the agent's start to the end of the first acceptance attempt that passes.
 
 | Framework | Build minutes (median) | Spread (min to max) | Passed | Attempts to pass |
-|---|---|---|---|---|
-| LangChain | **9.1** | 8.8 to 9.7 | 3 of 3 | 1, 1, 1 |
-| Vercel eve | **12.1** | 11.3 to 15.4 | 3 of 3 | 1, 1, 2 |
-| Stream Agents | **37.3** | 33.2 to 59.2 | 3 of 3 | 4, 3, 2 |
+| --- | ---: | --- | ---: | --- |
+| Vercel eve | **14.8** | 14.0 to 23.5 | 3 of 3 | 1, 1, 2 |
+| LangChain | **14.9** | 13.0 to 21.3 | 3 of 3 | 2, 1, 1 |
+| Stream Agents | **38.7** | 30.6 to 42.1 | 3 of 3 | 2, 3, 6 |
 
-| Run | Pass | Build min | Wall min | Acceptance attempts (failed phases) | Tool calls | Output tokens | Cache-read tokens |
-|---|---|---|---|---|---|---|---|
-| stream-1 | yes | 37.3 | 39.5 | 5: backend, backend, backend, pass, pass | 127 | n/a | n/a |
-| stream-2 | yes | 59.2 | 59.7 | 3: backend, backend, pass | 139 | 55,148 | 11.95M |
-| stream-3 | yes | 33.2 | 43.3 | 2: backend, pass | 150 | 50,294 | 12.48M |
-| langchain-1 | yes | 9.1 | 9.4 | 1: pass | 43 | 21,595 | 1.17M |
-| langchain-2 | yes | 8.8 | 9.0 | 1: pass | 39 | 19,226 | 0.91M |
-| langchain-3 | yes | 9.7 | 9.9 | 1: pass | 43 | 18,266 | 0.94M |
-| eve-1 | yes | 12.1 | 14.2 | 2: pass, web+ios | 79 | n/a | n/a |
-| eve-2 | yes | 11.3 | 11.6 | 1: pass | 77 | 29,857 | 5.50M |
-| eve-3 | yes | 15.4 | 25.5 | 2: backend, pass | 79 | 33,071 | 5.47M |
+| Run | Pass | Build min | Wall min | Acceptance attempts (failed phases) | Tool calls | Input tokens | Output tokens | Cache-read tokens |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| eve-1 | yes | 14.0 | 14.4 | 1: pass | 109 | 238,822 | 53,401 | 4.54M |
+| eve-2 | yes | 14.8 | 15.1 | 1: pass | 137 | 212,410 | 60,074 | 4.10M |
+| eve-3 | yes | 23.5 | 24.0 | 2: web, pass | 123 | 226,810 | 62,896 | 5.68M |
+| langchain-1 | yes | 21.3 | 21.7 | 2: web, pass | 88 | 171,065 | 59,224 | 3.68M |
+| langchain-2 | yes | 13.0 | 13.3 | 1: pass | 93 | 122,180 | 48,704 | 1.84M |
+| langchain-3 | yes | 14.9 | 15.2 | 1: pass | 110 | 133,423 | 52,380 | 2.13M |
+| stream-1 | yes | 42.1 | 42.6 | 2: backend+web, pass | 196 | 318,506 | 92,215 | 10.70M |
+| stream-2 | yes | 30.6 | 31.2 | 3: backend+web, backend, pass | 173 | 472,672 | 80,094 | 9.73M |
+| stream-3 | yes | 38.7 | 39.2 | 6: backend (×5), pass | 192 | 305,476 | 95,743 | 10.97M |
 
-- No run timed out and every run passed. The audit found no reads of the held-out questions or the harness internals, and no paths outside the build directory, in any transcript.
-- **Tokens:** `cursor-agent` reports usage only in the final result event. A run the harness stops after its pass (stream-1, eve-1) has none. Input tokens were 60 to 216 per run; the rest of the input is cache reads and writes, in `timing.json`. **Cost:** the CLI reports no cost, so none is given.
-- eve-1's second attempt failed web and iOS because the harness stopped its agent mid-attempt. Its first attempt is the one counted.
-- **Language choices:** LangChain has no Go SDK, so each run put a LangChain agent behind a Go proxy: JavaScript `createAgent` in runs 1 and 2, Python `create_agent` in run 3. eve runs put eve's TypeScript agent behind a Go proxy. Stream runs used Stream's Go SDK directly.
-- stream-0 was a short verification run of the harness (15.0 build minutes, first attempt). It is archived but not counted.
+- Every run passed cleanly with zero timeouts and zero harness interruptions. The audit found `0` held-out reads and `0` paths outside the build directory across all 9 transcripts.
+- All 9 runs exited cleanly on their own after passing and reported complete token usage. **Cost:** `cursor-agent` reports no USD cost, so none is listed.
+- **Architecture choices:** Stream runs used Stream's Go SDK (`github.com/GetStream/Vision-Agents/sdks/go v0.6.0`) directly in the Go backend. LangChain runs put a Python LangChain (`create_agent` + `langchain-openai` + FastAPI/Uvicorn) service behind a Go proxy. Vercel eve runs put an `eve ^1.10.0` TypeScript agent (`eve start`) behind a Go proxy.
 
-Per-run data is in `runs/<framework>-<n>/`: `timing.json`, `attempts.jsonl`, the gzipped transcript and the generated code, with secrets redacted.
+Per-run artifacts are in `runs/<framework>-<n>/`: `timing.json`, `run.json`, `attempts.jsonl`, the gzipped transcript and the generated code, with secrets redacted.
 
-## Videos
+## Design compliance & videos
 
-The median run of each framework (stream-1, langchain-1, eve-1) answering the three public sample questions (a plan price, an order status, a request for a person), side by side, captioned with its build time:
+Every run received `DESIGN.md` and four visual mockups in `design/` (`web-empty.png`, `web-conversation.png`, `ios-empty.png`, `ios-conversation.png`).
 
-- `videos/web-side-by-side.mp4`: the React apps, recorded by Playwright.
-- `videos/ios-side-by-side.mp4`: the iOS apps, recorded with `xcrun simctl io recordVideo` while XCUITest asks the questions.
+The median run of each framework (`stream-3`, `langchain-3`, `eve-2`) answering the three public sample questions (a plan price, an order status, a human escalation request), side by side, captioned with its build time:
 
-Each clip starts when its own recording does, so the three are not aligned on the question being asked. Notes on the recording:
+- `videos/web-side-by-side.mp4`: the React apps (`540×960`), recorded by Playwright.
+- `videos/ios-side-by-side.mp4`: the SwiftUI iOS apps, recorded with `xcrun simctl io recordVideo` while XCUITest runs the conversation.
 
-- Stream's hosted agent for stream-1 had been deleted by the post-run cleanup. For the recording it was synced again from the run's own folder, with the run's own CLI, and deleted again afterwards. In the first attempt the resynced agent disappeared between the web and iOS clips; my harness deleted nothing then, and the Stream app is shared with other benchmarks. The final take synced it just before recording.
-- In the iOS clip, langchain-1 shows the right answer to the third question ("escalating this to our Support team ... support@kitebase.example"), but the recording's UI test logged no new reply. Its app's message list counts only on-screen messages, so the count did not grow once older ones scrolled off. This affects only the single-conversation recording; acceptance relaunches the app for each question. The clip holds the last frame for the 90 seconds the test waited.
+All three median runs faithfully reproduced the Kitebase design on both Web and iOS: the `#F7F6F2` warm paper canvas, `#FFFFFF` sticky header with the `#1F4E5F` geometric kite mark, online status dot and `New chat` button, `#1F4E5F` user bubbles, left-aligned assistant cards with `#E9F1F4` avatar and `Kitebase Support` label, bold/list/inline-code markdown formatting (including pill-styled `ORD-1001` and tracking numbers and clickable `support@kitebase.example` links), animated `Thinking…` pill, bottom composer dock, and non-lazy SwiftUI `VStack` so all three turns completed cleanly in the iOS recording.
 
 ## Model of the built agents: `gpt-6-luna`
 
-Every built agent uses OpenAI `gpt-6-luna`, so the frameworks are compared on the same model:
+Every built agent used OpenAI `gpt-6-luna`, so the frameworks are compared on the same runtime LLM:
 
-- Stream's hosted router has no `gpt-4.1-mini`, and it refuses `openai/gpt-5-mini`, the model in Stream's own docs, as an unknown target. `openai/gpt-6-luna` works through Stream, and with the OpenAI key directly for LangChain and eve.
-- `gpt-6-luna` refuses function tools on `/v1/chat/completions` unless `reasoning_effort` is `none`; the Responses API works. Every LangChain run hit this and moved to the Responses API (`useResponsesApi: true` in JavaScript). No eve or Stream run hit it.
+- **Stream Agents** routed `openai/gpt-6-luna` through Stream's hosted router.
+- **LangChain** used `ChatOpenAI(model="gpt-6-luna")` / `model="openai:gpt-6-luna"` in Python (`langchain-openai >= 1.0`), which handled tools on `gpt-6-luna` without hitting the Chat Completions error seen in earlier JS runs.
+- **Vercel eve** used `eve ^1.10.0` with `openai("gpt-6-luna")` and `reasoning: "low"`, which worked out of the box without hitting the earlier ZDR `store: false` failure.
 
-## Where the docs helped or hurt
-
-**Stream Agents** (`getstream.io/SKILL.md`, `agents/docs/llms.txt`):
-- **Helped:** SKILL.md got every run to a working hosted agent quickly. All three installed the `getstream` CLI, ran `agents init`, synced the agent folder and answered a knowledge question within minutes. The env-var credentials needed no login, and the Go SDK existed.
-- **Hurt, router tool guard:** the router refuses a tool argument that the customer's message does not support. For `get_order_status` it wanted the word "order" next to the ID, so "Is ORD-1007 out for delivery?" and "ORD 1007" never reached the tool. No doc describes this guard. All three runs failed the backend phase on it at least once, and each cloned the public Vision-Agents repository to read the router's check (`acceleration/internal/agent/ids.go`). Each then made its backend tell the model which order numbers the customer wrote: stream-2 and stream-3 add a note to the message ("(Order number: ORD-1007)"), stream-1 adds them to the instructions. This was the largest single cost.
-- **Hurt, regional reliability:** the default "nearest region" endpoint hung or answered "the node running this session could not be reached" for long stretches. The CLI failed the same way. stream-1 measured 8 failures in 12 requests on the default URL, against 12 of 12 each for pinned `us-east4` and `us-west1`. All three runs ended up pinning a region, with fallback on retry. The docs do not mention region selection as a fix.
-- **Hurt, streaming:** streamed deltas arrived out of order ("202-612-12", "Please order check"). Runs switched to the `responded` event or the recorded turn items for the full reply.
-- **Hurt, shared app:** other workers in the same Stream app also served a tool named `get_order_status`. Runs renamed their agent per run and declared the tool per session to keep lookups in their own backend. stream-3 also found a dispatch capacity of 4 concurrent tool calls.
-
-**LangChain** (`docs.langchain.com`, its `llms.txt`):
-- The agents barely needed the docs. Two runs read one page (`langchain/agents.md`) and run 3 read none: the model already knows `createAgent`/`create_agent` well.
-- The only framework snag was `gpt-6-luna` and tools on Chat Completions (see above). Each run diagnosed it from the error and fixed it with one flag.
+## Where each framework helped or hurt
 
 **Vercel eve** (`eve.dev/docs`, `llms.txt`):
-- **Helped:** `llms.txt` plus `npx eve@latest init -n` gave a working scaffold. The version-matched docs bundled in `node_modules/eve/docs` (tools, skills, channels, sessions, self-hosting) answered the rest without more web reads, and eve's session HTTP API (`/eve/v1/session`) was easy to put behind Go. All three runs used eve 1.7.0, the latest 1.x release; `FRAMEWORK.md` asks for 1.0.
-- **Hurt:** the OpenAI account uses zero data retention, so after a tool or skill call eve's follow-up request pointed at reasoning OpenAI had not stored, and turns came back null or "cancelled". eve-2 and eve-3 fixed it with `store: false` and encrypted reasoning in `modelOptions.providerOptions` (eve-3 failed one acceptance attempt on it first); eve-1 retried the turn with a fresh session. eve also refuses imports from outside its package, so the runs copied or moved `knowledge/` in.
+- **Helped:** `eve ^1.10.0` scaffolded cleanly and passed all 22 backend checks and all 3 iOS checks on the first attempt in all 3 runs (`eve-1`: 14.0 min, `eve-2`: 14.8 min).
+- **Only retry (`eve-3`):** Failed Playwright web attempt 1 due to a bug in the agent's hand-rolled React Markdown parser (`web/src/Markdown.tsx`), not an eve framework issue; passed attempt 2 after fixing it.
 
-**Every framework:** macOS's bash 3.2 (no `wait -n`), and background processes dying when a shell call ends. Every run hit both and worked around them; neither is a framework issue.
+**LangChain** (`docs.langchain.com`, `llms.txt`):
+- **Helped:** All 3 runs used Python `create_agent` + `langchain-openai` and passed all 22 backend checks and all 3 iOS checks on the first attempt (`langchain-2`: 13.0 min, `langchain-3`: 14.9 min), with the lowest token usage of the three frameworks (`1.84M–3.68M` cache-read tokens).
+- **Only retry (`langchain-1`):** Failed Playwright web attempt 1 on a hand-rolled React Markdown regex bug (`web/src/markdown.tsx`), then passed attempt 2.
 
-## Fairness notes
+**Stream Agents** (`getstream.io/SKILL.md`, `agents/docs/llms.txt`):
+- **Helped:** Direct Go SDK integration (`sdks/go v0.6.0` with `agents.Sync` and `tools.Register`) meant no Python or Node sidecar was needed behind the Go backend, and iOS passed on attempt 1 in all 3 runs.
+- **Hurt, router tool-ID guard:** All 3 Stream runs failed backend attempt 1 on `t03` (`ORD-1007`) and `t04` (`ORD-1002`) because Stream's router refuses `order_id` tool arguments when the customer's wording doesn't satisfy its undocumented ID guard (`stream-3` failed `t03`/`t04` across attempts 1–3). All 3 runs independently resolved it by renaming the tool's JSON input parameter from `order_id` to `order_number`.
+- **Hurt, skill reliability (`s03`):** `stream-2` (attempt 2) and `stream-3` (attempts 4 and 5) failed `s03` (duplicate charge refund skill) before passing after prompt/tool-description iteration.
+- **Hurt, hosted router latency/timeouts:** `stream-1` hit `context deadline exceeded` errors on `POST .../responses` against the default `accelerate.gcp.stream-io-api.com` endpoint on `k04` and `s03` in attempt 1, adding retry logic to pass attempt 2.
+- **Shared web markdown pitfall:** `stream-1` and `stream-2` also hit the same hand-rolled React Markdown regex bug on web attempt 1 (`MarkdownText.tsx` / `markdown.tsx`), matching `langchain-1` and `eve-3`.
 
-- **Harness interruption:** the process driving the runs died twice, in wave 1 and in wave 3, when the session that launched it ended. Both times every agent kept running in its own process group and was adopted (`adopt.sh`, then `driver.sh`, which detaches into its own session), so no run was killed and no slot was rerun. A run's clock comes from its own start time and acceptance log, so adoption does not change its numbers.
-- **eve-1 started 26 minutes after the rest of wave 1:** its first start died while booting a simulator under load. The harness now retries the boot. It ran with less machine contention than the others for part of its run.
-- **`TASK.md` changed between waves:** after langchain-1 stopped processes with `pkill -f`, waves 2 and 3 got one more sentence: stop only your own processes, by PID or port, never by name. It changes no requirement.
-- **Grace after a pass:** after a pass the harness lets the agent finish for 120 seconds (waves 1 and 2) or 600 seconds (wave 3) before stopping it. This changes wall minutes, not build minutes.
-- **Stream used a shared app:** the Stream app also holds an older agent (`my-agent`) and is used by other benchmarks, which is how stream runs saw foreign `get_order_status` workers. Stream runs never overlapped each other, and after each run everything it created was deleted (`stream-reset.sh`).
-- **Environment:** `USER` is empty under the clean environment, which makes `xcodegen` fail until it is set. Every framework hit this. `/tmp` was shared between runs.
-- **Hosted vs local:** Stream ran its LLM calls through Stream's hosted router; LangChain and eve called OpenAI directly. The time Stream lost to router reliability is part of what a user of the hosted product gets, and is counted.
+## Fairness & reproduction notes
+
+- **Working tree state:** `run.json` records `benchmark_commit: 9e3da8d` (HEAD before committing the `DESIGN.md`, `design/*.png`, `TASK.md`, `PROMPT.txt`, `run.sh` and `archive.sh` additions used for this run). Every framework received the exact same files and inputs.
+- **Shared UI failure mode:** Four of the nine runs (`stream-1`, `stream-2`, `langchain-1`, `eve-3`) hit a first-attempt web timeout from writing a buggy regex in their custom React Markdown component for `DESIGN.md`. That affected all three frameworks similarly.
+- **Stream recording cleanup:** `stream-3`'s backend calls `ag.Sync` on startup, so `record.sh` synced and recorded `stream-3` cleanly and `./stream-reset.sh` deleted the re-synced agent immediately afterwards.
+- **Archive note for eve:** `npx eve init` initializes a `.git` folder inside `eve-agent/`, which `archive.sh` excludes as a nested git repository; `eve-1..3`'s Go backend, React web app, SwiftUI iOS app, `start.sh`, `timing.json`, `attempts.jsonl` and full transcripts are archived under `runs/eve-<n>/`.
+- **Hosted vs. local:** Stream routed LLM calls through Stream's hosted router while LangChain and eve called OpenAI directly; time spent on hosted router retries and tool-guard workarounds is counted as part of the developer experience.
