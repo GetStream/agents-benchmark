@@ -1,3 +1,5 @@
+//go:build !livekit
+
 package main
 
 import (
@@ -123,26 +125,12 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 	p.client = client
 	p.call = client.Call(opts.CallType, opts.CallID)
 
-	joined, err := p.call.Join(ctx, rtc.WithOnTrack(rtc.SubscriberFunc(func(remote rtc.OnTrackReceived) {
-		p.onRemoteTrack(remote)
-	})))
-	if err != nil {
-		client.Close()
-		return nil, fmt.Errorf("streamrtc join %s:%s: %w", opts.CallType, opts.CallID, err)
-	}
-
-	p.watchTracks()
-	p.mu.Lock()
-	p.subscribed = streamTrackSubs(joined.GetCallState(), opts.UserID)
-	initialSubs := slices.Clone(p.subscribed)
-	p.mu.Unlock()
-	if os.Getenv("VOICEBENCH_DEBUG") != "" {
-		fmt.Fprintf(os.Stderr, "streamrtc[%s]: joined %s:%s initialSubs=%d participants=%d\n",
-			opts.UserID, opts.CallType, opts.CallID, len(initialSubs), len(joined.GetCallState().GetParticipants()))
-	}
-	if err := p.call.SubscribeToTracks(ctx, initialSubs...); err != nil {
-		_ = p.Close()
-		return nil, fmt.Errorf("streamrtc subscribe: %w", err)
+	joinOpts := []rtc.JoinOption{
+		rtc.WithJoinFlow(rtc.JoinFlowFast),
+		rtc.WithAudioReceiveSlots(2),
+		rtc.WithOnTrack(rtc.SubscriberFunc(func(remote rtc.OnTrackReceived) {
+			p.onRemoteTrack(remote)
+		})),
 	}
 
 	if opts.PublishAudio {
@@ -159,10 +147,7 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 			_ = p.Close()
 			return nil, fmt.Errorf("streamrtc build audio track: %w", err)
 		}
-		if _, err := p.call.AddTrack(info, audioTrack); err != nil {
-			_ = p.Close()
-			return nil, fmt.Errorf("streamrtc add audio track: %w", err)
-		}
+		joinOpts = append(joinOpts, rtc.WithTrack(info, audioTrack))
 	}
 
 	if opts.PublishVideo {
@@ -190,9 +175,30 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 			_ = p.Close()
 			return nil, fmt.Errorf("streamrtc build video track: %w", err)
 		}
-		if _, err := p.call.AddTrack(info, vidTrack); err != nil {
+		joinOpts = append(joinOpts, rtc.WithTrack(info, vidTrack))
+	}
+
+	joined, err := p.call.Join(ctx, joinOpts...)
+	if err != nil {
+		client.Close()
+		return nil, fmt.Errorf("streamrtc join %s:%s: %w", opts.CallType, opts.CallID, err)
+	}
+
+	p.watchTracks()
+	p.mu.Lock()
+	p.subscribed = streamVideoSubs(joined.GetCallState(), opts.UserID)
+	initialSubs := slices.Clone(p.subscribed)
+	p.mu.Unlock()
+	if os.Getenv("VOICEBENCH_DEBUG") != "" {
+		fmt.Fprintf(os.Stderr, "streamrtc[%s]: joined %s:%s flow=%s initialVideoSubs=%d participants=%d\n",
+			opts.UserID, opts.CallType, opts.CallID, p.call.JoinFlow(), len(initialSubs), len(joined.GetCallState().GetParticipants()))
+	}
+	// Audio is auto-subscribed by the SFU on both fast and legacy join, and FastJoin
+	// pre-subscribes initial video tracks. Only subscribe initial video on legacy fallback.
+	if len(initialSubs) > 0 && p.call.JoinFlow() != rtc.JoinFlowFast {
+		if err := p.call.SubscribeToTracks(ctx, initialSubs...); err != nil {
 			_ = p.Close()
-			return nil, fmt.Errorf("streamrtc add video track: %w", err)
+			return nil, fmt.Errorf("streamrtc subscribe: %w", err)
 		}
 	}
 
@@ -230,7 +236,8 @@ func (p *streamCallPeer) watchTracks() {
 		if pub.GetUserId() == p.userID {
 			return
 		}
-		if pub.GetType() != sfu_models.TrackType_TRACK_TYPE_AUDIO && pub.GetType() != sfu_models.TrackType_TRACK_TYPE_VIDEO {
+		// Audio is auto-subscribed by the SFU; only video needs explicit subscription.
+		if pub.GetType() != sfu_models.TrackType_TRACK_TYPE_VIDEO {
 			return
 		}
 		p.mu.Lock()
@@ -264,14 +271,14 @@ func streamDefaultDimension(tt sfu_models.TrackType) *sfu_models.VideoDimension 
 	return nil
 }
 
-func streamTrackSubs(state *sfu_models.CallState, selfID string) []*signal_rpc.TrackSubscriptionDetails {
+func streamVideoSubs(state *sfu_models.CallState, selfID string) []*signal_rpc.TrackSubscriptionDetails {
 	var subs []*signal_rpc.TrackSubscriptionDetails
 	for _, part := range state.GetParticipants() {
 		if part.GetUserId() == selfID {
 			continue
 		}
 		for _, tt := range part.GetPublishedTracks() {
-			if tt != sfu_models.TrackType_TRACK_TYPE_AUDIO && tt != sfu_models.TrackType_TRACK_TYPE_VIDEO {
+			if tt != sfu_models.TrackType_TRACK_TYPE_VIDEO {
 				continue
 			}
 			subs = append(subs, &signal_rpc.TrackSubscriptionDetails{
@@ -411,4 +418,57 @@ func (s *streamVoiceSession) Close() error {
 	err1 := s.peer.Close()
 	err2 := s.session.Close(context.Background())
 	return errors.Join(err1, err2)
+}
+
+func openStreamRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, error) {
+	callID := "voicebench-rtc-" + uuid.NewString()[:8]
+	began := time.Now()
+	sender, err := joinStreamCall(ctx, streamJoinOpts{
+		CallType:     "default",
+		CallID:       callID,
+		UserID:       "rtc-sender-" + uuid.NewString()[:6],
+		PublishAudio: true,
+		PublishVideo: true,
+		VideoFPS:     cfg.RTC.VideoFPS,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("stream sender join: %w", err)
+	}
+	receiver, err := joinStreamCall(ctx, streamJoinOpts{
+		CallType: "default",
+		CallID:   callID,
+		UserID:   "rtc-receiver-" + uuid.NewString()[:6],
+	})
+	if err != nil {
+		_ = sender.Close()
+		return nil, fmt.Errorf("stream receiver join: %w", err)
+	}
+	joinMs := msSince(began)
+	subBegan := time.Now()
+	if err := receiver.WaitForAgent(ctx); err != nil {
+		_ = receiver.Close()
+		_ = sender.Close()
+		return nil, fmt.Errorf("stream wait audio track: %w", err)
+	}
+	if err := receiver.WaitForVideo(ctx); err != nil {
+		_ = receiver.Close()
+		_ = sender.Close()
+		return nil, fmt.Errorf("stream wait video track: %w", err)
+	}
+	subMs := msSince(subBegan)
+	return &rtcProbePair{
+		sendAudioHook: func(pcm []int16, onSend func(time.Time)) error {
+			return sender.speaker.WritePCMWithHook(pcm, onSend)
+		},
+		recvAudio: receiver.RecvAudio,
+		videoSrc:  sender.VideoSource(),
+		recvVideo: receiver.RecvVideo,
+		stats:     sender.Stats,
+		joinMs:    joinMs,
+		subMs:     subMs,
+		closeFn: func() {
+			_ = receiver.Close()
+			_ = sender.Close()
+		},
+	}, nil
 }

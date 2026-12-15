@@ -9,10 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-
-	"github.com/google/uuid"
-	"github.com/livekit/protocol/livekit"
-	lksdk "github.com/livekit/server-sdk-go/v2"
 )
 
 // RTCRecord is one audio or video RTC media-plane probe (sender -> Cloud SFU -> receiver
@@ -40,6 +36,7 @@ func runRTC(args []string) error {
 	only := flags.String("only", "", "comma-separated subset of frameworks: stream,livekit")
 	probesFlag := flags.Int("probes", 0, "override rtc.probes from config.yaml")
 	outPath := flags.String("out", "rtc.jsonl", "output JSONL file")
+	appendOut := flags.Bool("append", false, "append to output JSONL file instead of truncating")
 	_ = flags.Parse(args)
 
 	cfg, err := loadConfig(*cfgPath)
@@ -63,7 +60,11 @@ func runRTC(args []string) error {
 	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil && filepath.Dir(*outPath) != "." {
 		return err
 	}
-	outFile, err := os.Create(*outPath)
+	fileFlags := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+	if *appendOut {
+		fileFlags = os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	}
+	outFile, err := os.OpenFile(*outPath, fileFlags, 0o644)
 	if err != nil {
 		return err
 	}
@@ -109,128 +110,9 @@ type rtcProbePair struct {
 func openRTCProbePair(ctx context.Context, fw string, cfg Config) (*rtcProbePair, error) {
 	switch fw {
 	case "stream":
-		callID := "voicebench-rtc-" + uuid.NewString()[:8]
-		began := time.Now()
-		sender, err := joinStreamCall(ctx, streamJoinOpts{
-			CallType:     "default",
-			CallID:       callID,
-			UserID:       "rtc-sender-" + uuid.NewString()[:6],
-			PublishAudio: true,
-			PublishVideo: true,
-			VideoFPS:     cfg.RTC.VideoFPS,
-		})
-		if err != nil {
-			return nil, fmt.Errorf("stream sender join: %w", err)
-		}
-		receiver, err := joinStreamCall(ctx, streamJoinOpts{
-			CallType: "default",
-			CallID:   callID,
-			UserID:   "rtc-receiver-" + uuid.NewString()[:6],
-		})
-		if err != nil {
-			_ = sender.Close()
-			return nil, fmt.Errorf("stream receiver join: %w", err)
-		}
-		joinMs := msSince(began)
-		subBegan := time.Now()
-		if err := receiver.WaitForAgent(ctx); err != nil {
-			_ = receiver.Close()
-			_ = sender.Close()
-			return nil, fmt.Errorf("stream wait audio track: %w", err)
-		}
-		if err := receiver.WaitForVideo(ctx); err != nil {
-			_ = receiver.Close()
-			_ = sender.Close()
-			return nil, fmt.Errorf("stream wait video track: %w", err)
-		}
-		subMs := msSince(subBegan)
-		return &rtcProbePair{
-			sendAudioHook: func(pcm []int16, onSend func(time.Time)) error {
-				return sender.speaker.WritePCMWithHook(pcm, onSend)
-			},
-			recvAudio: receiver.RecvAudio,
-			videoSrc:  sender.VideoSource(),
-			recvVideo: receiver.RecvVideo,
-			stats:     sender.Stats,
-			joinMs:    joinMs,
-			subMs:     subMs,
-			closeFn: func() {
-				_ = receiver.Close()
-				_ = sender.Close()
-			},
-		}, nil
-
+		return openStreamRTCProbePair(ctx, cfg)
 	case "livekit":
-		opts := livekitJoinOpts{}
-		if err := resolveLiveKitCreds(&opts); err != nil {
-			return nil, err
-		}
-		roomName := "voicebench-rtc-" + uuid.NewString()[:8]
-		roomSvc := lksdk.NewRoomServiceClient(livekitHTTPURL(opts.URL), opts.APIKey, opts.APISecret)
-		began := time.Now()
-		if _, err := roomSvc.CreateRoom(ctx, &livekit.CreateRoomRequest{
-			Name:            roomName,
-			EmptyTimeout:    60,
-			MaxParticipants: 4,
-		}); err != nil {
-			return nil, fmt.Errorf("livekit create room: %w", err)
-		}
-		senderOpts := opts
-		senderOpts.RoomName = roomName
-		senderOpts.Identity = "rtc-sender-" + uuid.NewString()[:6]
-		senderOpts.PublishAudio = true
-		senderOpts.PublishVideo = true
-		senderOpts.VideoFPS = cfg.RTC.VideoFPS
-		sender, err := joinLiveKitRoom(ctx, senderOpts)
-		if err != nil {
-			_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
-			return nil, fmt.Errorf("livekit sender join: %w", err)
-		}
-		recvOpts := opts
-		recvOpts.RoomName = roomName
-		recvOpts.Identity = "rtc-receiver-" + uuid.NewString()[:6]
-		receiver, err := joinLiveKitRoom(ctx, recvOpts)
-		if err != nil {
-			_ = sender.Close()
-			_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
-			return nil, fmt.Errorf("livekit receiver join: %w", err)
-		}
-		joinMs := msSince(began)
-		subBegan := time.Now()
-		if err := receiver.WaitForAudio(ctx); err != nil {
-			_ = receiver.Close()
-			_ = sender.Close()
-			_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
-			return nil, fmt.Errorf("livekit wait audio track: %w", err)
-		}
-		if err := receiver.WaitForVideo(ctx); err != nil {
-			_ = receiver.Close()
-			_ = sender.Close()
-			_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
-			return nil, fmt.Errorf("livekit wait video track: %w", err)
-		}
-		subMs := msSince(subBegan)
-		return &rtcProbePair{
-			sendAudioHook: func(pcm []int16, onSend func(time.Time)) error {
-				if onSend != nil {
-					onSend(time.Now())
-				}
-				return sender.SendPCM(pcm)
-			},
-			recvAudio: receiver.RecvAudio,
-			videoSrc:  sender.VideoSource(),
-			recvVideo: receiver.RecvVideo,
-			stats:     sender.Stats,
-			joinMs:    joinMs,
-			subMs:     subMs,
-			closeFn: func() {
-				_ = receiver.Close()
-				_ = sender.Close()
-				dctx, dcancel := context.WithTimeout(context.Background(), 5*time.Second)
-				defer dcancel()
-				_, _ = roomSvc.DeleteRoom(dctx, &livekit.DeleteRoomRequest{Room: roomName})
-			},
-		}, nil
+		return openLiveKitRTCProbePair(ctx, cfg)
 	default:
 		return nil, fmt.Errorf("unknown framework %q", fw)
 	}

@@ -27,7 +27,7 @@ for var in OPENAI_API_KEY DEEPGRAM_API_KEY INWORLD_API_KEY STREAM_API_KEY STREAM
   fi
 done
 
-va_commit="${VA_COMMIT:-773a88ede056ce1c447c7bf6846a1e382a20e3f8}"
+va_commit="${VA_COMMIT:-a310684db72da714c86b7274db781df03d410ed4}"
 ssh-keygen -R "$SERVER_IP" >/dev/null 2>&1 || true
 ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
 remote() { ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "$@"; }
