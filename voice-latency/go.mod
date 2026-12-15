@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261208201806-773a88ede056
-	github.com/GetStream/getstream-go-webrtc v0.0.0-20261215115920-d2cef0c5e8b6
+	github.com/GetStream/getstream-go-webrtc v0.0.0-20261215135209-851412bbb532
 	github.com/GetStream/protocol v1.50.0-3rtt.2
 	github.com/google/uuid v1.6.0
 	github.com/livekit/protocol v1.54.1
