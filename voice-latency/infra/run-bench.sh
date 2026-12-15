@@ -38,11 +38,14 @@ if [ ! -f "$bench/audio/k01.wav" ]; then
   (cd "$bench" && go run ./cmd/voicebench prep-audio -config config.yaml -questions ../shared/questions.yaml -out audio)
 fi
 
-linux_bin="$(mktemp -d)/voicebench"
-(cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$linux_bin" ./cmd/voicebench)
+bin_dir="$(mktemp -d)"
+stream_bin="$bin_dir/voicebench-stream"
+livekit_bin="$bin_dir/voicebench-livekit"
+(cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "$stream_bin" ./cmd/voicebench)
+(cd "$bench" && GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -modfile=go.livekit.mod -tags livekit -o "$livekit_bin" ./cmd/voicebench)
 
 client_env="$(mktemp)"
-trap 'rm -f "$client_env" "$linux_bin"' EXIT
+trap 'rm -rf "$client_env" "$bin_dir"' EXIT
 chmod 600 "$client_env"
 cat > "$client_env" <<ENV
 STREAM_API_KEY=$STREAM_API_KEY
@@ -71,14 +74,16 @@ for region in $regions; do
 
   echo "=== running benchmark from $region ($name) ==="
   gc ssh "$name" --command "mkdir -p ~/audio"
-  gc scp "$linux_bin" "$bench/config.yaml" "$repo/shared/questions.yaml" "$name:~/"
+  gc scp "$stream_bin" "$livekit_bin" "$bench/config.yaml" "$repo/shared/questions.yaml" "$name:~/"
   gc scp "$client_env" "$name:~/.voicebench.env"
   gc scp "$bench"/audio/*.wav "$name:~/audio/"
 
-  gc ssh "$name" --command "chmod 600 ~/.voicebench.env && chmod +x ~/voicebench && rm -f rtc-$region.jsonl voice-$region.jsonl run.log done
+  gc ssh "$name" --command "chmod 600 ~/.voicebench.env && chmod +x ~/voicebench-stream ~/voicebench-livekit && rm -f rtc-$region.jsonl voice-$region.jsonl run.log done
     nohup bash -c 'set -a; source ~/.voicebench.env; set +a
-      ./voicebench rtc -config config.yaml -region $region -out rtc-$region.jsonl &&
-      ./voicebench voice -config config.yaml -questions questions.yaml -audio audio -host $SERVER_IP -region $region -out voice-$region.jsonl
+      ./voicebench-stream rtc -config config.yaml -only stream -region $region -out rtc-$region.jsonl &&
+      ./voicebench-livekit rtc -config config.yaml -only livekit -region $region -append -out rtc-$region.jsonl &&
+      ./voicebench-stream voice -config config.yaml -questions questions.yaml -audio audio -host $SERVER_IP -only stream -region $region -out voice-$region.jsonl &&
+      ./voicebench-livekit voice -config config.yaml -questions questions.yaml -audio audio -host $SERVER_IP -only livekit -region $region -append -out voice-$region.jsonl
       rc=\$?; rm -f ~/.voicebench.env; echo \$rc > done' > run.log 2>&1 &"
 
   until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 20; done

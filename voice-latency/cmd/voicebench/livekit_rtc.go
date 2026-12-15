@@ -1,3 +1,5 @@
+//go:build livekit
+
 package main
 
 import (
@@ -351,4 +353,77 @@ func (s *livekitVoiceSession) Close() error {
 	defer cancel()
 	_, _ = s.roomSvc.DeleteRoom(ctx, &livekit.DeleteRoomRequest{Room: s.roomName})
 	return err
+}
+
+func openLiveKitRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, error) {
+	opts := livekitJoinOpts{}
+	if err := resolveLiveKitCreds(&opts); err != nil {
+		return nil, err
+	}
+	roomName := "voicebench-rtc-" + uuid.NewString()[:8]
+	roomSvc := lksdk.NewRoomServiceClient(livekitHTTPURL(opts.URL), opts.APIKey, opts.APISecret)
+	began := time.Now()
+	if _, err := roomSvc.CreateRoom(ctx, &livekit.CreateRoomRequest{
+		Name:            roomName,
+		EmptyTimeout:    60,
+		MaxParticipants: 4,
+	}); err != nil {
+		return nil, fmt.Errorf("livekit create room: %w", err)
+	}
+	senderOpts := opts
+	senderOpts.RoomName = roomName
+	senderOpts.Identity = "rtc-sender-" + uuid.NewString()[:6]
+	senderOpts.PublishAudio = true
+	senderOpts.PublishVideo = true
+	senderOpts.VideoFPS = cfg.RTC.VideoFPS
+	sender, err := joinLiveKitRoom(ctx, senderOpts)
+	if err != nil {
+		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		return nil, fmt.Errorf("livekit sender join: %w", err)
+	}
+	recvOpts := opts
+	recvOpts.RoomName = roomName
+	recvOpts.Identity = "rtc-receiver-" + uuid.NewString()[:6]
+	receiver, err := joinLiveKitRoom(ctx, recvOpts)
+	if err != nil {
+		_ = sender.Close()
+		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		return nil, fmt.Errorf("livekit receiver join: %w", err)
+	}
+	joinMs := msSince(began)
+	subBegan := time.Now()
+	if err := receiver.WaitForAudio(ctx); err != nil {
+		_ = receiver.Close()
+		_ = sender.Close()
+		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		return nil, fmt.Errorf("livekit wait audio track: %w", err)
+	}
+	if err := receiver.WaitForVideo(ctx); err != nil {
+		_ = receiver.Close()
+		_ = sender.Close()
+		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		return nil, fmt.Errorf("livekit wait video track: %w", err)
+	}
+	subMs := msSince(subBegan)
+	return &rtcProbePair{
+		sendAudioHook: func(pcm []int16, onSend func(time.Time)) error {
+			if onSend != nil {
+				onSend(time.Now())
+			}
+			return sender.SendPCM(pcm)
+		},
+		recvAudio: receiver.RecvAudio,
+		videoSrc:  sender.VideoSource(),
+		recvVideo: receiver.RecvVideo,
+		stats:     sender.Stats,
+		joinMs:    joinMs,
+		subMs:     subMs,
+		closeFn: func() {
+			_ = receiver.Close()
+			_ = sender.Close()
+			dctx, dcancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer dcancel()
+			_, _ = roomSvc.DeleteRoom(dctx, &livekit.DeleteRoomRequest{Room: roomName})
+		},
+	}, nil
 }

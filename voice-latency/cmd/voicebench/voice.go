@@ -45,6 +45,7 @@ func runVoice(args []string) error {
 	callsFlag := flags.Int("calls", 0, "override voice.calls from config.yaml")
 	warmupFlag := flags.Int("warmup", -1, "override voice.warmup from config.yaml")
 	outPath := flags.String("out", "voice.jsonl", "output JSONL file")
+	appendOut := flags.Bool("append", false, "append to output JSONL file instead of truncating")
 	_ = flags.Parse(args)
 
 	cfg, err := loadConfig(*cfgPath)
@@ -87,7 +88,11 @@ func runVoice(args []string) error {
 	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil && filepath.Dir(*outPath) != "." {
 		return err
 	}
-	outFile, err := os.Create(*outPath)
+	fileFlags := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+	if *appendOut {
+		fileFlags = os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	}
+	outFile, err := os.OpenFile(*outPath, fileFlags, 0o644)
 	if err != nil {
 		return err
 	}
