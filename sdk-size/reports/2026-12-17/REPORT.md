@@ -45,26 +45,6 @@ Four targets of the same minimal SwiftUI `App` archived with `xcodebuild archive
 | stream-video | 21.39 MB | +21.31 MB | 9.05 MB | +9.04 MB | 8.42 MB | `StreamWebRTC.framework` (12.97 MB) |
 | stream-agents | 7.42 MB | +7.34 MB | 3.18 MB | +3.17 MB | 3.21 MB | `StreamWebRTCAudioOnly.framework` (4.21 MB) |
 
-## Comparison
-
-**Android (Kotlin)**
-
-- vs. previous `stream-agents` (`io.getstream:stream-agents-android-core:0.7.2` in `sdk-size/reports/2026-12-08/`, Stream Video WebRTC):
-  - Install delta dropped from **+16.87 MB** → **+6.08 MB** (−10.79 MB / −63.9%)
-  - Download delta dropped from **+9.28 MB** → **+3.15 MB** (−6.13 MB / −66.1%)
-  - DEX dropped from **7.67 MB** → **1.47 MB** (−6.20 MB / −80.8%) and WebRTC (`libjingle_peerconnection_so.so`) dropped from **12.54 MB** → **5.25 MB** (−7.29 MB / −58.1%)
-- vs. `livekit` (2.31.0): **2.45× smaller** install delta (−8.80 MB) and **2.39× smaller** download delta (−4.36 MB)
-- vs. `stream-video` (1.35.0): **2.58× smaller** install delta (−9.62 MB) and **2.62× smaller** download delta (−5.09 MB)
-
-**iOS (Swift)**
-
-- vs. previous `StreamAgents` (`GetStream/Vision-Agents v0.8.0 (StreamAgents)` in `sdk-size/reports/2026-12-08/`):
-  - Install delta dropped from **+28.91 MB** → **+7.34 MB** (−21.56 MB / −74.6%)
-  - Download delta dropped from **+11.81 MB** → **+3.17 MB** (−8.64 MB / −73.1%)
-  - Main binary dropped from **15.95 MB** → **3.21 MB** (−12.74 MB / −79.9%) and embedded WebRTC dropped from **12.97 MB** → **4.21 MB** (−8.76 MB / −67.5%)
-- vs. `livekit`: **2.62× smaller** install delta (−11.90 MB) and **2.68× smaller** download delta (−5.32 MB)
-- vs. `stream-video`: **2.90× smaller** install delta (−13.97 MB) and **2.85× smaller** download delta (−5.87 MB)
-
 ## Key findings
 
 1. **Audio-only WebRTC cuts iOS `StreamAgents` footprint below full-RTC SDKs:** `StreamAgents` (`StreamAgentsCore` + `StreamAgentsVoice` with the `Voice` trait) embeds 4.21 MB of native frameworks (`StreamWebRTCAudioOnly.framework`) and 3.21 MB of main binary, for a total `arm64` delta of **+7.34 MB** install / **+3.17 MB** `.ipa` download — **2.62× smaller** than LiveKit (+19.25 MB / +8.49 MB, 14.32 MB embedded frameworks) and **2.90× smaller** than Stream Video (+21.31 MB / +9.04 MB, 12.97 MB embedded WebRTC).
