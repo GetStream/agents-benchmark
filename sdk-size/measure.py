@@ -144,7 +144,11 @@ def collect_android() -> dict | None:
         ("baseline", "baseline", "Empty Activity + coroutines"),
         ("livekit", "livekit", "io.livekit:livekit-android:2.31.0"),
         ("stream-video", "streamVideo", "io.getstream:stream-video-android-core:1.35.0"),
-        ("stream-agents", "streamAgents", "io.getstream:stream-agents-android-core:0.7.2"),
+        (
+            "stream-agents",
+            "streamAgents",
+            "GetStream/stream-agents-android PR #57 @ 66af586 (stream-agents-android-core + stream-agents-android-voice)",
+        ),
     ]
     out = {}
     for key, flavor, artifact in mapping:
@@ -571,6 +575,31 @@ def render_report(date_str: str, data: dict) -> str:
             f"**{sv_inst_delta / sa_inst_delta:.2f}× smaller** than Stream Video "
             f"(+{mb(sv_inst_delta)} / +{mb(sv_dl_delta)}, {mb(ios_sv_fw)} embedded WebRTC)."
         )
+    if android and all(k in android for k in ("baseline", "livekit", "stream-video", "stream-agents")):
+        b_and = android["baseline"]["arm64_v8a"]
+        and_lk = android["livekit"]["arm64_v8a"]
+        and_sv = android["stream-video"]["arm64_v8a"]
+        and_sa = android["stream-agents"]["arm64_v8a"]
+        and_sa_inst = and_sa["apk_bytes"] - b_and["apk_bytes"]
+        and_sa_dl = and_sa["gzip_download_bytes"] - b_and["gzip_download_bytes"]
+        and_lk_inst = and_lk["apk_bytes"] - b_and["apk_bytes"]
+        and_lk_dl = and_lk["gzip_download_bytes"] - b_and["gzip_download_bytes"]
+        and_sv_inst = and_sv["apk_bytes"] - b_and["apk_bytes"]
+        and_sv_dl = and_sv["gzip_download_bytes"] - b_and["gzip_download_bytes"]
+        sa_libs = ", ".join(
+            f"`{Path(x['name']).name}`" for x in and_sa["native_libs"]
+        )
+        findings.append(
+            f"**Audio-only WebRTC cuts Android `stream-agents-android` footprint below full-RTC SDKs:** "
+            f"`stream-agents-android-core` + `stream-agents-android-voice` (audio-only WebRTC, "
+            f"`stream-video-webrtc-android-audioonly` 156.0.9) ships {mb(and_sa['categories']['native']['uncompressed'])} "
+            f"of native libraries ({sa_libs}) and {mb(and_sa['categories']['dex']['uncompressed'])} of DEX, for a total "
+            f"`arm64-v8a` delta of **+{mb(and_sa_inst)}** APK install / **+{mb(and_sa_dl)}** gzip-9 download — "
+            f"**{and_lk_inst / and_sa_inst:.2f}× smaller** than LiveKit (+{mb(and_lk_inst)} / +{mb(and_lk_dl)}, "
+            f"{mb(and_lk['categories']['native']['uncompressed'])} native) and **{and_sv_inst / and_sa_inst:.2f}× smaller** "
+            f"than Stream Video (+{mb(and_sv_inst)} / +{mb(and_sv_dl)}, "
+            f"{mb(and_sv['categories']['native']['uncompressed'])} native)."
+        )
     if android and ios and flutter:
         and_lk_nat = android["livekit"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
         and_sa_nat = android["stream-agents"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
@@ -645,6 +674,25 @@ def main() -> None:
 
     report_dir = ROOT / "reports" / args.date
     report_dir.mkdir(parents=True, exist_ok=True)
+
+    # Keep platforms measured earlier for this date (possibly on another machine) that were not
+    # rebuilt here, so a single-platform run adds to the report instead of replacing it.
+    previous_path = report_dir / "results.json"
+    if previous_path.is_file():
+        previous = json.loads(previous_path.read_text())
+        for key in ("android", "ios", "flutter", "react_native"):
+            if data[key] is None and previous.get(key) is not None:
+                data[key] = previous[key]
+        if data["ios"] is not None and data["ios"] is previous.get("ios"):
+            prev_tc = previous["toolchain"]
+            if data["react_native"] is previous.get("react_native"):
+                data["toolchain"]["node"] = prev_tc.get("node", data["toolchain"]["node"])
+            data["toolchain"]["xcode"] = prev_tc.get("xcode", data["toolchain"]["xcode"])
+            prev_host = prev_tc.get("host")
+            if prev_host and data["toolchain"]["host"] in prev_host:
+                data["toolchain"]["host"] = prev_host
+            elif prev_host:
+                data["toolchain"]["host"] = f"{prev_host} for iOS, {data['toolchain']['host']} for Android"
     (report_dir / "results.json").write_text(json.dumps(data, indent=2) + "\n")
     (report_dir / "REPORT.md").write_text(render_report(args.date, data))
     print(f"Wrote {report_dir / 'results.json'} and {report_dir / 'REPORT.md'}")

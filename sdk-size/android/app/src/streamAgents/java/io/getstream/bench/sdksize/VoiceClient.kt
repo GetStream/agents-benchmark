@@ -3,7 +3,7 @@ package io.getstream.bench.sdksize
 import android.content.Context
 import io.getstream.agents.android.core.StreamAgents
 import io.getstream.agents.android.core.User
-import io.getstream.agents.android.core.VoiceSession
+import io.getstream.agents.android.voice.VoiceSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

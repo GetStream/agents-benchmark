@@ -61,7 +61,8 @@ android {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    "streamAgentsImplementation"("io.getstream:stream-agents-android-core:0.7.2")
+    "streamAgentsImplementation"("io.getstream:stream-agents-android-core:0.9.4-pr57-66af586")
+    "streamAgentsImplementation"("io.getstream:stream-agents-android-voice:0.9.4-pr57-66af586")
     "streamVideoImplementation"("io.getstream:stream-video-android-core:1.35.0")
     "livekitImplementation"("io.livekit:livekit-android:2.31.0")
 }
