@@ -168,7 +168,7 @@ def collect_ios() -> dict | None:
         ("baseline", "BenchBaseline", "Empty SwiftUI App"),
         ("livekit", "BenchLiveKit", "livekit/client-sdk-swift 2.21.0 (LiveKit)"),
         ("stream-video", "BenchStreamVideo", "GetStream/stream-video-swift 1.58.0 (StreamVideo)"),
-        ("stream-agents", "BenchStreamAgents", "GetStream/Vision-Agents v0.8.0 (StreamAgents)"),
+        ("stream-agents", "BenchStreamAgents", "GetStream/stream-agents-swift PR #14 @ 7db5536 (StreamAgentsCore + StreamAgentsVoice)"),
     ]
     out = {}
     for key, scheme, artifact in mapping:
@@ -546,11 +546,31 @@ def render_report(date_str: str, data: dict) -> str:
     # Key observations (computed directly from measured data)
     lines.append("## Key findings")
     lines.append("")
-    lines.append(
-        "1. **WebRTC dominates every platform (12–14 MB uncompressed `arm64`):** Across Android, iOS, Flutter, "
-        "and React Native, the compiled WebRTC native binary accounts for 65%–90% of the total Voice AI SDK "
-        "footprint for both Stream and LiveKit."
-    )
+    findings: list[str] = []
+    if ios and all(k in ios for k in ("baseline", "livekit", "stream-video", "stream-agents")):
+        b_ios = ios["baseline"]
+        ios_lk = ios["livekit"]
+        ios_sv = ios["stream-video"]
+        ios_sa = ios["stream-agents"]
+        ios_sa_fw = sum(f["bytes"] for f in ios_sa["frameworks"])
+        ios_sv_fw = sum(f["bytes"] for f in ios_sv["frameworks"])
+        ios_lk_fw = sum(f["bytes"] for f in ios_lk["frameworks"])
+        sa_inst_delta = ios_sa["install_bytes"] - b_ios["install_bytes"]
+        sa_dl_delta = ios_sa["ipa_download_bytes"] - b_ios["ipa_download_bytes"]
+        lk_inst_delta = ios_lk["install_bytes"] - b_ios["install_bytes"]
+        lk_dl_delta = ios_lk["ipa_download_bytes"] - b_ios["ipa_download_bytes"]
+        sv_inst_delta = ios_sv["install_bytes"] - b_ios["install_bytes"]
+        sv_dl_delta = ios_sv["ipa_download_bytes"] - b_ios["ipa_download_bytes"]
+        findings.append(
+            f"**Audio-only WebRTC cuts iOS `StreamAgents` footprint below full-RTC SDKs:** "
+            f"`StreamAgents` (`StreamAgentsCore` + `StreamAgentsVoice` with the `Voice` trait) embeds "
+            f"{mb(ios_sa_fw)} of native frameworks (`StreamWebRTCAudioOnly.framework`) and {mb(ios_sa['executable_bytes'])} "
+            f"of main binary, for a total `arm64` delta of **+{mb(sa_inst_delta)}** install / **+{mb(sa_dl_delta)}** `.ipa` "
+            f"download — **{lk_inst_delta / sa_inst_delta:.2f}× smaller** than LiveKit "
+            f"(+{mb(lk_inst_delta)} / +{mb(lk_dl_delta)}, {mb(ios_lk_fw)} embedded frameworks) and "
+            f"**{sv_inst_delta / sa_inst_delta:.2f}× smaller** than Stream Video "
+            f"(+{mb(sv_inst_delta)} / +{mb(sv_dl_delta)}, {mb(ios_sv_fw)} embedded WebRTC)."
+        )
     if android and ios and flutter:
         and_lk_nat = android["livekit"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
         and_sa_nat = android["stream-agents"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
@@ -566,37 +586,33 @@ def render_report(date_str: str, data: dict) -> str:
             for x in flutter["stream-agents"]["arm64_v8a"]["native_libs"]
             if not x["name"].endswith(("/libflutter.so", "/libapp.so"))
         )
-        lines.append(
-            f"2. **LiveKit adds a Rust FFI native binary on Android, iOS, and Flutter:** LiveKit ships "
+        findings.append(
+            f"**LiveKit adds a Rust FFI native binary on Android, iOS, and Flutter:** LiveKit ships "
             f"`liblivekit_ffi.so` / `RustLiveKitFFI.framework` beside WebRTC, so Stream's native libraries are "
             f"smaller on Android ({mb(and_sa_nat)} vs {mb(and_lk_nat)}), iOS ({mb(ios_sa_fw)} vs {mb(ios_lk_fw)}), "
             f"and Flutter ({mb(flt_sa_other)} vs {mb(flt_lk_other)}). On React Native, LiveKit uses `livekit-client` "
             f"in JS without Rust FFI."
         )
-        ios_sa_over_sv_inst = ios["stream-agents"]["install_bytes"] - ios["stream-video"]["install_bytes"]
-        ios_sa_over_sv_dl = ios["stream-agents"]["ipa_download_bytes"] - ios["stream-video"]["ipa_download_bytes"]
         and_sa_over_sv_inst = android["stream-agents"]["arm64_v8a"]["apk_bytes"] - android["stream-video"]["arm64_v8a"]["apk_bytes"]
         and_sa_over_sv_dl = android["stream-agents"]["arm64_v8a"]["gzip_download_bytes"] - android["stream-video"]["arm64_v8a"]["gzip_download_bytes"]
         flt_sa_over_sv_inst = flutter["stream-agents"]["arm64_v8a"]["apk_bytes"] - flutter["stream-video"]["arm64_v8a"]["apk_bytes"]
         flt_sa_over_sv_dl = flutter["stream-agents"]["arm64_v8a"]["gzip_download_bytes"] - flutter["stream-video"]["arm64_v8a"]["gzip_download_bytes"]
         rn_sa_over_sv_raw = rn["stream-agents"]["js_bundle"]["raw_bytes"] - rn["stream-video"]["js_bundle"]["raw_bytes"]
         rn_sa_over_sv_gz = rn["stream-agents"]["js_bundle"]["gzip_bytes"] - rn["stream-video"]["js_bundle"]["gzip_bytes"]
-        lines.append(
-            f"3. **How much the full `StreamAgents` layer adds on top of `StreamVideo` depends on tree-shaking:** "
-            f"On **iOS**, `StreamAgents` adds `+{mb(ios_sa_over_sv_inst)}` install (`+{mb(ios_sa_over_sv_dl)}` `.ipa`) "
-            f"over `StreamVideo` alone because `Package.swift` links `StreamChat` and `StreamChatAI` into the single "
-            f"`StreamAgents` product. On **Android**, R8 trims unused classes so `stream-agents-android-core` adds "
+        findings.append(
+            f"**How much the `StreamAgents` layer adds on top of `StreamVideo` on other platforms:** "
+            f"On **Android**, R8 trims unused classes so `stream-agents-android-core` adds "
             f"`+{mb(and_sa_over_sv_inst)}` APK (`+{mb(and_sa_over_sv_dl)}` gzip-9). On **Flutter**, Dart AOT "
             f"tree-shaking drops unused chat/UI code so `stream_agents` adds only `+{mb(flt_sa_over_sv_inst)}` install "
-            f"(`+{mb(flt_sa_over_sv_dl)}` gzip-9), putting LiveKit (`{delta_mb(flutter['livekit']['arm64_v8a']['gzip_download_bytes'], flutter['baseline']['arm64_v8a']['gzip_download_bytes'])}`) "
-            f"and Stream Agents (`{delta_mb(flutter['stream-agents']['arm64_v8a']['gzip_download_bytes'], flutter['baseline']['arm64_v8a']['gzip_download_bytes'])}`) "
-            f"within 0.14 MB on download size. On **React Native**, `@stream-io/stream-agents` is pure TypeScript with "
+            f"(`+{mb(flt_sa_over_sv_dl)}` gzip-9). On **React Native**, `@stream-io/stream-agents` is pure TypeScript with "
             f"optional peer deps and adds just `+{kb(rn_sa_over_sv_gz)}` gzipped (`+{kb(rn_sa_over_sv_raw)}` minified)."
         )
-    lines.append(
-        "4. **Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), "
+    findings.append(
+        "**Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), "
         "matching App Store and Google Play reporting. Exact byte counts for every file are in `results.json`."
     )
+    for idx, text in enumerate(findings, 1):
+        lines.append(f"{idx}. {text}")
     lines.append("")
 
     # Environment & reproducibility

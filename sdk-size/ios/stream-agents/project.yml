@@ -4,9 +4,11 @@ options:
   deploymentTarget:
     iOS: "15.0"
 packages:
-  VisionAgents:
-    url: https://github.com/GetStream/Vision-Agents.git
-    exactVersion: 0.8.0
+  StreamAgents:
+    url: https://github.com/GetStream/stream-agents-swift.git
+    revision: 7db55366bb225c73d759be3cffb0d8f26f4242cf
+    traits:
+      - Voice
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -26,8 +28,10 @@ targets:
     info:
       path: ../shared/Info.plist
     dependencies:
-      - package: VisionAgents
-        product: StreamAgents
+      - package: StreamAgents
+        product: StreamAgentsCore
+      - package: StreamAgents
+        product: StreamAgentsVoice
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.getstream.bench.sdksize.streamagents

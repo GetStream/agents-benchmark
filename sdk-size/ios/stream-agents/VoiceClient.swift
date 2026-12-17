@@ -1,6 +1,6 @@
 import Foundation
-import StreamAgents
-import StreamCore
+import StreamAgentsCore
+import StreamAgentsVoice
 
 @MainActor
 enum VoiceClient {
