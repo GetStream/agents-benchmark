@@ -1,0 +1,35 @@
+2026/12/09 14:51:26 Kitebase Support backend listening on :21091 (agent=kitebase-support)
+2026/12/09 14:51:26 starting Stream Agents tool dispatch worker (ORDERS_API_URL=http://127.0.0.1:21090)
+2026/12/09 14:51:27 INFO waiting for work router=https://accelerate.gcp.stream-io-api.com capacity=4
+2026/12/09 14:51:27 INFO the router calls this worker worker=worker-66
+2026/12/09 14:51:27 INFO the router sends this worker's tools here tools=[get_order_status]
+Kitebase Support web serving /Users/Shared/agents-bench/runs/stream-9/project/web/dist on http://localhost:21092 (BACKEND_URL=http://localhost:21091)
+2026/12/09 14:51:36 INFO opened a text session session=01a25cca-5df8-71e9-84b5-57178aa61cee
+2026/12/09 14:51:38 INFO opened a text session session=01a25cca-64da-71ac-937c-506183224811
+2026/12/09 14:51:41 INFO opened a text session session=01a25cca-7319-7594-ad33-2d64b17ac4ba
+2026/12/09 14:51:43 INFO opened a text session session=01a25cca-7a59-7745-8de8-f8dc02847871
+2026/12/09 14:51:45 INFO opened a text session session=01a25cca-8146-736b-b209-b61ea9f2c39b
+2026/12/09 14:51:47 INFO opened a text session session=01a25cca-89d0-761c-8a82-3c651bf87131
+2026/12/09 14:51:49 INFO opened a text session session=01a25cca-9075-779c-8cc5-06b8a31015fa
+2026/12/09 14:51:51 INFO opened a text session session=01a25cca-97a5-7cea-810c-4a9b9a22dbaa
+2026/12/09 14:51:52 INFO opened a text session session=01a25cca-9ee7-73a9-9877-20e59d840ea0
+2026/12/09 14:51:53 INFO running a hosted tool tool=get_order_status session=01a25cca-9ee7-73a9-9877-20e59d840ea0
+2026/12/09 14:51:55 INFO opened a text session session=01a25cca-a689-7145-a3f8-5c96e209c797
+2026/12/09 14:51:55 INFO running a hosted tool tool=get_order_status session=01a25cca-a689-7145-a3f8-5c96e209c797
+2026/12/09 14:51:57 INFO opened a text session session=01a25cca-b06f-7a29-937e-b750943def12
+2026/12/09 14:51:57 INFO running a hosted tool tool=get_order_status session=01a25cca-b06f-7a29-937e-b750943def12
+2026/12/09 14:51:59 INFO opened a text session session=01a25cca-b9da-7e43-8a50-22b401d7e42b
+2026/12/09 14:52:00 INFO running a hosted tool tool=get_order_status session=01a25cca-b9da-7e43-8a50-22b401d7e42b
+2026/12/09 14:52:01 INFO opened a text session session=01a25cca-c13a-7c84-9df1-766bfe191432
+2026/12/09 14:52:02 INFO running a hosted tool tool=get_order_status session=01a25cca-c13a-7c84-9df1-766bfe191432
+2026/12/09 14:52:04 INFO opened a text session session=01a25cca-c93c-7e49-87dd-97baa0b11a87
+2026/12/09 14:52:07 INFO opened a text session session=01a25cca-d678-7492-929c-70ce6f98dc81
+2026/12/09 14:52:10 INFO opened a text session session=01a25cca-e16b-72cc-8707-352f7a255cbe
+2026/12/09 14:52:13 INFO opened a text session session=01a25cca-f002-7579-b9dd-61b502331a3a
+2026/12/09 14:52:16 INFO opened a text session session=01a25cca-fa56-72f1-b743-4af178a7d225
+2026/12/09 14:52:18 INFO opened a text session session=01a25ccb-00ab-7808-abe3-310454e00256
+2026/12/09 14:52:19 INFO opened a text session session=01a25ccb-085c-7026-a8b5-af414c56742e
+2026/12/09 14:52:21 INFO opened a text session session=01a25ccb-0ef5-7d06-8adb-9508de081981
+2026/12/09 14:52:23 INFO opened a text session session=01a25ccb-169b-7a24-b317-fa57b3f178c1
+2026/12/09 14:52:53 INFO running a hosted tool tool=get_order_status session=01a25ccb-868a-7029-a0bd-62ad397637e3
+2026/12/09 14:57:40 INFO running a hosted tool tool=get_order_status session=01a25ccf-dc0b-731f-8fc3-a9b1f73d9d20

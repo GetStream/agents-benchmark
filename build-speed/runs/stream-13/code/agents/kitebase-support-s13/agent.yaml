@@ -1,0 +1,7 @@
+name: kitebase-support-s13
+mode: text
+llm: openai/gpt-6-luna
+tools:
+  - name: orders
+    tools: [get_order_status]
+    loading: full

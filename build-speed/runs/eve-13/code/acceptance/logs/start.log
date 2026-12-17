@@ -1,0 +1,6 @@
+2026/12/17 10:14:58 Kitebase Go backend listening on :21331 (eve=http://127.0.0.1:21339)
+Kitebase Web listening on http://localhost:21332 (backend=http://localhost:21331)
+➜ Listening on: http://127.0.0.1:21339/
+[START] server listening at http://127.0.0.1:21339/
+[START] schedules disabled
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m

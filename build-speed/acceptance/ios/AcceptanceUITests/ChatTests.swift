@@ -12,9 +12,19 @@ final class ChatTests: XCTestCase {
     private let env = ProcessInfo.processInfo.environment
     private var redact: Bool { env["REDACT"] == "1" }
 
+    private static let markdownQuestion = Question(
+        id: "markdown",
+        question: "Compare Kitebase's Free, Team, and Business plans in a short bulleted list with bold plan names, and mention the sync conflict error code KB-409 in inline code.",
+        must_contain: ["free", "team", "business", "kb-409"],
+        must_contain_any: nil
+    )
+
     func testQuestions() throws {
-        let questions = try JSONDecoder().decode([Question].self, from: Data(env["QUESTIONS_JSON", default: "[]"].utf8))
+        var questions = try JSONDecoder().decode([Question].self, from: Data(env["QUESTIONS_JSON", default: "[]"].utf8))
         let conversation = env["CONVERSATION"] == "1"
+        if !conversation {
+            questions.append(Self.markdownQuestion)
+        }
         var app = launch()
         for q in questions {
             if !conversation {
@@ -94,6 +104,22 @@ final class ChatTests: XCTestCase {
             .lowercased()
     }
 
+    private func rawMarkdownProblems(_ reply: String) -> [String] {
+        var out: [String] = []
+        let checks: [(String, String)] = [
+            (#"\*\*[^*\n]+\*\*"#, "reply contains unrendered bold (**...**) markdown syntax"),
+            (#"`[^`\n]+`"#, "reply contains unrendered inline code (`...`) markdown syntax"),
+            (#"\[[^\]]+\]\((?:https?://|mailto:)[^)]+\)"#, "reply contains unrendered markdown link syntax"),
+            (#"(?m)^#{1,6}\s+\S"#, "reply contains unrendered markdown heading syntax"),
+        ]
+        for (pattern, message) in checks {
+            if reply.range(of: pattern, options: .regularExpression) != nil {
+                out.append(message)
+            }
+        }
+        return out
+    }
+
     private func failures(_ q: Question, _ reply: String) -> [String] {
         let got = normalize(reply)
         let missing = (q.must_contain ?? []).filter { !got.contains(normalize($0)) }
@@ -103,6 +129,7 @@ final class ChatTests: XCTestCase {
         if !any.isEmpty && !any.contains(where: { got.contains(normalize($0)) }) {
             out.append(redact ? "the reply lacks an expected fact" : "reply has none of \(any)")
         }
+        out.append(contentsOf: rawMarkdownProblems(reply))
         return Array(Set(out))
     }
 }

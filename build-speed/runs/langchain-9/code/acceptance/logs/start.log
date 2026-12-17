@@ -1,0 +1,31 @@
+2026/12/09 15:02:46 Kitebase Web server listening on :21192 (backend=http://localhost:21191, dist=/Users/Shared/agents-bench/runs/langchain-9/project/web/dist)
+2026/12/09 15:02:46 Kitebase Go backend listening on :21191
+Kitebase LangChain agent listening on http://127.0.0.1:55644
+2026/12/09 15:02:56 POST /chat message_len=69
+2026/12/09 15:02:58 POST /chat message_len=60
+2026/12/09 15:03:00 POST /chat message_len=70
+2026/12/09 15:03:02 POST /chat message_len=56
+2026/12/09 15:03:04 POST /chat message_len=97
+2026/12/09 15:03:06 POST /chat message_len=69
+2026/12/09 15:03:08 POST /chat message_len=96
+2026/12/09 15:03:10 POST /chat message_len=56
+2026/12/09 15:03:11 POST /chat message_len=27
+2026/12/09 15:03:13 POST /chat message_len=75
+2026/12/09 15:03:16 POST /chat message_len=47
+2026/12/09 15:03:18 POST /chat message_len=40
+2026/12/09 15:03:19 POST /chat message_len=42
+2026/12/09 15:03:21 POST /chat message_len=118
+2026/12/09 15:03:26 POST /chat message_len=84
+2026/12/09 15:03:31 POST /chat message_len=99
+2026/12/09 15:03:35 POST /chat message_len=84
+2026/12/09 15:03:39 POST /chat message_len=100
+2026/12/09 15:03:41 POST /chat message_len=117
+2026/12/09 15:03:44 POST /chat message_len=110
+2026/12/09 15:03:46 POST /chat message_len=75
+2026/12/09 15:03:48 POST /chat message_len=69
+2026/12/09 15:03:52 POST /chat message_len=69
+2026/12/09 15:03:57 POST /chat message_len=27
+2026/12/09 15:04:04 POST /chat message_len=118
+2026/12/09 15:06:15 POST /chat message_len=69
+2026/12/09 15:06:32 POST /chat message_len=27
+2026/12/09 15:07:20 POST /chat message_len=118

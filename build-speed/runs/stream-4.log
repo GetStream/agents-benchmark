@@ -1,0 +1,2 @@
+stream-4: building in /Users/Shared/agents-bench/runs/stream-4/project (ports 21040-21042, cap 3h)
+{"framework":"stream","n":4,"pass":true,"build_minutes":35.8,"wall_minutes":36.3,"acceptance_attempts":2}

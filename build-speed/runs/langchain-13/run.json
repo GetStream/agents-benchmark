@@ -1,0 +1,10 @@
+{
+  "framework": "langchain",
+  "n": 13,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-17T16:44:53Z",
+  "benchmark_commit": "99d8610c04085b9e71392935889875e4dbbcbc41",
+  "port_base": 21230,
+  "cursor_agent": "2026.09.08-6caf4ff"
+}

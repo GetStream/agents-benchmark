@@ -1,0 +1,24 @@
+{
+  "originHash" : "5699cba8a3b7cafd1c7865b466e361608efa7b3ea7b155665aa7228b190f1f20",
+  "pins" : [
+    {
+      "identity" : "stream-agents-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-agents-swift.git",
+      "state" : {
+        "revision" : "53a05d95992a444fc61b866be66740315f5bf42e",
+        "version" : "0.9.1"
+      }
+    },
+    {
+      "identity" : "stream-core-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-core-swift.git",
+      "state" : {
+        "revision" : "880e48dc91ea15de2f104ae4f6da38d185846a0d",
+        "version" : "0.18.0"
+      }
+    }
+  ],
+  "version" : 3
+}

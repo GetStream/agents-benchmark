@@ -1,0 +1,31 @@
+{
+  "framework": "eve",
+  "n": 9,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-09T21:09:36Z",
+  "benchmark_commit": "4d8e57a02e557a0af61792c756f5bee47c6fbaa4",
+  "port_base": 21290,
+  "cursor_agent": "2026.09.08-6caf4ff",
+  "pass": true,
+  "timed_out": false,
+  "agent_exit": 0,
+  "wall_minutes": 44.2,
+  "build_minutes": 36.8,
+  "acceptance_attempts": 3,
+  "passed_on_attempt": 1,
+  "assistant_messages": 1,
+  "tool_calls": 171,
+  "agent_duration_ms": 2390822,
+  "usage": {
+    "inputTokens": 55419,
+    "outputTokens": 4056,
+    "cacheReadTokens": 5075198,
+    "cacheWriteTokens": 0
+  },
+  "cost_usd": null,
+  "audit": {
+    "heldout_reads": 0,
+    "outside_paths": 1
+  }
+}

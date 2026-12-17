@@ -1,6 +1,8 @@
 # Voice latency
 
-Measures **time to first audio (TTFA)** and **average RTC (audio & video) latency** for **Stream Agents** and **LiveKit Agents** from three regions: US-East (`us-east4`), US-West (`us-west2`), and EU (`europe-west4`).
+Measures **RTC setup**, **audio and video round-trip time (RTT)** and **voice agent time to first audio (TTFA)** from US East (`us-east4`), US West (`us-west2`) and Europe (`europe-west4`).
+
+In the [December 17, 2026 Stream vs LiveKit run](reports/2026-12-17-us-east4/REPORT.md) (with FastJoin enabled), Stream beat LiveKit on RTC Join + Subscribe by **25–57%** (`354–932 ms` vs `821–1344 ms`), beat LiveKit on Voice Agent setup in all three regions (`566–1059 ms` vs `712–1171 ms`), and delivered lower average audio RTT in all three regions (`2.5–11.3 ms` vs `5.7–12.0 ms`), while LiveKit had lower median Voice TTFA (`1922–2079 ms` vs `2059–3919 ms`, where Stream saw tail spikes during an upstream OpenAI latency window). Earlier runs: [December 15 FastJoin RTC comparison](reports/2026-12-15-rtc-stream-fastjoin/REPORT.md) and [December 8 Stream vs LiveKit](reports/2026-12-08-us-east4/REPORT.md).
 
 ## What is measured
 
@@ -13,6 +15,7 @@ Measures **time to first audio (TTFA)** and **average RTC (audio & video) latenc
    - Calls alternate between Stream and LiveKit so both share any provider latency drift.
 
 2. **RTC Audio & Video Latency (`voicebench rtc`)** — On each regional client VM (`us-east4`, `us-west2`, `europe-west4`), two WebRTC peers (`sender` and `receiver`) on the same host (zero clock skew) join the same call/room on each vendor's global Cloud SFU (Stream Video vs LiveKit Cloud):
+   - **Setup**: `join_ms` covers the two peers joining in sequence. `subscribe_ms` measures the remaining wait for both audio and video tracks. Count their sum once per pair, not once per probe.
    - **Audio**: 40 ms 1000 Hz Opus pulses injected into continuous 48 kHz silence; measures full `sender → SFU → receiver` round trip (including Opus encode, RTP/UDP, SFU forwarding, jitter buffer, and Opus decode) and estimated one-way latency (`RTT / 2`).
    - **Video**: 640×360 VP8 @ 30 fps toggling dark/bright keyframes; measures full `sender → SFU → receiver` round trip (including RTP packetization, SFU forwarding, reassembly, and VP8 decode) and estimated one-way latency (`RTT / 2`).
 

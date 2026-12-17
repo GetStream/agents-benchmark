@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -46,10 +47,11 @@ func run(args []string) error {
 	only := flags.String("frameworks", "stream,langchain,eve", "comma-separated")
 	requests := flags.Int("n", 0, "overrides run.requests")
 	streamPort := flags.Int("stream-port", 0, "overrides ports.stream")
+	streamURL := flags.String("stream-url", "", "full Stream router URL, overriding -host and -stream-port")
 	evePort := flags.Int("eve-port", 0, "overrides ports.eve")
 	_ = flags.Parse(args)
-	if *host == "" || *region == "" {
-		return fmt.Errorf("-host and -region are required")
+	if *region == "" || (*host == "" && (*streamURL == "" || *only != "stream")) {
+		return fmt.Errorf("-host and -region are required (or -stream-url with -frameworks stream)")
 	}
 
 	config, err := loadConfig(*configPath)
@@ -66,8 +68,12 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	streamRouter := *streamURL
+	if streamRouter == "" {
+		streamRouter = fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream)
+	}
 	all := map[string]Target{
-		"stream":    &streamTarget{router: fmt.Sprintf("http://%s:%d", *host, config.Ports.Stream), temperature: config.Model.Temperature, maxTokens: config.Model.MaxTokens},
+		"stream":    &streamTarget{router: streamRouter, temperature: config.Model.Temperature, maxTokens: config.Model.MaxTokens},
 		"langchain": &langchainTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.LangChain)},
 		"eve":       &eveTarget{server: fmt.Sprintf("http://%s:%d", *host, config.Ports.Eve)},
 	}
@@ -237,6 +243,7 @@ func rtt(args []string) error {
 	flags := flag.NewFlagSet("rtt", flag.ExitOnError)
 	configPath := flags.String("config", "config.yaml", "chat-latency/config.yaml")
 	host := flags.String("host", "", "the Nebius VM's address")
+	streamURL := flags.String("stream-url", "", "full Stream router URL to probe instead of -host")
 	region := flags.String("region", "", "where this client runs")
 	out := flags.String("out", "rtt.json", "results file, appended to")
 	_ = flags.Parse(args)
@@ -244,20 +251,51 @@ func rtt(args []string) error {
 	if err != nil {
 		return err
 	}
-	probes := map[string]struct {
-		port int
-		path string
-	}{
-		"stream":    {config.Ports.Stream, "/health"},
-		"langchain": {config.Ports.LangChain, "/ok"},
-		"eve":       {config.Ports.Eve, "/eve/v1/health"},
+	type probeSpec struct {
+		address string
+		url     string
 	}
-	result := RTT{Region: *region, Host: *host, At: time.Now().UTC(), TCPMs: map[string][]float64{}, HTTPMs: map[string][]float64{}}
+	probes := map[string]probeSpec{}
+	if *streamURL != "" && *host == "" {
+		parsed, err := url.Parse(*streamURL)
+		if err != nil {
+			return err
+		}
+		port := parsed.Port()
+		if port == "" {
+			if parsed.Scheme == "https" {
+				port = "443"
+			} else {
+				port = "80"
+			}
+		}
+		probes["stream"] = probeSpec{
+			address: net.JoinHostPort(parsed.Hostname(), port),
+			url:     strings.TrimRight(*streamURL, "/") + "/health",
+		}
+	} else {
+		probes["stream"] = probeSpec{
+			address: net.JoinHostPort(*host, fmt.Sprint(config.Ports.Stream)),
+			url:     "http://" + net.JoinHostPort(*host, fmt.Sprint(config.Ports.Stream)) + "/health",
+		}
+		probes["langchain"] = probeSpec{
+			address: net.JoinHostPort(*host, fmt.Sprint(config.Ports.LangChain)),
+			url:     "http://" + net.JoinHostPort(*host, fmt.Sprint(config.Ports.LangChain)) + "/ok",
+		}
+		probes["eve"] = probeSpec{
+			address: net.JoinHostPort(*host, fmt.Sprint(config.Ports.Eve)),
+			url:     "http://" + net.JoinHostPort(*host, fmt.Sprint(config.Ports.Eve)) + "/eve/v1/health",
+		}
+	}
+	recordedHost := *host
+	if recordedHost == "" {
+		recordedHost = *streamURL
+	}
+	result := RTT{Region: *region, Host: recordedHost, At: time.Now().UTC(), TCPMs: map[string][]float64{}, HTTPMs: map[string][]float64{}}
 	for range config.Run.RTTProbes {
 		for name, probe := range probes {
-			address := net.JoinHostPort(*host, fmt.Sprint(probe.port))
 			began := time.Now()
-			connection, err := net.DialTimeout("tcp", address, 5*time.Second)
+			connection, err := net.DialTimeout("tcp", probe.address, 5*time.Second)
 			if err != nil {
 				return err
 			}
@@ -265,7 +303,7 @@ func rtt(args []string) error {
 			_ = connection.Close()
 
 			began = time.Now()
-			response, err := httpClient.Get("http://" + address + probe.path)
+			response, err := httpClient.Get(probe.url)
 			if err != nil {
 				return err
 			}

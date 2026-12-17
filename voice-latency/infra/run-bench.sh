@@ -19,7 +19,18 @@ if [ -n "${VOICEBENCH_ENV_FILE:-}" ] && [ -f "$VOICEBENCH_ENV_FILE" ]; then
   set +a
 fi
 
-for var in OPENAI_API_KEY DEEPGRAM_API_KEY STREAM_API_KEY STREAM_API_SECRET LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET; do
+only="${ONLY:-}"
+case "$only" in
+  stream|livekit) vendors="$only" ;;
+  ""|stream,livekit|livekit,stream) vendors="stream livekit" ;;
+  *) echo "invalid ONLY: $only" >&2; exit 1 ;;
+esac
+
+req_vars=(OPENAI_API_KEY DEEPGRAM_API_KEY STREAM_API_KEY STREAM_API_SECRET)
+if [ "$only" != "stream" ]; then
+  req_vars+=(LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET)
+fi
+for var in "${req_vars[@]}"; do
   if [ -z "${!var:-}" ]; then
     echo "missing required env var: $var" >&2
     exit 1
@@ -50,9 +61,9 @@ chmod 600 "$client_env"
 cat > "$client_env" <<ENV
 STREAM_API_KEY=$STREAM_API_KEY
 STREAM_API_SECRET=$STREAM_API_SECRET
-LIVEKIT_URL=$LIVEKIT_URL
-LIVEKIT_API_KEY=$LIVEKIT_API_KEY
-LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET
+LIVEKIT_URL=${LIVEKIT_URL:-}
+LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
+LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
 DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
 ENV
 
@@ -80,10 +91,15 @@ for region in $regions; do
 
   gc ssh "$name" --command "chmod 600 ~/.voicebench.env && chmod +x ~/voicebench-stream ~/voicebench-livekit && rm -f rtc-$region.jsonl voice-$region.jsonl run.log done
     nohup bash -c 'set -a; source ~/.voicebench.env; set +a
-      ./voicebench-stream rtc -config config.yaml -only stream -region $region -out rtc-$region.jsonl &&
-      ./voicebench-livekit rtc -config config.yaml -only livekit -region $region -append -out rtc-$region.jsonl &&
-      ./voicebench-stream voice -config config.yaml -questions questions.yaml -audio audio -host $SERVER_IP -only stream -region $region -out voice-$region.jsonl &&
-      ./voicebench-livekit voice -config config.yaml -questions questions.yaml -audio audio -host $SERVER_IP -only livekit -region $region -append -out voice-$region.jsonl
+      run_vendors() {
+        local mode=\$1 vendor append=
+        shift
+        for vendor in $vendors; do
+          ./voicebench-\$vendor \$mode -config config.yaml -only \$vendor -region $region \$append -out \$mode-$region.jsonl \"\$@\" || return 1
+          append=-append
+        done
+      }
+      run_vendors rtc && run_vendors voice -questions questions.yaml -audio audio -host $SERVER_IP
       rc=\$?; rm -f ~/.voicebench.env; echo \$rc > done' > run.log 2>&1 &"
 
   until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 20; done

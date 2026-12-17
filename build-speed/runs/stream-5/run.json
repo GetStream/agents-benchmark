@@ -1,0 +1,10 @@
+{
+  "framework": "stream",
+  "n": 5,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-09T01:14:48Z",
+  "benchmark_commit": "4d8e57a02e557a0af61792c756f5bee47c6fbaa4",
+  "port_base": 21050,
+  "cursor_agent": "2026.09.08-6caf4ff"
+}

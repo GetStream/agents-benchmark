@@ -1,0 +1,2 @@
+flow sender=legacy receiver=legacy
+[us-west2] stream RTC pair ready: join=1205ms sub=166ms ice_rtt=18.3ms sfu_ip=192.9.146.243

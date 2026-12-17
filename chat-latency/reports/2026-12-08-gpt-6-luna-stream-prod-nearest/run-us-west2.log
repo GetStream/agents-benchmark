@@ -1,0 +1,102 @@
+us-west2 stream    tcp p50=2.0ms http p50=151.5ms
+2026/12/08 20:48:18 INFO opened a text session session=01a2576a-0f48-7a83-ae64-63fe3b53c506
+us-west2 stream    #00 k01 ttft=  1645ms total=  1709ms setup=  833ms passed=true 
+2026/12/08 20:48:21 INFO opened a text session session=01a2576a-195e-7114-93c2-e59c27325598
+us-west2 stream    #01 k02 ttft=  1505ms total=  1768ms setup=  617ms passed=true 
+2026/12/08 20:48:23 INFO opened a text session session=01a2576a-2343-7bd3-a6da-186c414c79ba
+us-west2 stream    #02 k03 ttft=  1093ms total=  1245ms setup=  504ms passed=true 
+2026/12/08 20:48:26 INFO opened a text session session=01a2576a-2aac-7b2d-94d6-261f13a8f7d8
+us-west2 stream    #03 k04 ttft=  1115ms total=  1251ms setup= 1047ms passed=true 
+2026/12/08 20:48:28 INFO opened a text session session=01a2576a-3438-78d1-94c2-139e844f5301
+us-west2 stream    #04 k05 ttft=  1610ms total=  1703ms setup=  598ms passed=true 
+2026/12/08 20:48:30 INFO opened a text session session=01a2576a-3dbf-7e06-b2b1-f1be6e90aeac
+us-west2 stream    #05 k06 ttft=  1058ms total=  1193ms setup=  612ms passed=true 
+2026/12/08 20:48:32 INFO opened a text session session=01a2576a-455f-75e8-b806-785805edec50
+us-west2 stream    #06 k07 ttft=  1185ms total=  1406ms setup=  608ms passed=true 
+2026/12/08 20:48:34 INFO opened a text session session=01a2576a-4dd3-7a7e-9353-f3aa567cab9c
+us-west2 stream    #07 k08 ttft=  1290ms total=  1352ms setup=  502ms passed=true 
+2026/12/08 20:48:36 INFO opened a text session session=01a2576a-55a1-70d0-8ffb-cd28b2cf0fb7
+us-west2 stream    #08 s01 ttft=  2241ms total=  2710ms setup=  601ms passed=true 
+2026/12/08 20:48:40 INFO opened a text session session=01a2576a-6326-70a2-8867-3db5b256e88a
+us-west2 stream    #09 s02 ttft=  2143ms total=  2240ms setup=  504ms passed=true 
+2026/12/08 20:48:43 INFO opened a text session session=01a2576a-6e71-720e-a13b-37bdd95f64c2
+us-west2 stream    #10 s03 ttft=  1954ms total=  2355ms setup=  610ms passed=true 
+2026/12/08 20:48:46 INFO opened a text session session=01a2576a-7a9a-747a-90b0-af5027944ffe
+us-west2 stream    #11 s04 ttft=  2509ms total=  2718ms setup=  612ms passed=true 
+2026/12/08 20:48:49 INFO opened a text session session=01a2576a-886f-7953-856f-cc9454701c52
+us-west2 stream    #12 s05 ttft=   974ms total=  1230ms setup=  671ms passed=true 
+2026/12/08 20:48:51 INFO opened a text session session=01a2576a-9034-7b6a-b5fd-6c649ec5d01e
+us-west2 stream    #13 s06 ttft=  1612ms total=  1839ms setup=  605ms passed=true 
+2026/12/08 20:48:54 INFO opened a text session session=01a2576a-9a53-7a96-8449-9c22514b20a9
+us-west2 stream    #14 k01 ttft=   967ms total=  1077ms setup=  601ms passed=true 
+2026/12/08 20:48:56 INFO opened a text session session=01a2576a-a175-7144-aa2d-c21a627350dd
+us-west2 stream    #15 k02 ttft=  1062ms total=  1341ms setup=  617ms passed=true 
+2026/12/08 20:48:58 INFO opened a text session session=01a2576a-a9af-7d12-8f7d-7234ff5c0893
+us-west2 stream    #16 k03 ttft=   973ms total=  1100ms setup=  608ms passed=true 
+2026/12/08 20:49:00 INFO opened a text session session=01a2576a-b0f0-7d18-aea5-3cd5448fe154
+us-west2 stream    #17 k04 ttft=  1039ms total=  1386ms setup=  671ms passed=true 
+2026/12/08 20:49:02 INFO opened a text session session=01a2576a-b98b-702e-a194-9e0e0deb262c
+us-west2 stream    #18 k05 ttft=  1091ms total=  1403ms setup=  612ms passed=true 
+2026/12/08 20:49:04 INFO opened a text session session=01a2576a-c206-7631-8d1d-4303c567603b
+us-west2 stream    #19 k06 ttft=  1120ms total=  1284ms setup=  500ms passed=true 
+2026/12/08 20:49:06 INFO opened a text session session=01a2576a-c98b-7754-83be-e6b42d817bcd
+us-west2 stream    #20 k07 ttft=  1057ms total=  1271ms setup=  605ms passed=true 
+2026/12/08 20:49:08 INFO opened a text session session=01a2576a-d170-71f6-b37c-b76101a14836
+us-west2 stream    #21 k08 ttft=  1191ms total=  1370ms setup=  596ms passed=true 
+2026/12/08 20:49:10 INFO opened a text session session=01a2576a-d9b0-75d8-ab41-c0eeecd50247
+us-west2 stream    #22 s01 ttft=  1969ms total=  2513ms setup=  527ms passed=true 
+2026/12/08 20:49:13 INFO opened a text session session=01a2576a-e628-7b10-a9c8-6b020265ff36
+us-west2 stream    #23 s02 ttft=  1663ms total=  2158ms setup=  498ms passed=true 
+2026/12/08 20:49:16 INFO opened a text session session=01a2576a-f119-76d9-ae9c-c387775778ff
+us-west2 stream    #24 s03 ttft=  1560ms total=  1914ms setup=  501ms passed=true 
+2026/12/08 20:49:19 INFO opened a text session session=01a2576a-fb19-7d12-bb39-12535367c95a
+us-west2 stream    #25 s04 ttft=  3177ms total=  3448ms setup=  504ms passed=true 
+2026/12/08 20:49:23 INFO opened a text session session=01a2576b-0b5c-706e-8351-f65a6503ac1a
+us-west2 stream    #26 s05 ttft=   850ms total=  1079ms setup=  666ms passed=false 
+2026/12/08 20:49:25 INFO opened a text session session=01a2576b-1283-7cf2-9ad1-7d2da7b0bdda
+us-west2 stream    #27 s06 ttft=   839ms total=  1041ms setup=  605ms passed=true 
+2026/12/08 20:49:26 INFO opened a text session session=01a2576b-1985-7855-8612-d6f09ba72852
+us-west2 stream    #28 k01 ttft=  1043ms total=  1168ms setup=  615ms passed=true 
+2026/12/08 20:49:28 INFO opened a text session session=01a2576b-2110-70f2-9bc7-2276d6f9fcb0
+us-west2 stream    #29 k02 ttft=  1333ms total=  1582ms setup=  610ms passed=true 
+2026/12/08 20:49:31 INFO opened a text session session=01a2576b-2a3c-7ce9-bdc0-98d59bdf33b6
+us-west2 stream    #30 k03 ttft=  1085ms total=  1205ms setup=  675ms passed=true 
+2026/12/08 20:49:33 INFO opened a text session session=01a2576b-3222-7a32-9296-da97472ee9fc
+us-west2 stream    #31 k04 ttft=   992ms total=  1125ms setup=  489ms passed=true 
+2026/12/08 20:49:34 INFO opened a text session session=01a2576b-3909-76a2-9a53-2ada2e28da75
+us-west2 stream    #32 k05 ttft=  1073ms total=  1419ms setup=  494ms passed=true 
+2026/12/08 20:49:36 INFO opened a text session session=01a2576b-4119-75b3-bd2f-f0e9d750f572
+us-west2 stream    #33 k06 ttft=  1267ms total=  1371ms setup=  509ms passed=true 
+2026/12/08 20:49:38 INFO opened a text session session=01a2576b-4900-746c-9c33-8d2d50e309a8
+us-west2 stream    #34 k07 ttft=  1065ms total=  1202ms setup=  495ms passed=true 
+2026/12/08 20:49:40 INFO opened a text session session=01a2576b-5033-7cc4-b7b2-94661b43bafa
+us-west2 stream    #35 k08 ttft=  1086ms total=  1352ms setup=  623ms passed=true 
+2026/12/08 20:49:43 INFO opened a text session session=01a2576b-5880-7435-a9a7-9988794714df
+us-west2 stream    #36 s01 ttft=  3329ms total=  3741ms setup=  607ms passed=true 
+2026/12/08 20:49:47 INFO opened a text session session=01a2576b-6a10-7518-a314-b400433428ee
+us-west2 stream    #37 s02 ttft=  1607ms total=  2030ms setup=  608ms passed=true 
+2026/12/08 20:49:50 INFO opened a text session session=01a2576b-74f2-7cb9-b3d0-04f65b7824f4
+us-west2 stream    #38 s03 ttft=  1979ms total=  2329ms setup=  611ms passed=true 
+2026/12/08 20:49:53 INFO opened a text session session=01a2576b-8142-710d-a1a3-0742a783a146
+us-west2 stream    #39 s04 ttft=  1354ms total=  1612ms setup=  670ms passed=true 
+2026/12/08 20:49:55 INFO opened a text session session=01a2576b-8a81-77b7-92d2-a5877c478989
+us-west2 stream    #40 s05 ttft=   876ms total=  1153ms setup=  606ms passed=true 
+2026/12/08 20:49:57 INFO opened a text session session=01a2576b-91f3-7de0-913f-44f3374453ea
+us-west2 stream    #41 s06 ttft=   864ms total=  1051ms setup=  613ms passed=true 
+2026/12/08 20:49:59 INFO opened a text session session=01a2576b-9903-7109-b6e8-e8ee8bccbab5
+us-west2 stream    #42 k01 ttft=  1272ms total=  1395ms setup=  587ms passed=true 
+2026/12/08 20:50:01 INFO opened a text session session=01a2576b-a150-745d-b906-243536491124
+us-west2 stream    #43 k02 ttft=  1169ms total=  1422ms setup=  496ms passed=true 
+2026/12/08 20:50:03 INFO opened a text session session=01a2576b-a960-7b5d-a7ac-e1464ea577f5
+us-west2 stream    #44 k03 ttft=  1081ms total=  1216ms setup=  605ms passed=true 
+2026/12/08 20:50:05 INFO opened a text session session=01a2576b-b10b-7bc4-a106-e6a96802174b
+us-west2 stream    #45 k04 ttft=  1480ms total=  1615ms setup=  496ms passed=true 
+2026/12/08 20:50:07 INFO opened a text session session=01a2576b-b9de-70c6-b62e-b034972c8e05
+us-west2 stream    #46 k05 ttft=  1270ms total=  1538ms setup=  575ms passed=true 
+2026/12/08 20:50:10 INFO opened a text session session=01a2576b-c2b6-7162-bee4-8bbd3dbd757b
+us-west2 stream    #47 k06 ttft=  1145ms total=  1231ms setup=  501ms passed=true 
+2026/12/08 20:50:12 INFO opened a text session session=01a2576b-ca0c-7104-af48-54c45e9c25d6
+us-west2 stream    #48 k07 ttft=  1028ms total=  1165ms setup=  632ms passed=true 
+2026/12/08 20:50:14 INFO opened a text session session=01a2576b-d1a4-71d9-9d92-70de4d51319b
+us-west2 stream    #49 k08 ttft=  1094ms total=  1223ms setup=  601ms passed=true 
+us-west2 stream    tcp p50=1.9ms http p50=150.5ms

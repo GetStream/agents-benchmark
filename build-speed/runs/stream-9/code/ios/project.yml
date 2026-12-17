@@ -1,0 +1,49 @@
+name: KitebaseSupport
+options:
+  bundleIdPrefix: com.kitebase
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+packages:
+  Agents:
+    url: https://github.com/GetStream/Agents.git
+    from: "0.9.0"
+
+targets:
+  KitebaseSupport:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    dependencies:
+      - package: Agents
+        product: StreamAgentsUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support
+        PRODUCT_NAME: KitebaseSupport
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "NO"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Kitebase Support
+        CFBundleName: KitebaseSupport
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Light
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+
+schemes:
+  KitebaseSupport:
+    build:
+      targets:
+        KitebaseSupport: all
+    run:
+      config: Debug

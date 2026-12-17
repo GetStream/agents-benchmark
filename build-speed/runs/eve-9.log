@@ -1,0 +1,2 @@
+eve-9: building in /Users/Shared/agents-bench/runs/eve-9/project (ports 21290-21292, cap 3h)
+{"framework":"eve","n":9,"pass":true,"build_minutes":36.8,"wall_minutes":44.2,"acceptance_attempts":3}

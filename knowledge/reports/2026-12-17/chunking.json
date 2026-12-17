@@ -1,0 +1,114 @@
+{
+  "timestamp": "2026-12-17T16:20:59Z",
+  "region": "gcp-us-east4",
+  "embed_model": "text-embedding-3-small",
+  "chat_model": "gpt-6-luna",
+  "chunk_stats": [
+    {
+      "strategy": "stream-ingest",
+      "files": 45,
+      "raw_bytes": 75211,
+      "passages": 122,
+      "stored_bytes": 86218,
+      "size_multiple": 1.1463482735238197,
+      "min_bytes": 66,
+      "p50_bytes": 604,
+      "p95_bytes": 1126,
+      "max_bytes": 1229,
+      "split_code_blocks": 0,
+      "orphaned_table_chunks": 0,
+      "chunks_with_heading": 122,
+      "heading_coverage_ratio": 1
+    },
+    {
+      "strategy": "fixed-1000-200",
+      "files": 45,
+      "raw_bytes": 75211,
+      "passages": 107,
+      "stored_bytes": 93257,
+      "size_multiple": 1.2399383068965977,
+      "min_bytes": 291,
+      "p50_bytes": 991,
+      "p95_bytes": 1000,
+      "max_bytes": 1003,
+      "split_code_blocks": 3,
+      "orphaned_table_chunks": 14,
+      "chunks_with_heading": 93,
+      "heading_coverage_ratio": 0.8691588785046729
+    }
+  ],
+  "index_stats": [
+    {
+      "Spec": {
+        "Name": "stream-bm25",
+        "Chunker": "stream",
+        "Schema": "stream-bm25",
+        "NeedsEmbed": false
+      },
+      "Namespace": "kb-bench-20261217-162051-stream-bm25",
+      "Passages": 122,
+      "WriteBytes": 86218,
+      "WriteMs": 643.634,
+      "IndexEmbedToks": 0,
+      "IndexEmbedMs": 0
+    },
+    {
+      "Spec": {
+        "Name": "stream-bm25-tuned",
+        "Chunker": "stream",
+        "Schema": "stream-bm25-tuned",
+        "NeedsEmbed": false
+      },
+      "Namespace": "kb-bench-20261217-162051-stream-bm25-tuned",
+      "Passages": 122,
+      "WriteBytes": 86218,
+      "WriteMs": 2290.213,
+      "IndexEmbedToks": 0,
+      "IndexEmbedMs": 0
+    },
+    {
+      "Spec": {
+        "Name": "turbopuffer-dense",
+        "Chunker": "stream",
+        "Schema": "dense",
+        "NeedsEmbed": true
+      },
+      "Namespace": "kb-bench-20261217-162051-turbopuffer-dense",
+      "Passages": 122,
+      "WriteBytes": 835786,
+      "WriteMs": 582.856,
+      "IndexEmbedToks": 17436,
+      "IndexEmbedMs": 2105.354
+    },
+    {
+      "Spec": {
+        "Name": "turbopuffer-hybrid",
+        "Chunker": "stream",
+        "Schema": "hybrid",
+        "NeedsEmbed": true
+      },
+      "Namespace": "kb-bench-20261217-162051-turbopuffer-hybrid",
+      "Passages": 122,
+      "WriteBytes": 835786,
+      "WriteMs": 435.911,
+      "IndexEmbedToks": 17436,
+      "IndexEmbedMs": 2105.354
+    },
+    {
+      "Spec": {
+        "Name": "fixed-dense",
+        "Chunker": "fixed",
+        "Schema": "dense",
+        "NeedsEmbed": true
+      },
+      "Namespace": "kb-bench-20261217-162051-fixed-dense",
+      "Passages": 107,
+      "WriteBytes": 750665,
+      "WriteMs": 350.895,
+      "IndexEmbedToks": 20155,
+      "IndexEmbedMs": 1003.965
+    }
+  ],
+  "corpus_files": 45,
+  "questions": 60
+}

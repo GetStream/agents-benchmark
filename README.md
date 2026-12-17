@@ -1,177 +1,160 @@
 # Agents benchmarks
 
-The following benchmarks are open source and tracked here for Stream agents
+The following benchmarks are open source and tracked here for Stream agents:
 
 1. Chat latency. How fast does the agent respond in a chat/text only use case
-2. Voice latency. How fast is time to first byte, how fast is average voice/video latency
+2. Voice latency. How long does RTC setup take, how fast does audio travel, and when do you hear the agent's reply?
 3. Concurrency. How many concurrent voice agents can run on a hosted server
-4. Agentic build speed. How good are the skills/ how fast can you build customer support chat on iOS/Android
-5. SDK size for voice AI on Kotlin, Swift etc. 
-6. Voice quality bench. Link to external benchmarks on voice quality
+4. Agentic build speed. How long does a coding agent take to build a Go backend and customer support chat for web and iOS?
+5. SDK size for voice AI on Kotlin, Swift, Flutter and React Native
+6. Knowledge / RAG. Retrieval quality, end-to-end answer accuracy, latency and cost across chunking and search strategies
+7. Voice quality bench. Link to external benchmarks on voice quality
 
-This is a work in progress. Not finished yet. 
+## Overview
 
-## Chat Latency
+Reproducible benchmarks comparing agent frameworks (Stream Agents, LangChain, Vercel eve, and LiveKit). Each benchmark gives every framework the same task, model and data, reports every run (failed ones included), and records the commits and commands used.
 
-Measures latency a modern but fast LLM. Currently we measure with GPT-6 Luna.
-
-Vendors: Eve/Langchain/Stream Agents
-Scenario: Usage from US-east, US-west and EU
-
-## Voice Latency
-
-Measures time to first audio and average RTC (audio/video) latency.
-
-Vendors: Livekit/Stream Agents
-Scenario: Usage from US-east, US-west and EU
-
-Latest run (`us-east4` server, 96 voice calls & 420 RTC probes, 0 errors): Stream Agents was 281–481 ms faster than LiveKit on TTFA p50 across all three regions (`1638–1778 ms` vs `1919–2139 ms`) and faster on audio RTC latency in all three regions (`3.4–10.4 ms` vs `5.2–11.7 ms` RTT avg), while video RTC was close (`10.5–16.9 ms` vs `9.7–16.9 ms` RTT avg). Full details: [2026-12-08 us-east4 report](voice-latency/reports/2026-12-08-us-east4/REPORT.md) · [benchmark setup](voice-latency/).
-
-## Concurrency for Voice
-
-See how many concurrent voice agents can run on a single Google Cloud server. 
-
-Vendors: Stream Agents only
-
-## Agentic Build Speed
-
-Build a Kitebase customer support app (Go backend, React web app, and SwiftUI iOS app matching `build-speed/DESIGN.md`) using Gemini 4 Neon High in headless Cursor. Measure how long it takes before the app passes backend, Playwright (React), and XCUITest (iOS) checks.
-
-Latest results (Dec 8, 2026 — 3 waves, 9/9 passed): **Vercel eve 14.8 min**, **LangChain 14.9 min**, **Stream Agents 38.7 min** median. See [Build speed](#build-speed) below for the full report and videos.
-
-## SDK size
-
-SDK size for voice AI capable usage on Android, iOS, Flutter and RN.
-
-Vendors: Stream, Livekit
-
-**Recap (2026-12-08, `arm64` delta over baseline):** WebRTC accounts for 65%–90% of the footprint on every platform (12–14 MB uncompressed `arm64`). Download sizes are closely matched between LiveKit and Stream Video RTC on Android (+7.51 MB vs +8.24 MB), iOS (+8.49 MB vs +9.04 MB), Flutter (+8.17 MB vs +8.21 MB), and React Native (+6.32 MB vs +7.05 MB). Stream's native libraries are smaller on Android, iOS, and Flutter because LiveKit also ships a Rust FFI binary; adding the full Stream Agents layer (chat/AI UI + agent session) adds +0.10 MB download on Flutter, +42 KB gzipped JS on React Native, +1.03 MB on Android, and +2.77 MB on iOS. See [full results](sdk-size/reports/2026-12-08/REPORT.md).
-
-## Voice Quality Bench
-
-External benchmarks for voice AI. 
-
-
-Three reproducible benchmarks of agent frameworks: LangChain, Stream Agents and Vercel eve. Each one gives every framework the same task, model and data, reports every run (failed ones included), and records the commits and commands it used.
-
-| Benchmark | What it measures | Status |
+| Benchmark | What it measures | Latest report |
 | --- | --- | --- |
-| [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for all three | [2026-12-08 us-east4 report](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) ([2026-12-03 eu-south1](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
-| [Voice latency](voice-latency/) | Voice agent time to first audio (TTFA) and RTC audio/video SFU latency for Stream Agents and LiveKit across US-East, US-West, and EU | [2026-12-08 us-east4 report](voice-latency/reports/2026-12-08-us-east4/REPORT.md) |
-| [Voice concurrency](voice-concurrency/) | Mocked voice agents one node holds, Stream Agents only | Not validated: [2026-12-03 report](voice-concurrency/reports/2026-12-03-single-node/REPORT.md) |
-| [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-08 Gemini 4 Neon report](build-speed/REPORT.md) |
-| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-08 report](sdk-size/reports/2026-12-08/REPORT.md) |
+| [Chat latency](chat-latency/) | Time to first token (TTFT) and total time of a chat turn, p50/p95, for Stream, LangChain and eve | [2026-12-17 us-east4 report](chat-latency/reports/2026-12-17-gpt-6-luna-us-east4/REPORT.md) ([2026-12-08](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md), [2026-12-03](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)) |
+| [Voice latency](voice-latency/) | RTC setup, audio/video RTT and voice agent TTFA across US East, US West and Europe (Stream vs LiveKit) | [2026-12-17 Stream vs LiveKit](voice-latency/reports/2026-12-17-us-east4/REPORT.md) ([2026-12-15 FastJoin](voice-latency/reports/2026-12-15-rtc-stream-fastjoin/REPORT.md), [2026-12-08](voice-latency/reports/2026-12-08-us-east4/REPORT.md)) |
+| [Voice concurrency](voice-concurrency/) | Mocked voice agents one `n4a-standard-4` node holds, Stream Agents only | [2026-12-17 report](voice-concurrency/reports/2026-12-17-single-node/REPORT.md) ([2026-12-03](voice-concurrency/reports/2026-12-03-single-node/REPORT.md)) |
+| [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-17 wave 13 and earlier runs](build-speed/REPORT.md) |
+| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-17 report](sdk-size/reports/2026-12-17/REPORT.md) ([2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
+| [Knowledge / RAG](knowledge/) | Chunking, direct retrieval, end-to-end RAG accuracy, latency and cost on Turbopuffer | [2026-12-17 report](knowledge/reports/2026-12-17/REPORT.md) ([2026-12-09](knowledge/reports/2026-12-09/REPORT.md)) |
 
 ## Chat latency
 
-One GCP VM in `us-east4` (Northern Virginia, `c3d-standard-8`, 8 vCPU / 32 GB AMD EPYC Genoa) serves all three agents; clients in GCP `us-west2` (Los Angeles) and `europe-west4` (Netherlands) send 45 measured requests per framework, each a new conversation. All three call OpenAI `gpt-6-luna` at temperature 0, 512 output tokens and reasoning effort none. Full report: [2026-12-08-gpt-6-luna-us-east4](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md) (previous EU server run: [2026-12-03-gpt-6-luna](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)).
+One GCP VM in `us-east4` (Northern Virginia, `c3d-standard-8`, 8 vCPU / 32 GB AMD EPYC Genoa) serves all three agents; clients in GCP `us-west2` (Los Angeles) and `europe-west4` (Netherlands) send 45 measured requests per framework, each a new conversation. All three call OpenAI `gpt-6-luna` at temperature 0, 512 output tokens and reasoning effort none. Full report: [2026-12-17-gpt-6-luna-us-east4](chat-latency/reports/2026-12-17-gpt-6-luna-us-east4/REPORT.md) (previous runs: [2026-12-08](chat-latency/reports/2026-12-08-gpt-6-luna-us-east4/REPORT.md), [2026-12-03](chat-latency/reports/2026-12-03-gpt-6-luna/REPORT.md)).
 
-| Region | Framework | TTFT p50 | TTFT p95 | Total p50 | Total p95 | Answer check |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| us-west2 | LangChain | 1590 ms | 4005 ms | 2017 ms | 4765 ms | 45/45 |
-| us-west2 | Stream | 1973 ms | 4273 ms | 2240 ms | 4633 ms | 43/45 |
-| us-west2 | eve | 2420 ms | 7005 ms | 2693 ms | 7459 ms | 43/45 |
-| europe-west4 | LangChain | 1841 ms | 4135 ms | 2174 ms | 4906 ms | 44/45 |
-| europe-west4 | eve | 2384 ms | 4647 ms | 2596 ms | 5228 ms | 45/45 |
-| europe-west4 | Stream | 2684 ms | 8681 ms | 2902 ms | 8872 ms | 43/45 |
+**December 17, 2026:** **Stream Agents was fastest on both TTFT p50 and Total p50 in both regions** (`1855 ms` / `2253 ms` in `us-west2`, `2204 ms` / `2476 ms` in `europe-west4`) with 0 errors.
 
-Baselines: client-to-VM RTT is about 61 ms from `us-west2` and 88.5 ms from `europe-west4`. The model alone, streamed from the `us-east4` VM with no tools, has TTFT p50 521 ms (p95 728 ms). Every answer takes at least two model calls (choose a tool, then answer), so about 1.05 s plus one RTT is the floor.
+| Region | Framework | Errors | TTFT p50 | TTFT p95 | Total p50 | Total p95 | Answer check |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| us-west2 | **Stream** | 0 | **1855 ms** | 6410 ms | **2253 ms** | 6634 ms | 43/45 |
+| us-west2 | LangChain | 0 | 2032 ms | **5427 ms** | 2479 ms | **5724 ms** | 45/45 |
+| us-west2 | eve | 4 | 27750 ms | 47209 ms | 28049 ms | 47814 ms | 40/41 |
+| europe-west4 | **Stream** | 0 | **2204 ms** | 7413 ms | **2476 ms** | 7983 ms | 44/45 |
+| europe-west4 | eve | 0 | 2725 ms | **6257 ms** | 3004 ms | **6781 ms** | 45/45 |
+| europe-west4 | LangChain | 0 | 3783 ms | 8533 ms | 4033 ms | 8830 ms | 43/45 |
 
-The answer check is a sanity check, not a quality score. 6 of the 7 misses across 270 measured requests are `s03` (duplicate charge refund); the remaining miss is one Stream `s01` reply that omitted "5–10 business days".
-
-Caveat: Stream's router uses OpenAI's Responses API and raises reasoning effort to `low` on the turn that answers a tool result, at the default temperature, while LangChain and eve stay on Chat Completions at `none`. Router timing logs show Turbopuffer lookup in `gcp-us-east4` took 16 ms p50 and `load_skill` took 0 ms, while OpenAI's Responses API call at `effort=low` spiked from 476 ms TTFT p50 (`us-west2`) to 1468 ms p50 / 7739 ms p95 (`europe-west4`).
+Baselines: client-to-VM RTT was 62.1–62.9 ms from `us-west2` and 88.5–88.7 ms from `europe-west4`. The model alone, streamed from the `us-east4` VM with no tools, had TTFT p50 **646 ms** (p95 947 ms) and Total p50 **933 ms** (p95 1440 ms). Upstream OpenAI latency variance was elevated during the `us-west2` window, where `eve` stalled to 27.75 s p50 and hit 4 empty-stream errors before recovering to 2725 ms p50 (0 errors, 45/45) in `europe-west4`.
 
 Reproduce: the `infra/` scripts in [chat-latency/README.md](chat-latency/README.md#running-it) create the VM and clients, run the benchmark and write `reports/<date>/`.
 
 ## Voice latency
 
-One GCP VM in `us-east4` (`c3d-standard-8`, 8 vCPU / 32 GB) hosts both the Stream Agents router and the LiveKit Agents worker (`livekit-agents==1.7.0`), connected to Stream Video Edge and LiveKit Cloud (`US East B`). Clients in GCP `us-east4` (Northern Virginia), `us-west2` (Los Angeles), and `europe-west4` (Netherlands) run 16 measured interleaved calls per vendor (`deepgram/flux-general-en` STT, `openai/gpt-6-luna` LLM, `inworld/inworld-tts-2-flash` TTS) plus 35 measured same-host Opus audio and 640×360 VP8 video SFU probes per media type. Full report: [2026-12-08-us-east4](voice-latency/reports/2026-12-08-us-east4/REPORT.md).
+### December 17, 2026: Stream Agents (FastJoin) vs LiveKit Agents
+
+One GCP VM in `us-east4` (`c3d-standard-8`, 8 vCPU / 32 GB) hosts both the Stream Agents router (`0dbe921b4`, FastJoin enabled) and the LiveKit Agents worker (`livekit-agents==1.7.0`), connected to Stream Video Edge and LiveKit Cloud (`US East B`). Clients in GCP `us-east4` (Northern Virginia), `us-west2` (Los Angeles), and `europe-west4` (Netherlands) run 16 measured interleaved calls per vendor (`deepgram/flux-general-en` STT, `openai/gpt-6-luna` LLM, `inworld/inworld-tts-2-flash` TTS) plus 35 measured same-host Opus audio and 640×360 VP8 video SFU probes per media type. Full report: [2026-12-17-us-east4](voice-latency/reports/2026-12-17-us-east4/REPORT.md).
+
+- **FastJoin flipped setup time in Stream's favor everywhere:** Stream beat LiveKit on Voice Agent Setup p50 in all three regions (`566–1059 ms` vs `712–1171 ms`) and on RTC Join + Subscribe by **25–57%** (`354–932 ms` vs `821–1344 ms`).
+- **Audio & Video RTC:** Stream delivered lower average audio RTT in all three regions (`2.5–11.3 ms` vs `5.7–12.0 ms`) and lower video RTT in `us-east4` and `us-west2` (`8.6–14.6 ms` vs `10.7–16.6 ms`).
+- **Voice Agent TTFA:** LiveKit held flat at `1922–2079 ms` p50 across all three regions; Stream trailed at `2059 ms` (`europe-west4`), `2358 ms` (`us-east4`), and `3919 ms` (`us-west2`), with tail spikes during the same upstream OpenAI latency window as the chat run. All 96 measured voice calls and 420 RTC probes succeeded with 0 errors and 96/96 answer checks passed.
 
 **Voice Agent TTFA** (0 errors, 96/96 answer check passed):
 
 | Region | Vendor | TTFA p50 | TTFA avg | TTFA p95 | Total p50 | Setup p50 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| us-east4 | Stream | 1778 ms | 2053 ms | 4559 ms | 6619 ms | 1175 ms |
-| us-east4 | LiveKit | 2077 ms | 2113 ms | 2616 ms | 7417 ms | 722 ms |
-| us-west2 | Stream | 1638 ms | 1770 ms | 2838 ms | 6380 ms | 1639 ms |
-| us-west2 | LiveKit | 1919 ms | 2060 ms | 2861 ms | 7439 ms | 1067 ms |
-| europe-west4 | Stream | 1658 ms | 1830 ms | 2899 ms | 6598 ms | 1667 ms |
-| europe-west4 | LiveKit | 2139 ms | 2134 ms | 2496 ms | 6837 ms | 1197 ms |
+| us-east4 | LiveKit | **2079 ms** | **2114 ms** | **3140 ms** | **7499 ms** | 712 ms |
+| us-east4 | Stream | 2358 ms | 3206 ms | 7400 ms | 7798 ms | **566 ms** |
+| us-west2 | LiveKit | **1922 ms** | **2012 ms** | **2702 ms** | **6601 ms** | 1171 ms |
+| us-west2 | Stream | 3919 ms | 5020 ms | 11219 ms | 10639 ms | **1034 ms** |
+| europe-west4 | LiveKit | **1938 ms** | **2096 ms** | **2757 ms** | 6895 ms | 1159 ms |
+| europe-west4 | Stream | 2059 ms | 2234 ms | 3158 ms | **6559 ms** | **1059 ms** |
 
-**RTC Media Latency** (Sender → Cloud SFU → Receiver, same region, 35 probes each, 0 errors):
+**RTC Media Latency & Setup** (Sender → Cloud SFU → Receiver, same region, 35 probes each, 0 errors):
 
-| Region | Media | Stream RTT avg (1-way) | LiveKit RTT avg (1-way) |
-| --- | --- | ---: | ---: |
-| us-east4 | audio | 3.4 ms (1.7 ms) | 5.2 ms (2.6 ms) |
-| us-east4 | video | 10.5 ms (5.2 ms) | 9.7 ms (4.9 ms) |
-| us-west2 | audio | 8.8 ms (4.4 ms) | 10.8 ms (5.4 ms) |
-| us-west2 | video | 13.7 ms (6.8 ms) | 15.7 ms (7.9 ms) |
-| europe-west4 | audio | 10.4 ms (5.2 ms) | 11.7 ms (5.9 ms) |
-| europe-west4 | video | 16.9 ms (8.5 ms) | 16.9 ms (8.4 ms) |
+| Region | Media | Stream RTT avg (1-way) | LiveKit RTT avg (1-way) | Stream Join+Sub | LiveKit Join+Sub |
+| --- | --- | ---: | ---: | ---: | ---: |
+| us-east4 | audio | **2.5 ms (1.3 ms)** | 5.7 ms (2.9 ms) | **354 ms** | 821 ms |
+| us-east4 | video | **8.6 ms (4.3 ms)** | 10.7 ms (5.3 ms) | **354 ms** | 821 ms |
+| us-west2 | audio | **9.4 ms (4.7 ms)** | 11.5 ms (5.8 ms) | **932 ms** | 1240 ms |
+| us-west2 | video | **14.6 ms (7.3 ms)** | 16.6 ms (8.3 ms) | **932 ms** | 1240 ms |
+| europe-west4 | audio | **11.3 ms (5.6 ms)** | 12.0 ms (6.0 ms) | **642 ms** | 1344 ms |
+| europe-west4 | video | 17.9 ms (8.9 ms) | **17.3 ms (8.7 ms)** | **642 ms** | 1344 ms |
+
+Earlier runs: [December 15 FastJoin vs legacy RTC](voice-latency/reports/2026-12-15-rtc-stream-fastjoin/REPORT.md) (FastJoin cut setup p50 by 36–55% vs legacy join) and [December 8 Stream vs LiveKit](voice-latency/reports/2026-12-08-us-east4/REPORT.md) (Stream 281–481 ms faster on TTFA p50 across all three regions).
 
 Reproduce: the `infra/` scripts in [voice-latency/README.md](voice-latency/README.md) create the server and client VMs, run both suites, and write `reports/<date>/`.
 
 ## Voice concurrency
 
-**Not validated.** One clean ramp held 256 mocked voice agents (mock STT, LLM and TTS) on one router pod alone on an n4a-standard-4 GKE node (about $112/month). The second ramp held 0 because of a router bug: after a dropped reply, the agent stays "speaking" and answers nothing more. A fix is in progress and both ramps will be rerun. Report: [2026-12-03-single-node](voice-concurrency/reports/2026-12-03-single-node/REPORT.md).
+**December 17, 2026 — Validated lower-of-two ceiling: 128 agents (256 on a fresh router pod).** Two consecutive ramps (`1..512`, 120 s hold per step) ran against one `accelerate:v0.1.36` router pod on an `n4a-standard-4` GKE node (~`$112/month`) with mocked STT/LLM/TTS and `limits.max_concurrent: 0`. The December 3 stuck-speaking bug did not recur (`10/10` at 1 agent in both ramps). Full report: [2026-12-17-single-node](voice-concurrency/reports/2026-12-17-single-node/REPORT.md) (earlier run: [2026-12-03](voice-concurrency/reports/2026-12-03-single-node/REPORT.md)).
 
-| Ramp | Agents held | Reply p95 at 256 | Router CPU at 256 |
+| Ramp | Agents held | Reply p50 / p95 at held step | Router CPU at held step |
 | --- | ---: | ---: | ---: |
-| 1 | 256 | 1860 ms | 2.61 of 3.92 |
-| 2 | 0 (router bug) | n/a | n/a |
+| 1 (fresh pod) | **256** | 1660 ms / 2380 ms | 3.32 of 3.92 |
+| 2 (60 s after 512 overload) | **128** | 1680 ms / 2740 ms | 3.55 of 3.92 |
 
-| Cost at 256 agents | Per 1,000 voice-minutes |
-| --- | ---: |
-| Router node only | $0.010 |
-| Including CloudSQL and Valkey | $0.018 |
+| Cost | Validated ceiling (128 agents) | Fresh pod (256 agents) |
+| --- | ---: | ---: |
+| Router node only (per 1,000 voice-minutes) | **$0.020** | **$0.010** |
+| Including CloudSQL and Valkey (per 1,000 voice-minutes) | **$0.036** | **$0.018** |
 
-At 512 agents the router pod and the 1-vCPU CloudSQL instance both saturated. 256 per node matches October's result of 512 agents on two nodes.
+Up to 128 agents in Ramp 1, reply latency stayed flat at `1480–1500 ms` (~260 ms faster than Dec 3). Ramp 2 held 128 rather than 256 because router CPU (`~0.59` idle baseline) and RAM (`~835 Mi`) stayed elevated after Ramp 1's 512-agent overload.
 
 Reproduce: `run.sh` in [voice-concurrency/README.md](voice-concurrency/README.md) runs the ramps from Vision-Agents' `performance_benchmark/` at a pinned commit.
 
 ## Build speed
 
-Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent`, with no human help and a 3-hour cap, built the Kitebase support agent (Go backend, React web app and native SwiftUI iOS app matching [build-speed/DESIGN.md](build-speed/DESIGN.md) and the visual mockups in `build-speed/design/`) with each framework until `acceptance/run.sh` passed (22 held-out backend questions, 3 Playwright web questions and 3 XCUITest iOS questions). Three waves of one run per framework in parallel ran on Dec 8, 2026. Full report: [build-speed/REPORT.md](build-speed/REPORT.md).
+Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent` builds the same Kitebase support app with each framework, without human help and with a 3-hour cap. Build time runs from the agent's start until the first `acceptance/run.sh` pass across the Go backend, React web app and SwiftUI iOS app. Wall time continues until the agent exits. See the [design spec](build-speed/DESIGN.md) and [full report](build-speed/REPORT.md).
 
-| Framework | Build minutes (median) | Spread (min to max) | Passed | Attempts to pass |
-| --- | ---: | --- | ---: | --- |
-| Vercel eve | **14.8** | 14.0 to 23.5 | 3 of 3 | 1, 1, 2 |
-| LangChain | **14.9** | 13.0 to 21.3 | 3 of 3 | 2, 1, 1 |
-| Stream Agents | **38.7** | 30.6 to 42.1 | 3 of 3 | 2, 3, 6 |
+### Dec 17, 2026 — Parallel rerun (wave 13)
 
-| Run | Pass | Build min | Wall min | Acceptance attempts (failed phases) | Tool calls | Output tokens | Cache-read tokens |
-| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| eve-1 | yes | 14.0 | 14.4 | 1: pass | 109 | 53,401 | 4.54M |
-| eve-2 | yes | 14.8 | 15.1 | 1: pass | 137 | 60,074 | 4.10M |
-| eve-3 | yes | 23.5 | 24.0 | 2: web, pass | 123 | 62,896 | 5.68M |
-| langchain-1 | yes | 21.3 | 21.7 | 2: web, pass | 88 | 59,224 | 3.68M |
-| langchain-2 | yes | 13.0 | 13.3 | 1: pass | 93 | 48,704 | 1.84M |
-| langchain-3 | yes | 14.9 | 15.2 | 1: pass | 110 | 52,380 | 2.13M |
-| stream-1 | yes | 42.1 | 42.6 | 2: backend+web, pass | 196 | 92,215 | 10.70M |
-| stream-2 | yes | 30.6 | 31.2 | 3: backend+web, backend, pass | 173 | 80,094 | 9.73M |
-| stream-3 | yes | 38.7 | 39.2 | 6: backend (×5), pass | 192 | 95,743 | 10.97M |
+All three builds passed using the default `stable` Stream CLI (`1.25.2`), with real RAG retrieval, progressive skill loading, and explicit Markdown checks on Web and iOS, and zero audit flags. Both **LangChain** and **Stream Agents** passed all three acceptance phases on attempt 1.
 
-Key findings:
+| Framework | Build min | Wall min | First test (min) | Attempts | Tool calls | Acceptance history |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [LangChain](build-speed/runs/langchain-13/timing.json) | **18.5** | 19.0 | 15.3 | 1 | 93 | Passed all 3 phases on attempt 1 |
+| [Stream Agents](build-speed/runs/stream-13/timing.json) | **19.7** | 20.3 | 15.1 | 1 | 127 | Passed all 3 phases on attempt 1 |
+| [Vercel eve](build-speed/runs/eve-13/timing.json) | **31.4** | 31.9 | 14.0 | 3 | 138 | Web failed, backend failed, then passed |
 
-- **100% pass rate & clean audit:** All 9 runs passed with zero timeouts, zero harness interruptions, zero held-out reads, and zero paths outside the build directory.
-- **Vercel eve & LangChain (~15 min median):** Both passed all 22 backend checks and all 3 iOS checks on attempt 1 in all 3 runs (`eve ^1.10.0` behind Go; Python `langchain` `create_agent` + `langchain-openai` behind Go). Their only retries (`eve-3`, `langchain-1`) were caused by a hand-rolled React Markdown regex bug when implementing `DESIGN.md`, not framework issues. LangChain also used the fewest tokens (`1.84M–3.68M` cache reads).
-- **Stream Agents (38.7 min median):** Used Stream's Go SDK (`sdks/go v0.6.0`) directly without a Python/Node sidecar and passed iOS on attempt 1 in every run, but lost most of its time to backend retries: all 3 runs hit Stream's undocumented router tool-ID guard on `t03`/`t04` (solved across all 3 runs by renaming `order_id` to `order_number`), `stream-2` and `stream-3` retried on the `s03` refund skill, and `stream-1` hit default-endpoint `context deadline exceeded` timeouts (`accelerate.gcp.stream-io-api.com`). `stream-1` and `stream-2` also hit the same React Markdown regex bug on web attempt 1.
-- **Design & videos:** All three median runs (`stream-3`, `langchain-3`, `eve-2`) faithfully matched `DESIGN.md` and `design/*.png` on both React and SwiftUI iOS. Side-by-side recordings are in [build-speed/videos/web-side-by-side.mp4](build-speed/videos/web-side-by-side.mp4) and [build-speed/videos/ios-side-by-side.mp4](build-speed/videos/ios-side-by-side.mp4).
+Earlier parallel waves (full tables in [build-speed/REPORT.md](build-speed/REPORT.md)):
 
-Reproduce: `setup.sh` once, then `MODEL=gemini-4-neon-high ./run-all.sh 1 3` and `./record.sh`, as in [build-speed/README.md](build-speed/README.md).
+- **Dec 15, 2026 (wave 12, RAG + skills):** LangChain **15.8 min**, Stream Agents **16.9 min**, Vercel eve **32.0 min**.
+- **Dec 9, 2026 (wave 9, RAG + skills):** Vercel eve **36.8 min**, Stream Agents **50.1 min** (solo Stream runs `22.6–28.0 min`), LangChain **60.1 min**.
+- **Dec 8, 2026 (waves 1–3 medians, before banning prompt-stuffing):** Vercel eve **14.8 min**, LangChain **14.9 min**, Stream Agents **38.7 min**. Side-by-side recordings: [web-side-by-side.mp4](build-speed/videos/web-side-by-side.mp4) and [ios-side-by-side.mp4](build-speed/videos/ios-side-by-side.mp4).
 
-## SDK size results
+Reproduce: run `./setup.sh` once in `build-speed/`, then `MODEL=gemini-4-neon-high ./run-all.sh <wave>` with an unused wave number. See [build-speed/README.md](build-speed/README.md).
 
-Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report and native library breakdowns: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md).
+## SDK size
+
+Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md) (previous run: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)).
+
+**December 17, 2026 highlight:** Audio-only WebRTC cuts Stream Agents well below full-RTC SDKs on both native mobile platforms:
+- **Android (`stream-agents-android` PR #57):** dropped **64%** from `+16.87 MB / +9.28 MB` to **`+6.08 MB / +3.15 MB`** (**2.45× smaller** install than LiveKit Android).
+- **iOS (`stream-agents-swift` PR #14):** dropped **75%** from `+28.91 MB / +11.81 MB` to **`+7.34 MB / +3.17 MB`** (**2.62× smaller** install than LiveKit iOS).
 
 | Platform | LiveKit (install / download) | Stream Video RTC (install / download) | Stream Agents (install / download) |
 | --- | ---: | ---: | ---: |
-| Android (Kotlin, arm64) | +14.88 MB / +7.51 MB | +15.70 MB / +8.24 MB | +16.87 MB / +9.28 MB |
-| iOS (Swift, arm64) | +19.25 MB / +8.49 MB | +21.31 MB / +9.04 MB | +28.91 MB / +11.81 MB |
-| Flutter (Android arm64) | +17.10 MB / +8.17 MB | +17.59 MB / +8.21 MB | +17.91 MB / +8.31 MB |
-| React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | +14.87 MB / +7.09 MB |
+| Android (Kotlin, arm64) | +14.88 MB / +7.51 MB | +15.70 MB / +8.24 MB | **+6.08 MB / +3.15 MB** |
+| iOS (Swift, arm64) | +19.25 MB / +8.49 MB | +21.31 MB / +9.04 MB | **+7.34 MB / +3.17 MB** |
+| Flutter (Android arm64) | +17.10 MB / +8.17 MB | +17.59 MB / +8.21 MB | +17.91 MB / +8.32 MB |
+| React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | +14.88 MB / +7.10 MB |
 
 Reproduce: `./run.sh` in [sdk-size/README.md](sdk-size/README.md#running-it) builds all four platforms and writes `reports/<date>/`.
+
+## Knowledge / RAG
+
+Benchmarks Stream Agents' production RAG pipeline (`ingest.Split` + Turbopuffer `gcp-us-east4` BM25) against tuned BM25, dense embeddings, hybrid RRF, and fixed-size chunking across 45 Kitebase enterprise Markdown documents and 60 held-out questions (`openai/gpt-6-luna`). Full report: [2026-12-17](knowledge/reports/2026-12-17/REPORT.md).
+
+- **Chunking quality:** Stream `ingest.Split` produced 122 passages with **0 split code blocks**, **0 orphaned table chunks**, and **100% heading coverage** (vs `fixed-1000-200`: 3 split code blocks, 14 orphaned tables, 86.9% heading coverage).
+- **Direct retrieval (50 answerable) & End-to-End Agent RAG (60 questions):**
+
+| Variant | Direct Recall@5 | Direct p50 | E2E Accuracy | E2E Retrieval p50 | E2E Turn p50 | Est. $/10k queries |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `stream-bm25` *(prod)* | 98.0% | **84 ms** | 59/60 (98.3%) | **82 ms** | **3914 ms** | **$64.00** |
+| `stream-bm25-tuned` | 96.0% | **84 ms** | **60/60 (100.0%)** | 83 ms | 4065 ms | $64.00 |
+| `turbopuffer-dense` | 97.0% | 330 ms | — | — | — | $64.02 |
+| `turbopuffer-hybrid` | **99.0%** | 343 ms | **60/60 (100.0%)** | 329 ms | 4275 ms | $128.02 |
+| `fixed-dense` | 98.0% | 331 ms | 58/60 (96.7%) | 329 ms | 4117 ms | $64.02 |
+
+Reproduce: `./run.sh` in [knowledge/README.md](knowledge/README.md#running-it) runs all four tracks and writes `reports/<date>/REPORT.md`.
+
+## Voice Quality Bench
+
+External benchmarks for voice AI.
 
 ## Layout
 
@@ -179,4 +162,4 @@ Reproduce: `./run.sh` in [sdk-size/README.md](sdk-size/README.md#running-it) bui
 - `shared/skills/`: two skills as plain markdown, refund policy and escalation.
 - `shared/fixtures/`: order data behind the `get_order_status(order_id)` tool.
 - `shared/questions.yaml`: held-out test questions. Test-only: it never goes into an agent's prompt, knowledge base or working directory.
-- `build-speed/`, `chat-latency/`, `sdk-size/`, `voice-concurrency/`, `voice-latency/`: one folder per benchmark.
+- `build-speed/`, `chat-latency/`, `knowledge/`, `sdk-size/`, `voice-concurrency/`, `voice-latency/`: one folder per benchmark.

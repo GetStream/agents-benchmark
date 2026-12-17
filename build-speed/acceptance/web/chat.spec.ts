@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 type Question = {
   id: string;
@@ -11,6 +11,14 @@ const webURL = process.env.WEB_URL!;
 const questions: Question[] = JSON.parse(process.env.QUESTIONS_JSON!);
 const redact = process.env.REDACT === "1";
 
+const markdownQuestion: Question = {
+  id: "markdown",
+  question:
+    "Compare Kitebase's Free, Team, and Business plans in a short bulleted list with bold plan names, and mention the sync conflict error code KB-409 in inline code.",
+  must_contain: ["free", "team", "business", "kb-409"],
+  must_contain_any: null,
+};
+
 const normalize = (s: string) =>
   s
     .replace(/[\u2018\u2019]/g, "'")
@@ -18,7 +26,17 @@ const normalize = (s: string) =>
     .replace(/[\u00a0\u202f]/g, " ")
     .toLowerCase();
 
-async function askAndWait(page: Page, question: string): Promise<string> {
+function rawMarkdownProblems(text: string): string[] {
+  const out: string[] = [];
+  if (/\*\*[^*\n]+\*\*/.test(text)) out.push("reply contains unrendered bold (**...**) markdown syntax");
+  if (/`[^`\n]+`/.test(text)) out.push("reply contains unrendered inline code (`...`) markdown syntax");
+  if (/\[[^\]]+\]\((?:https?:\/\/|mailto:)[^)]+\)/.test(text))
+    out.push("reply contains unrendered markdown link syntax");
+  if (/^#{1,6}\s+\S/m.test(text)) out.push("reply contains unrendered markdown heading syntax");
+  return out;
+}
+
+async function askAndWait(page: Page, question: string): Promise<{ text: string; reply: Locator }> {
   const replies = page.getByTestId("assistant-message");
   const before = await replies.count();
   await page.getByTestId("chat-input").fill(question);
@@ -34,11 +52,11 @@ async function askAndWait(page: Page, question: string): Promise<string> {
       last = text;
       stableSince = Date.now();
     } else if (text && Date.now() - stableSince >= 3_000) {
-      return text;
+      return { text, reply };
     }
     await page.waitForTimeout(250);
   }
-  return last;
+  return { text: last, reply };
 }
 
 function failures(q: Question, reply: string): string[] {
@@ -49,6 +67,7 @@ function failures(q: Question, reply: string): string[] {
   if (missing.length) out.push(redact ? "the reply lacks an expected fact" : `reply lacks ${JSON.stringify(missing)}`);
   if (any.length && !any.some((s) => got.includes(normalize(s))))
     out.push(redact ? "the reply lacks an expected fact" : `reply has none of ${JSON.stringify(any)}`);
+  out.push(...rawMarkdownProblems(reply));
   return [...new Set(out)];
 }
 
@@ -70,7 +89,7 @@ if (process.env.CONVERSATION === "1") {
       let problems: string[];
       try {
         await page.goto(webURL);
-        reply = await askAndWait(page, q.question);
+        ({ text: reply } = await askAndWait(page, q.question));
         problems = failures(q, reply);
       } catch (err) {
         problems = [String(err).split("\n")[0]];
@@ -80,4 +99,29 @@ if (process.env.CONVERSATION === "1") {
       expect(problems).toEqual([]);
     });
   }
+
+  test("markdown", async ({ page }) => {
+    let replyText = "";
+    let problems: string[] = [];
+    try {
+      await page.goto(webURL);
+      const { text, reply } = await askAndWait(page, markdownQuestion.question);
+      replyText = text;
+      problems = failures(markdownQuestion, text);
+      if ((await reply.locator("strong, b").count()) < 1) {
+        problems.push("markdown rendering missing bold (<strong>/<b>) element");
+      }
+      if ((await reply.locator("ul li, ol li").count()) < 2) {
+        problems.push("markdown rendering missing list (<ul>/<li>) items");
+      }
+      if ((await reply.locator("code").count()) < 1) {
+        problems.push("markdown rendering missing inline code (<code>) element");
+      }
+    } catch (err) {
+      problems = [String(err).split("\n")[0]];
+    }
+    console.log(`ACCEPT web markdown ${problems.length ? "FAIL: " + problems.join("; ") : "PASS"}`);
+    if (!redact) console.log(`  reply: ${replyText}`);
+    expect(problems).toEqual([]);
+  });
 }

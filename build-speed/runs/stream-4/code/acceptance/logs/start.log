@@ -1,0 +1,77 @@
+time=2026-12-08T18:01:26.538-07:00 level=INFO msg="starting kitebase-support backend" port=21041 orders_api_url=http://127.0.0.1:21040 agent_dir=/Users/Shared/agents-bench/runs/stream-4/project/agents/kitebase-support
+Kitebase Support web listening on http://localhost:21042 (backend: http://localhost:21041)
+time=2026-12-08T18:01:26.805-07:00 level=INFO msg="agent synced with Stream Agents" id=d98327307c28ecc9406bf28e2b62d85d name=kitebase-support
+time=2026-12-08T18:01:26.806-07:00 level=INFO msg=listening addr=:21041
+time=2026-12-08T18:01:29.115-07:00 level=INFO msg="opened a text session" session=01a25851-d97b-7978-85d9-908adac8f3f1
+time=2026-12-08T18:01:32.156-07:00 level=INFO msg="opened a text session" session=01a25851-e508-7807-bf80-bf962a1c4446
+time=2026-12-08T18:01:34.042-07:00 level=INFO msg="opened a text session" session=01a25851-ecc3-76b3-9120-43a6e159b802
+time=2026-12-08T18:01:45.496-07:00 level=WARN msg="retrying session creation" attempt=1 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25851-fa65-7b50-86a1-e9dd6c311634/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62379->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:01:45.977-07:00 level=INFO msg="opened a text session" session=01a25852-1b58-7d88-91bf-2bb4b1f35567
+time=2026-12-08T18:01:47.738-07:00 level=INFO msg="opened a text session" session=01a25852-2210-7394-bda3-977581552341
+time=2026-12-08T18:01:54.739-07:00 level=INFO msg="opened a text session" session=01a25852-3d6e-7106-9410-ae8c3d7ee202
+time=2026-12-08T18:01:58.240-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25852-3d6e-7106-9410-ae8c3d7ee202: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-3d6e-7106-9410-ae8c3d7ee202/responses\": context deadline exceeded"
+time=2026-12-08T18:01:58.727-07:00 level=INFO msg="opened a text session" session=01a25852-4d24-75a0-94be-98e960e72c5d
+time=2026-12-08T18:02:02.228-07:00 level=WARN msg="retrying transient chat turn error" attempt=2 error="sending message: client: asking 01a25852-4d24-75a0-94be-98e960e72c5d: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-4d24-75a0-94be-98e960e72c5d/responses\": context deadline exceeded"
+time=2026-12-08T18:02:02.754-07:00 level=INFO msg="opened a text session" session=01a25852-5cb5-7ad3-a29a-6f3ef617e49c
+time=2026-12-08T18:02:19.233-07:00 level=WARN msg="retrying session creation" attempt=1 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-7ea5-7b0c-838a-5b8761eda893/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62551->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:02:20.899-07:00 level=INFO msg="opened a text session" session=01a25852-a3d0-74d5-929f-990737f427c2
+time=2026-12-08T18:02:22.592-07:00 level=INFO msg="opened a text session" session=01a25852-aa65-7a0d-8edf-377f02094d49
+time=2026-12-08T18:02:33.099-07:00 level=WARN msg="retrying session creation" attempt=1 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-b62c-7856-810a-61f0963b924b/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62627->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:02:33.593-07:00 level=INFO msg="opened a text session" session=01a25852-d548-7795-b826-7123bac38d7f
+time=2026-12-08T18:02:34.390-07:00 level=INFO msg="calling orders API" order_id=ORD-1003 url=http://127.0.0.1:21040/orders/ORD-1003
+time=2026-12-08T18:02:35.873-07:00 level=INFO msg="opened a text session" session=01a25852-de43-7249-9ac1-ab15e10809b5
+time=2026-12-08T18:02:39.375-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25852-de43-7249-9ac1-ab15e10809b5: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-de43-7249-9ac1-ab15e10809b5/responses\": context deadline exceeded"
+time=2026-12-08T18:02:39.853-07:00 level=INFO msg="opened a text session" session=01a25852-edd0-776b-acc6-6ac611f067c1
+time=2026-12-08T18:02:43.356-07:00 level=WARN msg="retrying transient chat turn error" attempt=2 error="sending message: client: asking 01a25852-edd0-776b-acc6-6ac611f067c1: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-edd0-776b-acc6-6ac611f067c1/responses\": context deadline exceeded"
+time=2026-12-08T18:02:43.862-07:00 level=INFO msg="opened a text session" session=01a25852-fd5d-7e55-a21c-8e4e1bb37fee
+time=2026-12-08T18:02:47.364-07:00 level=WARN msg="retrying transient chat turn error" attempt=3 error="sending message: client: asking 01a25852-fd5d-7e55-a21c-8e4e1bb37fee: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25852-fd5d-7e55-a21c-8e4e1bb37fee/responses\": context deadline exceeded"
+time=2026-12-08T18:02:47.844-07:00 level=INFO msg="opened a text session" session=01a25853-0d02-7371-9c40-29340ca1f004
+time=2026-12-08T18:02:51.346-07:00 level=WARN msg="retrying transient chat turn error" attempt=4 error="sending message: client: asking 01a25853-0d02-7371-9c40-29340ca1f004: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-0d02-7371-9c40-29340ca1f004/responses\": context deadline exceeded"
+time=2026-12-08T18:02:51.822-07:00 level=INFO msg="opened a text session" session=01a25853-1c94-7198-9a01-79ae4bdf6fbc
+time=2026-12-08T18:02:52.407-07:00 level=INFO msg="calling orders API" order_id=ord-1005 url=http://127.0.0.1:21040/orders/ord-1005
+time=2026-12-08T18:02:53.595-07:00 level=INFO msg="opened a text session" session=01a25853-2373-77d9-9180-cf2a7a965512
+time=2026-12-08T18:02:54.215-07:00 level=INFO msg="calling orders API" order_id=ORD-1007 url=http://127.0.0.1:21040/orders/ORD-1007
+time=2026-12-08T18:02:59.879-07:00 level=WARN msg="retrying session creation" attempt=1 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-2f4c-7627-83a6-04236c219308/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62760->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:03:01.544-07:00 level=INFO msg="opened a text session" session=01a25853-428e-7cb7-a5e6-b719da8ab97d
+time=2026-12-08T18:03:04.439-07:00 level=INFO msg="calling orders API" order_id=ORD-1002 url=http://127.0.0.1:21040/orders/ORD-1002
+time=2026-12-08T18:03:06.499-07:00 level=INFO msg="opened a text session" session=01a25853-55b5-73c1-8093-1d3d4c187a63
+time=2026-12-08T18:03:07.091-07:00 level=INFO msg="calling orders API" order_id=ORD-9999 url=http://127.0.0.1:21040/orders/ORD-9999
+time=2026-12-08T18:03:10.032-07:00 level=INFO msg="opened a text session" session=01a25853-5e18-7172-a3cf-7876d39dfb14
+time=2026-12-08T18:03:13.533-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25853-5e18-7172-a3cf-7876d39dfb14: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-5e18-7172-a3cf-7876d39dfb14/responses\": context deadline exceeded"
+time=2026-12-08T18:03:23.386-07:00 level=WARN msg="retrying session creation" attempt=2 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-7884-7e71-bb23-ed027c63f1cc/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62907->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:03:33.240-07:00 level=WARN msg="retrying session creation" attempt=3 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-9f97-7828-9f4c-d6f022b96b77/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:62954->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:03:33.744-07:00 level=INFO msg="opened a text session" session=01a25853-c038-7507-b07e-cc0bd9a3bd4d
+time=2026-12-08T18:03:36.081-07:00 level=INFO msg="opened a text session" session=01a25853-c972-7f3d-b21d-16b2ed07ae6c
+time=2026-12-08T18:03:39.583-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25853-c972-7f3d-b21d-16b2ed07ae6c: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-c972-7f3d-b21d-16b2ed07ae6c/responses\": context deadline exceeded"
+time=2026-12-08T18:03:40.067-07:00 level=INFO msg="opened a text session" session=01a25853-d900-7916-be41-415d23074ff9
+time=2026-12-08T18:03:43.569-07:00 level=WARN msg="retrying transient chat turn error" attempt=2 error="sending message: client: asking 01a25853-d900-7916-be41-415d23074ff9: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25853-d900-7916-be41-415d23074ff9/responses\": context deadline exceeded"
+time=2026-12-08T18:03:44.099-07:00 level=INFO msg="opened a text session" session=01a25853-e891-7f26-ae1a-3f46633eb19f
+time=2026-12-08T18:03:46.451-07:00 level=INFO msg="opened a text session" session=01a25853-f1e0-7001-bbe7-88cd0046a9ef
+time=2026-12-08T18:03:48.692-07:00 level=INFO msg="opened a text session" session=01a25853-fab2-71c0-98e2-c1e24880efb2
+time=2026-12-08T18:03:51.826-07:00 level=INFO msg="opened a text session" session=01a25854-06f5-715a-a2d6-bbb83c1525ac
+time=2026-12-08T18:03:55.327-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25854-06f5-715a-a2d6-bbb83c1525ac: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-06f5-715a-a2d6-bbb83c1525ac/responses\": context deadline exceeded"
+time=2026-12-08T18:03:57.869-07:00 level=INFO msg="opened a text session" session=01a25854-1bbd-790a-a3ac-add7794ecd87
+time=2026-12-08T18:04:01.371-07:00 level=WARN msg="retrying transient chat turn error" attempt=2 error="sending message: client: asking 01a25854-1bbd-790a-a3ac-add7794ecd87: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-1bbd-790a-a3ac-add7794ecd87/responses\": context deadline exceeded"
+time=2026-12-08T18:04:01.849-07:00 level=INFO msg="opened a text session" session=01a25854-2e1b-7856-9b70-2a6a00585f67
+time=2026-12-08T18:04:08.358-07:00 level=INFO msg="opened a text session" session=01a25854-478a-7a24-8839-cf6942646372
+time=2026-12-08T18:04:11.216-07:00 level=INFO msg="opened a text session" session=01a25854-5298-7296-b68c-96641ef24473
+time=2026-12-08T18:04:11.758-07:00 level=INFO msg="calling orders API" order_id=ORD-1006 url=http://127.0.0.1:21040/orders/ORD-1006
+time=2026-12-08T18:04:15.524-07:00 level=INFO msg="opened a text session" session=01a25854-5f29-7eee-a24e-ccf0d6f2fb35
+time=2026-12-08T18:04:19.025-07:00 level=WARN msg="retrying transient chat turn error" attempt=1 error="sending message: client: asking 01a25854-5f29-7eee-a24e-ccf0d6f2fb35: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-5f29-7eee-a24e-ccf0d6f2fb35/responses\": context deadline exceeded"
+time=2026-12-08T18:04:19.509-07:00 level=INFO msg="opened a text session" session=01a25854-7314-7869-862a-a0c2f595d9bd
+time=2026-12-08T18:04:22.720-07:00 level=INFO msg="opened a text session" session=01a25854-7fa2-7dc1-a8e1-684ccb9df087
+time=2026-12-08T18:04:34.726-07:00 level=WARN msg="retrying conversation session creation" attempt=1 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-8f6c-7062-bb57-cc29318703d3/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:63292->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:04:35.404-07:00 level=INFO msg="opened a text session" session=01a25854-b0cb-7930-a6e4-41f1ee4a70ed
+time=2026-12-08T18:04:47.255-07:00 level=INFO msg="opened a text session" session=01a25854-da27-70a7-9fe2-ed6affae15d7
+time=2026-12-08T18:04:50.755-07:00 level=WARN msg="retrying conversation turn after transient error" attempt=1 error="sending message: client: asking 01a25854-da27-70a7-9fe2-ed6affae15d7: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-da27-70a7-9fe2-ed6affae15d7/responses\": context deadline exceeded"
+time=2026-12-08T18:04:59.508-07:00 level=WARN msg="retrying conversation session creation" attempt=2 error="stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25854-eff4-7998-810b-7d1faef10f7c/events?resumable=true&tools=get_order_status: read tcp 192.168.128.31:63414->34.102.252.88:443: i/o timeout"
+time=2026-12-08T18:05:00.109-07:00 level=INFO msg="opened a text session" session=01a25855-1198-706b-a25c-145d4f50b4d1
+time=2026-12-08T18:05:00.734-07:00 level=INFO msg="calling orders API" order_id=ORD-1003 url=http://127.0.0.1:21040/orders/ORD-1003
+time=2026-12-08T18:05:06.639-07:00 level=INFO msg="opened a text session" session=01a25855-2b3a-7939-8268-aec1c399a6d7
+time=2026-12-08T18:05:39.837-07:00 level=INFO msg="opened a text session" session=01a25855-acd3-7295-a399-30cfe9e9acd3
+time=2026-12-08T18:05:54.095-07:00 level=INFO msg="opened a text session" session=01a25855-e3e8-7852-81f1-75b86948b5e7
+time=2026-12-08T18:05:57.596-07:00 level=WARN msg="retrying conversation turn after transient error" attempt=1 error="sending message: client: asking 01a25855-e3e8-7852-81f1-75b86948b5e7: Post \"https://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25855-e3e8-7852-81f1-75b86948b5e7/responses\": context deadline exceeded"
+time=2026-12-08T18:05:58.210-07:00 level=INFO msg="opened a text session" session=01a25855-f47b-7861-8314-5f537294e2a1
+time=2026-12-08T18:05:58.916-07:00 level=INFO msg="calling orders API" order_id=ORD-1003 url=http://127.0.0.1:21040/orders/ORD-1003
+time=2026-12-08T18:06:13.675-07:00 level=INFO msg="opened a text session" session=01a25856-3106-7600-83b8-688ef3d3958f
+Terminated: 15

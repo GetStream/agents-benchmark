@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Runs the benchmark in waves: wave n builds stream-n, langchain-n and eve-n at
 # once, so the three frameworks always share the machine under the same load,
-# and no two Stream runs use the Stream app at the same time.
+# and no two Stream runs use the Stream app at the same time. Defaults to 1 wave.
 #
 #   MODEL=<id> run-all.sh [first wave] [last wave]
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 first=${1:-1}
-last=${2:-3}
+last=${2:-$first}
 
 for n in $(seq "$first" "$last"); do
   echo "wave $n started $(date -u +%H:%M:%SZ)"

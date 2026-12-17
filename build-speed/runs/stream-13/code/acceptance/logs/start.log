@@ -1,0 +1,32 @@
+time=2026-12-17T09:59:26.165-07:00 level=INFO msg="Kitebase Support backend listening" addr=:21131 agent=kitebase-support-s13
+time=2026-12-17T09:59:26.165-07:00 level=INFO msg="starting Stream Agents dispatch worker" agent=kitebase-support-s13 orders_api_url=http://127.0.0.1:21130
+time=2026-12-17T09:59:26.165-07:00 level=INFO msg="running tool dispatch" tools=[get_order_status]
+Kitebase Support web listening on http://localhost:21132 (backend: http://localhost:21131)
+time=2026-12-17T09:59:26.332-07:00 level=INFO msg="waiting for work" router=https://accelerate.gcp.stream-io-api.com capacity=4
+time=2026-12-17T09:59:26.333-07:00 level=INFO msg="the router calls this worker" worker=worker-202
+time=2026-12-17T09:59:26.406-07:00 level=INFO msg="the router sends this worker's tools here" tools=[get_order_status]
+time=2026-12-17T09:59:27.867-07:00 level=INFO msg="opened a text session" session=01a284f1-c787-7c96-8d74-4dade9fbc391
+time=2026-12-17T09:59:45.001-07:00 level=INFO msg="opened a text session" session=01a284f2-0b1f-7638-ab78-8836a410af01
+time=2026-12-17T09:59:57.514-07:00 level=INFO msg="opened a text session" session=01a284f2-3bed-7698-9c14-3f86437248c8
+time=2026-12-17T10:00:04.713-07:00 level=INFO msg="opened a text session" session=01a284f2-5812-78b4-9481-c3aa7510be3e
+time=2026-12-17T10:00:09.233-07:00 level=INFO msg="opened a text session" session=01a284f2-69b5-7abe-82d9-add8fb581b62
+time=2026-12-17T10:00:13.835-07:00 level=INFO msg="opened a text session" session=01a284f2-7bad-7576-a955-e1be4b2d97cc
+time=2026-12-17T10:00:18.145-07:00 level=INFO msg="opened a text session" session=01a284f2-8c8a-7eb4-b6d8-01e3af8e2e70
+time=2026-12-17T10:00:23.287-07:00 level=INFO msg="opened a text session" session=01a284f2-a085-7298-a3cf-44436ce00b0c
+time=2026-12-17T10:00:27.762-07:00 level=INFO msg="opened a text session" session=01a284f2-b209-7b6c-ba33-0504d4efaddc
+time=2026-12-17T10:00:30.902-07:00 level=INFO msg="opened a text session" session=01a284f2-be5e-78fc-8b7c-03c0770ef291
+time=2026-12-17T10:00:33.348-07:00 level=INFO msg="opened a text session" session=01a284f2-c7f0-7eea-8250-9d8877deae57
+time=2026-12-17T10:00:35.196-07:00 level=INFO msg="opened a text session" session=01a284f2-cf16-7748-9e8a-5fb291e12dc8
+time=2026-12-17T10:00:37.360-07:00 level=INFO msg="opened a text session" session=01a284f2-d78d-785f-88d4-7bd7b8dceff4
+time=2026-12-17T10:00:54.468-07:00 level=INFO msg="opened a text session" session=01a284f3-1a68-78d0-8488-d246085f3263
+time=2026-12-17T10:01:05.034-07:00 level=INFO msg="opened a text session" session=01a284f3-4370-74a8-9df8-71fee8dbd6d3
+time=2026-12-17T10:01:14.999-07:00 level=INFO msg="opened a text session" session=01a284f3-6a95-74bf-90b9-3d940089ab9c
+time=2026-12-17T10:01:22.826-07:00 level=INFO msg="opened a text session" session=01a284f3-8939-7e72-8a8e-4a09164bd981
+time=2026-12-17T10:01:25.476-07:00 level=INFO msg="opened a text session" session=01a284f3-937f-7be9-9dcd-f1d3d0094afa
+time=2026-12-17T10:01:27.569-07:00 level=INFO msg="opened a text session" session=01a284f3-9bb4-7ef6-83ad-b895d7e7ed36
+time=2026-12-17T10:01:29.753-07:00 level=INFO msg="opened a text session" session=01a284f3-a443-7ed4-9fbb-4f642f019960
+time=2026-12-17T10:01:31.646-07:00 level=INFO msg="opened a text session" session=01a284f3-aba5-71d2-88e2-d56bef24c6e9
+time=2026-12-17T10:01:34.078-07:00 level=INFO msg="opened a text session" session=01a284f3-b524-74cd-96b7-ff24a799a035
+time=2026-12-17T10:02:26.337-07:00 level=INFO msg="so far handled tool calls" handled=1 average=500µs p99=500µs success_rate=100 errors=0
+time=2026-12-17T10:03:26.335-07:00 level=INFO msg="so far handled tool calls" handled=2 average=1ms p99=1.4ms success_rate=100 errors=0
+Terminated: 15

@@ -1,0 +1,2 @@
+flow sender=fast receiver=fast
+[us-east4] stream RTC pair ready: join=291ms sub=49ms ice_rtt=1.9ms sfu_ip=129.80.118.176

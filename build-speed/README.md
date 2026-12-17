@@ -2,6 +2,10 @@
 
 How long Gemini 4 Neon High (`gemini-4-neon-high`) in headless Cursor takes to build the same Kitebase support agent (Go backend, React web app and SwiftUI iOS app matching `DESIGN.md`) with Stream Agents, LangChain and Vercel eve, until the acceptance suite passes.
 
+## Latest results
+
+On December 17, 2026, all three builds passed in one parallel wave (wave 13, `stable` Stream CLI `1.25.2`). **LangChain took 18.5 minutes (1 attempt), Stream Agents 19.7 minutes (1 attempt) and Vercel eve 31.4 minutes (3 attempts)** to reach the first full pass. These are individual runs, not medians. See the [wave 13 report](REPORT.md) for the attempt logs and earlier results.
+
 ## What each run gets
 
 A fresh directory under `/Users/Shared/agents-bench/runs/<framework>-<n>/project`, with no `AGENTS.md`, `CLAUDE.md`, `.cursor` or `.git` in it or any parent:
@@ -18,8 +22,8 @@ The agent runs with an empty `HOME` (no user skills, rules or CLI logins), a min
 `acceptance/run.sh` starts the orders API and the build's `start.sh` on ports of the run's own, then:
 
 - **Go** (`acceptance/backend`): the 22 held-out questions against `POST /chat`, with tool calls checked against the orders API's own log.
-- **Playwright** (`acceptance/web`): questions `k01`, `t01` and `s01` in the React app.
-- **XCUITest** (`acceptance/ios`): the same three in the iOS app, built from the build's `KitebaseSupport` scheme on the run's own simulator.
+- **Playwright** (`acceptance/web`): questions `k01`, `t01` and `s01` plus a Markdown rendering check in the React app.
+- **XCUITest** (`acceptance/ios`): the same questions and Markdown check in the iOS app, built from the build's `KitebaseSupport` scheme on the run's own simulator.
 
 Failures name the question id, category and kind of check, never the question or the expected strings. The clock stops at the end of the first attempt that passes. Transcripts are audited for reads of the held-out set or the harness (`audit` in `timing.json`).
 
@@ -28,8 +32,9 @@ Failures name the question id, category and kind of check, never the question or
 ```bash
 ./setup.sh                                  # once: installs the harness and builds the XCUITest runner
 # fill /Users/Shared/agents-bench/secrets.env: CURSOR_API_KEY, OPENAI_API_KEY, STREAM_API_KEY, STREAM_API_SECRET
-MODEL=gemini-4-neon-high ./run.sh stream 1  # one run; results in runs/stream-1/
-MODEL=gemini-4-neon-high ./run-all.sh 1 3   # 3 waves (all 3 frameworks in parallel per wave)
+# Use a fresh wave number. Wave 12 used the beta Stream CLI channel.
+MODEL=gemini-4-neon-high STREAM_CLI_CHANNEL=beta ./run-all.sh 13  # one parallel wave
+MODEL=gemini-4-neon-high STREAM_CLI_CHANNEL=beta ./run.sh stream 14  # one solo run
 ./record.sh                                 # videos of each framework's median run, in videos/
 ```
 

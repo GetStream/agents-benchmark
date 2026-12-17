@@ -14,6 +14,12 @@ Because Stream ships both a full **Stream Agents** SDK (agent session socket, to
 | iOS (Swift) | LiveKit | `livekit/client-sdk-swift 2.21.0 (LiveKit)` | +19.25 MB | +8.49 MB |
 | iOS (Swift) | Stream Video (RTC) | `GetStream/stream-video-swift 1.58.0 (StreamVideo)` | +21.31 MB | +9.04 MB |
 | iOS (Swift) | Stream Agents | `GetStream/stream-agents-swift PR #14 @ 7db5536 (StreamAgentsCore + StreamAgentsVoice)` | +7.34 MB | +3.17 MB |
+| Flutter (Android arm64) | LiveKit | `livekit_client: 2.15.0` | +17.10 MB | +8.17 MB |
+| Flutter (Android arm64) | Stream Video (RTC) | `stream_video_flutter: 1.8.0` | +17.59 MB | +8.21 MB |
+| Flutter (Android arm64) | Stream Agents | `stream_agents: 0.8.0` | +17.91 MB | +8.32 MB |
+| React Native (Android arm64 + JS) | LiveKit | `@livekit/react-native@3.2.0 + livekit-client@2.26.3 + @livekit/react-native-webrtc@150.2.0` | +12.71 MB | +6.32 MB |
+| React Native (Android arm64 + JS) | Stream Video (RTC) | `@stream-io/video-react-native-sdk@1.49.1 + @stream-io/react-native-webrtc@156.0.1` | +14.83 MB | +7.05 MB |
+| React Native (Android arm64 + JS) | Stream Agents | `@stream-io/stream-agents@0.9.5 + @stream-io/video-react-native-sdk@1.49.1 + @stream-io/react-native-webrtc@156.0.1` | +14.88 MB | +7.10 MB |
 
 **Reading install vs. download size:** Android APKs with `minSdk >= 23` store native `.so` libraries uncompressed so Android can `mmap` them directly (hence APK file size reflects on-device install size), while Google Play delivers compressed splits over the wire (approximated here by `gzip -9` of the `arm64-v8a` APK). iOS reports uncompressed `.app` install size and `zip -6` `.ipa` download size for the thinned `arm64` device slice.
 
@@ -45,11 +51,49 @@ Four targets of the same minimal SwiftUI `App` archived with `xcodebuild archive
 | stream-video | 21.39 MB | +21.31 MB | 9.05 MB | +9.04 MB | 8.42 MB | `StreamWebRTC.framework` (12.97 MB) |
 | stream-agents | 7.42 MB | +7.34 MB | 3.18 MB | +3.17 MB | 3.21 MB | `StreamWebRTCAudioOnly.framework` (4.21 MB) |
 
+## Flutter (Dart, Android arm64-v8a)
+
+Four apps generated from the same `flutter create` template inside `ghcr.io/cirruslabs/flutter:3.44.0` and built with `flutter build apk --release --split-per-abi --target-platform android-arm64` (Dart AOT release compilation, tree-shaking, and Android R8).
+
+| Variant | arm64 APK (install) | Install delta | arm64 gzip-9 (download~) | Download delta | `libapp.so` (Dart AOT) | Other native `.so` | DEX (comp) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 14.95 MB | +0.00 MB | 6.93 MB | +0.00 MB | 2.95 MB | 0.00 MB | 0.24 MB |
+| livekit | 32.05 MB | +17.10 MB | 15.10 MB | +8.17 MB | 4.79 MB | 14.96 MB | 0.50 MB |
+| stream-video | 32.53 MB | +17.59 MB | 15.14 MB | +8.21 MB | 6.29 MB | 13.55 MB | 0.73 MB |
+| stream-agents | 32.86 MB | +17.91 MB | 15.25 MB | +8.32 MB | 6.62 MB | 13.55 MB | 0.73 MB |
+
+SDK-added `arm64-v8a` `.so` libraries (excluding `libflutter.so` and `libapp.so`):
+
+- **livekit**: `libjingle_peerconnection_so.so` (12.30 MB), `liblivekit_ffi.so` (2.51 MB), `libdartjni.so` (0.13 MB), `libnoise.so` (0.02 MB)
+- **stream-video**: `libjingle_peerconnection_so.so` (13.42 MB), `libdartjni.so` (0.13 MB)
+- **stream-agents**: `libjingle_peerconnection_so.so` (13.42 MB), `libdartjni.so` (0.13 MB)
+
+## React Native
+
+Measured across all three layers a React Native mobile app ships: (1) minified, tree-shaken JavaScript bundle (`esbuild`, externalizing shared React Native host modules identically across variants), (2) Android `arm64-v8a` release APK containing the exact native Maven dependencies declared by each package's `android/build.gradle` plus the minified JS bundle in `assets/index.android.bundle`, and (3) the `ios-arm64` device slice of the WebRTC XCFramework pinned by each package's `.podspec`.
+
+| Variant | JS bundle (min) | JS bundle (gzip-9) | Android arm64 APK delta | Android gzip-9 delta | iOS `arm64` WebRTC slice (install / zip) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | 0.1 KB | 0.1 KB | +0.00 MB | +0.00 MB | 0.00 MB / 0.00 MB |
+| livekit | 913.3 KB | 247.1 KB | +12.71 MB | +6.32 MB | 12.35 MB / 5.69 MB |
+| stream-video | 857.5 KB | 249.8 KB | +14.83 MB | +7.05 MB | 12.96 MB / 5.97 MB |
+| stream-agents | 1013.0 KB | 298.6 KB | +14.88 MB | +7.10 MB | 12.96 MB / 5.97 MB |
+
+Native `arm64-v8a` `.so` libraries pulled by the React Native Android modules:
+
+- **livekit**: `liblkjingle_peerconnection_so.so` (12.27 MB), `libnoise.so` (0.02 MB)
+- **stream-video**: `libjingle_peerconnection_so.so` (13.42 MB), `libyuv_android.so` (0.91 MB)
+- **stream-agents**: `libjingle_peerconnection_so.so` (13.42 MB), `libyuv_android.so` (0.91 MB)
+
+Caveat on React Native: the Android APK and iOS XCFramework measurements capture the native WebRTC, libyuv, noise-suppression, and audio-routing binaries plus the JS bundle, and omit the thin React Native native-module bridge wrapper source files (Java/Kotlin/ObjC glue, typically ~100–250 KB) because a full React Native host app (`react-native` + Hermes) is identical across all variants.
+
 ## Key findings
 
 1. **Audio-only WebRTC cuts iOS `StreamAgents` footprint below full-RTC SDKs:** `StreamAgents` (`StreamAgentsCore` + `StreamAgentsVoice` with the `Voice` trait) embeds 4.21 MB of native frameworks (`StreamWebRTCAudioOnly.framework`) and 3.21 MB of main binary, for a total `arm64` delta of **+7.34 MB** install / **+3.17 MB** `.ipa` download — **2.62× smaller** than LiveKit (+19.25 MB / +8.49 MB, 14.32 MB embedded frameworks) and **2.90× smaller** than Stream Video (+21.31 MB / +9.04 MB, 12.97 MB embedded WebRTC).
 2. **Audio-only WebRTC cuts Android `stream-agents-android` footprint below full-RTC SDKs:** `stream-agents-android-core` + `stream-agents-android-voice` (audio-only WebRTC, `stream-video-webrtc-android-audioonly` 156.0.9) ships 5.26 MB of native libraries (`libjingle_peerconnection_so.so`, `libandroidx.graphics.path.so`) and 1.47 MB of DEX, for a total `arm64-v8a` delta of **+6.08 MB** APK install / **+3.15 MB** gzip-9 download — **2.45× smaller** than LiveKit (+14.88 MB / +7.51 MB, 14.04 MB native) and **2.58× smaller** than Stream Video (+15.70 MB / +8.24 MB, 13.45 MB native).
-3. **Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), matching App Store and Google Play reporting. Exact byte counts for every file are in `results.json`.
+3. **LiveKit adds a Rust FFI native binary on Android, iOS, and Flutter:** LiveKit ships `liblivekit_ffi.so` / `RustLiveKitFFI.framework` beside WebRTC, so Stream's native libraries are smaller on Android (5.26 MB vs 14.04 MB), iOS (4.21 MB vs 14.32 MB), and Flutter (13.55 MB vs 14.96 MB). On React Native, LiveKit uses `livekit-client` in JS without Rust FFI.
+4. **How much the `StreamAgents` layer adds on top of `StreamVideo` on Flutter and React Native:** On **Flutter**, Dart AOT tree-shaking drops unused chat/UI code so `stream_agents` adds only `+0.33 MB` install (`+0.11 MB` gzip-9). On **React Native**, `@stream-io/stream-agents` is pure TypeScript with optional peer deps and adds just `+48.9 KB` gzipped (`+155.5 KB` minified).
+5. **Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), matching App Store and Google Play reporting. Exact byte counts for every file are in `results.json`.
 
 ## Environment & reproducibility
 

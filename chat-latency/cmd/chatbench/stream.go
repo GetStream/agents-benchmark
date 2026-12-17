@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/GetStream/Vision-Agents/sdks/go/acceleration"
@@ -44,6 +45,9 @@ func streamSetup(args []string) error {
 }
 
 func streamBackend(router string) stream.Backend {
+	if os.Getenv(stream.APIKeyEnv) != "" {
+		return stream.Backend{URL: router}
+	}
 	return stream.Backend{URL: router, CustomerID: streamCustomer}
 }
 

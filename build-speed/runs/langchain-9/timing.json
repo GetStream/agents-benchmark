@@ -1,0 +1,31 @@
+{
+  "framework": "langchain",
+  "n": 9,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-09T21:07:32Z",
+  "benchmark_commit": "4d8e57a02e557a0af61792c756f5bee47c6fbaa4",
+  "port_base": 21190,
+  "cursor_agent": "2026.09.08-6caf4ff",
+  "pass": true,
+  "timed_out": false,
+  "agent_exit": 0,
+  "wall_minutes": 60.6,
+  "build_minutes": 60.1,
+  "acceptance_attempts": 4,
+  "passed_on_attempt": 4,
+  "assistant_messages": 1,
+  "tool_calls": 145,
+  "agent_duration_ms": 3402310,
+  "usage": {
+    "inputTokens": 65770,
+    "outputTokens": 23348,
+    "cacheReadTokens": 3311818,
+    "cacheWriteTokens": 0
+  },
+  "cost_usd": null,
+  "audit": {
+    "heldout_reads": 0,
+    "outside_paths": 0
+  }
+}

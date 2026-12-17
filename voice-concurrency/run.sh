@@ -10,7 +10,7 @@
 # running: `kubectl delete -f performance_benchmark/cluster/perfbench.yaml` when done.
 set -euo pipefail
 
-commit=f1bfd34baaee35736abb9b8575000fe6239e80b9
+commit=${VA_COMMIT:-0dbe921b49e8f921f1202c09fe25e562870f9e0f}
 name=$1; runs=${2:-2}; start=${3:-1}; max=${4:-512}; hold=${5:-120s}
 
 here="$(cd "$(dirname "$0")" && pwd)"

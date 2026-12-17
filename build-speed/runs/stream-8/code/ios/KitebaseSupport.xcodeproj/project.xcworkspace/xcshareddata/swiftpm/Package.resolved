@@ -1,0 +1,69 @@
+{
+  "originHash" : "8b9ec91bf8089901be86ae43f0b1cb9a6f73da424112c1925c22df6286ad8da2",
+  "pins" : [
+    {
+      "identity" : "agents",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/Agents",
+      "state" : {
+        "revision" : "478d6cc221877636a9b70fa56c382f9b39aec90e",
+        "version" : "0.9.0"
+      }
+    },
+    {
+      "identity" : "stream-chat-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-chat-swift",
+      "state" : {
+        "revision" : "708b1dce5b13dfd6c834f54c5d8dbd40c2cec2f6",
+        "version" : "5.18.0"
+      }
+    },
+    {
+      "identity" : "stream-core-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-core-swift.git",
+      "state" : {
+        "revision" : "880e48dc91ea15de2f104ae4f6da38d185846a0d",
+        "version" : "0.18.0"
+      }
+    },
+    {
+      "identity" : "stream-logs-ui-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-logs-ui-swift.git",
+      "state" : {
+        "revision" : "460c1fd7a3b5825cdb561f109bfcc27a688afba6",
+        "version" : "0.3.0"
+      }
+    },
+    {
+      "identity" : "stream-video-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-video-swift",
+      "state" : {
+        "revision" : "cefbca9630c01b60d303e1b5c0e3dd6071776af5",
+        "version" : "1.58.1"
+      }
+    },
+    {
+      "identity" : "stream-video-swift-webrtc",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/GetStream/stream-video-swift-webrtc.git",
+      "state" : {
+        "revision" : "e313c8689d98c4bf8ef9d77e2574d3e9115dce38",
+        "version" : "156.0.7"
+      }
+    },
+    {
+      "identity" : "swift-protobuf",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-protobuf.git",
+      "state" : {
+        "revision" : "3d537cb81aef272a03cb3be815439e9bf0eb3bd3",
+        "version" : "1.39.0"
+      }
+    }
+  ],
+  "version" : 3
+}

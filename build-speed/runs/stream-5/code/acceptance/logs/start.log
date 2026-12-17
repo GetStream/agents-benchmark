@@ -1,0 +1,31 @@
+2026/12/08 18:31:03 Kitebase Support backend listening on :21051 (agent=kitebase-support-stream-5, orders_api=http://127.0.0.1:21050)
+Kitebase Support web listening on http://localhost:21052 (backend=http://localhost:21051)
+2026/12/08 18:31:05 INFO opened a text session session=01a2586c-f452-7ec9-98d5-a61b7afd52d8
+2026/12/08 18:31:07 INFO opened a text session session=01a2586c-fb51-74d0-8f52-1c5cf9f89e35
+2026/12/08 18:31:08 INFO opened a text session session=01a2586d-0155-74e6-9767-33204a8aea70
+2026/12/08 18:31:10 INFO opened a text session session=01a2586d-066f-702d-bf60-f043cf76828e
+2026/12/08 18:31:11 INFO opened a text session session=01a2586d-0bc5-7b63-a6de-6591a81a3572
+2026/12/08 18:31:12 INFO opened a text session session=01a2586d-11e9-7c03-bbd0-97a76a7ad7d9
+2026/12/08 18:31:14 INFO opened a text session session=01a2586d-16a8-78bd-a83e-9e5c5e5a4091
+2026/12/08 18:31:15 INFO opened a text session session=01a2586d-1c0d-7739-92ce-ea4ffe480e54
+2026/12/08 18:31:17 INFO opened a text session session=01a2586d-21da-7ace-aaed-9dc5e1e40ad3
+2026/12/08 18:31:18 INFO opened a text session session=01a2586d-27ed-78df-baee-c9944f8353cf
+2026/12/08 18:31:20 INFO opened a text session session=01a2586d-2ece-763e-9c49-a74a9295287e
+2026/12/08 18:31:21 INFO opened a text session session=01a2586d-3468-7be0-9e52-2b38188f3c62
+2026/12/08 18:31:23 INFO opened a text session session=01a2586d-3a81-7574-b828-5087769a0738
+2026/12/08 18:31:24 INFO opened a text session session=01a2586d-3fe1-7e1a-9faf-971e68662712
+2026/12/08 18:31:26 INFO opened a text session session=01a2586d-47fc-71a4-8afa-1552a2c58c90
+2026/12/08 18:31:29 INFO opened a text session session=01a2586d-5341-7645-bfc8-7be6fc3ff515
+2026/12/08 18:31:32 INFO opened a text session session=01a2586d-5e06-7805-b911-c0e5ac9e89a4
+2026/12/08 18:31:33 INFO opened a text session session=01a2586d-62cf-76e4-b1a3-1b0c14055599
+2026/12/08 18:31:35 INFO opened a text session session=01a2586d-6871-76f1-8928-a38b02fa6d0b
+2026/12/08 18:31:36 INFO opened a text session session=01a2586d-6d9a-764c-96fa-3f3a210837e9
+2026/12/08 18:31:38 INFO opened a text session session=01a2586d-73fd-7d84-abf3-dd68162ba5ac
+2026/12/08 18:31:39 INFO opened a text session session=01a2586d-7b62-76ff-bb53-35bce1e15f5a
+2026/12/08 18:31:43 INFO opened a text session session=01a2586d-8a15-7740-b1e6-9318e1f9ae67
+2026/12/08 18:31:48 INFO opened a text session session=01a2586d-9e14-7be3-87c0-90a183a810a7
+2026/12/08 18:31:53 INFO opened a text session session=01a2586d-b1b6-7892-8996-cc186458e793
+2026/12/08 18:32:51 INFO opened a text session session=01a2586e-9324-78fa-9a37-7cadeb3221d0
+2026/12/08 18:33:05 INFO opened a text session session=01a2586e-c846-72e7-b483-7d0ae1387f7b
+2026/12/08 18:33:20 INFO opened a text session session=01a2586f-04f2-7a40-8839-c108351c67ff
+Terminated: 15

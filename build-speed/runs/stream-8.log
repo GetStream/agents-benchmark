@@ -1,0 +1,16 @@
+Installing Stream CLI 2026-12-09-76771e6 (darwin_arm64)...
+Checksum verified.
+Stream CLI installed and available at:
+  /Users/Shared/agents-bench/runs/stream-8/home/.local/bin/getstream -h
+
+Added to PATH in /Users/Shared/agents-bench/runs/stream-8/home/.zshrc, available in new shells or after `source /Users/Shared/agents-bench/runs/stream-8/home/.zshrc`.
+
+To get started:
+  getstream init
+
+To install the Stream skills:
+  getstream skills
+Downloading the Stream skills...
+Stream skills installed for Universal (Cursor, Codex).
+stream-8: building in /Users/Shared/agents-bench/runs/stream-8/project (ports 21080-21082, cap 3h)
+{"framework":"stream","n":8,"pass":true,"build_minutes":28,"wall_minutes":29,"acceptance_attempts":3}

@@ -1,0 +1,7 @@
+langchain[openai]
+langchain-text-splitters
+rank-bm25
+fastapi
+uvicorn
+httpx
+python-dotenv

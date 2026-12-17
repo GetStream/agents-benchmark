@@ -629,11 +629,10 @@ def render_report(date_str: str, data: dict) -> str:
         rn_sa_over_sv_raw = rn["stream-agents"]["js_bundle"]["raw_bytes"] - rn["stream-video"]["js_bundle"]["raw_bytes"]
         rn_sa_over_sv_gz = rn["stream-agents"]["js_bundle"]["gzip_bytes"] - rn["stream-video"]["js_bundle"]["gzip_bytes"]
         findings.append(
-            f"**How much the `StreamAgents` layer adds on top of `StreamVideo` on other platforms:** "
-            f"On **Android**, R8 trims unused classes so `stream-agents-android-core` adds "
-            f"`+{mb(and_sa_over_sv_inst)}` APK (`+{mb(and_sa_over_sv_dl)}` gzip-9). On **Flutter**, Dart AOT "
-            f"tree-shaking drops unused chat/UI code so `stream_agents` adds only `+{mb(flt_sa_over_sv_inst)}` install "
-            f"(`+{mb(flt_sa_over_sv_dl)}` gzip-9). On **React Native**, `@stream-io/stream-agents` is pure TypeScript with "
+            f"**How much the `StreamAgents` layer adds on top of `StreamVideo` on Flutter and React Native:** "
+            f"On **Flutter**, Dart AOT tree-shaking drops unused chat/UI code so `stream_agents` adds only "
+            f"`+{mb(flt_sa_over_sv_inst)}` install (`+{mb(flt_sa_over_sv_dl)}` gzip-9). "
+            f"On **React Native**, `@stream-io/stream-agents` is pure TypeScript with "
             f"optional peer deps and adds just `+{kb(rn_sa_over_sv_gz)}` gzipped (`+{kb(rn_sa_over_sv_raw)}` minified)."
         )
     findings.append(

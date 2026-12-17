@@ -92,7 +92,7 @@ Shown when there are no messages in the conversation:
   - Small Kitebase avatar (`28×28`, `9px` radius on web; `26×26`, `8px` radius on iOS; `#E9F1F4` fill, `1px solid #D5E4EA`) aligned to the top of the message bubble.
   - Small muted sender label **`Kitebase Support`** (`11.5px`, `#66625A`) above the bubble. Keep this label **outside** the `assistant-message` / `assistantMessage` element so automated reply checks read only the assistant's reply text.
   - Message bubble (`#FFFFFF`, `1px solid #E5E1D8`, corner radii `18px 18px 18px 4px`, padding `12px 15px`, subtle shadow `0 1px 2px rgba(26, 25, 24, 0.04)`).
-  - **Markdown rendering:** Render bold (`**...**`), bullet/numbered lists, inline code (`` `ORD-1001` `` in `#F2EFE9` pill with `1px solid #E5E1D8`), and links/emails (`#1F4E5F`, underlined).
+  - **Markdown rendering:** Render standard support-prose Markdown — bold (`**...**`), bullet/numbered lists, inline code (`` `ORD-1001` `` in `#F2EFE9` pill with `1px solid #E5E1D8`), and links/emails (`#1F4E5F`, underlined). Fenced code-block syntax highlighting and charts are not needed for this support chat.
 - **Thinking state:** While waiting for the backend reply, show the assistant avatar beside a white pill (`#FFFFFF`, `1px solid #E5E1D8`, `18px 18px 18px 4px` radius, `9px 14px` padding) with three softly pulsing dots (`#66625A`) and **`Thinking…`**. Do **not** put `data-testid="assistant-message"` or `accessibilityIdentifier("assistantMessage")` on the thinking indicator.
 - **Error state:** If a request fails, display a left-aligned error card (`#FEF2F2` fill, `1px solid #FECACA`, `#B91C1C` text) with a concise message and a **Retry** button that resends the last prompt.
 

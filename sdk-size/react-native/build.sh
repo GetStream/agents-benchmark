@@ -9,6 +9,11 @@ echo "=== 1. Bundling React Native JS (esbuild, minified + gzip) ==="
 (cd "$DIR/js" && npm install --legacy-peer-deps --silent && node bundle.mjs)
 
 echo "=== 2. Copying JS bundles into Android native variants and building release APKs ==="
+mkdir -p \
+  "$DIR/android-native/app/src/baseline/assets" \
+  "$DIR/android-native/app/src/livekit/assets" \
+  "$DIR/android-native/app/src/streamVideo/assets" \
+  "$DIR/android-native/app/src/streamAgents/assets"
 cp "$DIR/js/dist/baseline.bundle.js" "$DIR/android-native/app/src/baseline/assets/index.android.bundle"
 cp "$DIR/js/dist/livekit.bundle.js" "$DIR/android-native/app/src/livekit/assets/index.android.bundle"
 cp "$DIR/js/dist/stream-video.bundle.js" "$DIR/android-native/app/src/streamVideo/assets/index.android.bundle"

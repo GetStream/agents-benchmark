@@ -1,0 +1,24 @@
+2026/12/15 16:20:57 kitebase-server listening on :21121 (agent=kitebase-support-s12, orders_api=http://127.0.0.1:21120)
+kitebase-web listening on http://localhost:21122 (backend=http://localhost:21121)
+2026/12/15 16:20:58 INFO opened a text session session=01a27c02-58ca-7050-afc1-6c5e4289d977
+2026/12/15 16:21:00 INFO opened a text session session=01a27c02-5f11-7184-9095-f030033ebb1f
+2026/12/15 16:21:02 INFO opened a text session session=01a27c02-6814-7e92-b119-4d5646e1db6e
+2026/12/15 16:21:04 INFO opened a text session session=01a27c02-7002-7bbe-a3c7-6cabfc0848e2
+2026/12/15 16:21:07 INFO opened a text session session=01a27c02-7a60-754b-b018-1d0fbb4977ce
+2026/12/15 16:21:11 INFO opened a text session session=01a27c02-8d49-721b-865f-2a0245207a83
+2026/12/15 16:21:15 INFO opened a text session session=01a27c02-9995-7ad0-b9e4-120599bee46d
+2026/12/15 16:21:17 INFO opened a text session session=01a27c02-a3e6-7621-9ef9-35d3f12f20cb
+2026/12/15 16:21:20 INFO opened a text session session=01a27c02-ad37-7326-9581-523c74762b34
+2026/12/15 16:21:23 INFO opened a text session session=01a27c02-bae8-7b85-babf-4b0a3bf97c15
+2026/12/15 16:21:25 INFO opened a text session session=01a27c02-c1c2-7da3-abd0-0d1f56d10e7b
+2026/12/15 16:21:27 INFO opened a text session session=01a27c02-ca2c-71ca-97ac-10baf2467187
+2026/12/15 16:21:29 INFO opened a text session session=01a27c02-d0bd-79df-b317-a145bbada506
+2026/12/15 16:21:30 INFO opened a text session session=01a27c02-d71c-77ba-904b-fe455e9cd502
+2026/12/15 16:21:33 INFO opened a text session session=01a27c02-dfda-74b0-bfed-3ec046688ad3
+2026/12/15 16:21:34 INFO opened a text session session=01a27c02-e55a-7adc-996d-bb6d0df3197c
+2026/12/15 16:21:38 INFO opened a text session session=01a27c02-f620-7a1b-8aa1-81ac90d34d90
+2026/12/15 16:21:40 INFO opened a text session session=01a27c02-fe8f-7d38-87b0-7e008de7c753
+2026/12/15 16:21:44 INFO opened a text session session=01a27c03-0b34-7280-adcf-a89fcbbc9a7c
+2026/12/15 16:21:46 INFO opened a text session session=01a27c03-12d0-7c05-a695-33a55c3e1a7d
+2026/12/15 16:21:47 INFO opened a text session session=01a27c03-194f-71f4-acc1-913998efb9f4
+2026/12/15 16:21:49 INFO opened a text session session=01a27c03-2071-7eda-92ec-6b0fcddc581c

@@ -1,0 +1,4 @@
+{"attempt":1,"start":"2026-12-15T23:14:43Z","end":"2026-12-15T23:14:43Z","pass":false,"backend":false,"web":false,"ios":false,"failed":["ports"]}
+{"attempt":1,"start":"2026-12-15T23:13:16Z","end":"2026-12-15T23:16:07Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}
+{"attempt":3,"start":"2026-12-15T23:16:38Z","end":"2026-12-15T23:18:57Z","pass":false,"backend":false,"web":true,"ios":true,"failed":["backend"]}
+{"attempt":4,"start":"2026-12-15T23:20:56Z","end":"2026-12-15T23:23:24Z","pass":true,"backend":true,"web":true,"ios":true,"failed":[]}

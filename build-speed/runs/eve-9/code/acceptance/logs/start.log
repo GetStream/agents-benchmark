@@ -1,0 +1,6 @@
+2026/12/09 14:46:56 Kitebase Web server listening on :21292 (dist=/Users/Shared/agents-bench/runs/eve-9/project/web/dist backend=http://localhost:21291)
+2026/12/09 14:46:56 Kitebase Go backend listening on :21291 (eve=http://127.0.0.1:53611)
+➜ Listening on: http://127.0.0.1:53611/
+[START] server listening at http://127.0.0.1:53611/
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m[2K[32mServer closed successfully.
+[39m

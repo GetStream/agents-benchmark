@@ -100,6 +100,16 @@ env -i HOME="$DIR/home" PATH=/usr/bin:/bin sh -c '
 
 NODE_BIN=$(dirname "$(command -v node)")
 AGENT_PATH="$NODE_BIN:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+if [ "$FRAMEWORK" = stream ]; then
+  mkdir -p "$DIR/home/.local/bin"
+  HOME="$DIR/home" STREAM_CLI_CHANNEL="${STREAM_CLI_CHANNEL:-}" STREAM_CLI_BIN_DIR="$DIR/home/.local/bin" PATH="$AGENT_PATH" \
+    sh -c 'curl -fsSL https://getstream.io/cli.sh | bash' >/dev/null
+  AGENT_PATH="$DIR/home/.local/bin:$AGENT_PATH"
+  (cd "$DIR/home" && HOME="$DIR/home" PATH="$AGENT_PATH" getstream skills --universal)
+  if [ -n "${STREAM_SKILLS_OVERLAY:-}" ] && [ -d "$STREAM_SKILLS_OVERLAY" ]; then
+    cp -R "$STREAM_SKILLS_OVERLAY"/. "$DIR/home/.agents/skills/"
+  fi
+fi
 PROMPT=$(cat "$HERE/PROMPT.txt")
 
 start_epoch=$(date +%s)

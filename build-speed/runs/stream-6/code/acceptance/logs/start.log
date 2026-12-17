@@ -1,0 +1,36 @@
+2026/12/09 12:06:10 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+2026/12/09 12:06:10 INFO starting Kitebase Support Go backend port=21061 orders_api_url=http://127.0.0.1:21060 agent=kitebase-support
+Kitebase Support web server listening on http://localhost:21062 (backend: http://localhost:21061)
+time=2026-12-09T12:06:11.056-07:00 level=INFO msg="waiting for work" router=https://accelerate.gcp.stream-io-api.com capacity=4
+time=2026-12-09T12:06:11.056-07:00 level=INFO msg="the router calls this worker" worker=worker-47
+time=2026-12-09T12:06:11.131-07:00 level=INFO msg="the router sends this worker's tools here" tools=[get_order_status]
+2026/12/09 12:06:12 INFO opened a text session session=01a25c32-f0ee-7451-bf25-9f21e51b9e9e
+2026/12/09 12:06:13 INFO opened a text session session=01a25c32-f6bb-72b9-ac26-4e9879bcd430
+2026/12/09 12:06:15 INFO opened a text session session=01a25c32-fdc4-7c77-87e6-f30da9650b54
+2026/12/09 12:06:17 INFO opened a text session session=01a25c33-0481-7cca-91e8-c0d6d21cabb7
+2026/12/09 12:06:18 INFO opened a text session session=01a25c33-0af0-71b2-8609-b772920b5380
+2026/12/09 12:06:21 INFO opened a text session session=01a25c33-1464-7815-8072-c885b5f1f385
+2026/12/09 12:06:22 INFO opened a text session session=01a25c33-1a5d-793d-ba40-6b86b770b251
+2026/12/09 12:06:24 INFO opened a text session session=01a25c33-2042-7eb3-a8c8-2206e5626284
+2026/12/09 12:06:26 INFO opened a text session session=01a25c33-27e9-78c9-885a-4ca2cf240dfe
+time=2026-12-09T12:06:26.938-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-27e9-78c9-885a-4ca2cf240dfe
+2026/12/09 12:06:28 INFO opened a text session session=01a25c33-2fa5-791b-959a-0464cd1b99b4
+time=2026-12-09T12:06:29.029-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-2fa5-791b-959a-0464cd1b99b4
+2026/12/09 12:06:30 INFO opened a text session session=01a25c33-36f3-7a88-bf15-32b8e207330f
+time=2026-12-09T12:06:30.896-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-36f3-7a88-bf15-32b8e207330f
+2026/12/09 12:06:31 INFO opened a text session session=01a25c33-3d6b-74c8-902a-bb91c0a0c1bf
+time=2026-12-09T12:06:32.395-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-3d6b-74c8-902a-bb91c0a0c1bf
+2026/12/09 12:06:33 INFO opened a text session session=01a25c33-42fb-7011-afdd-94973b018563
+time=2026-12-09T12:06:33.918-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-42fb-7011-afdd-94973b018563
+2026/12/09 12:06:35 INFO opened a text session session=01a25c33-49aa-7ce7-a802-bd9eb7c71658
+2026/12/09 12:06:37 INFO opened a text session session=01a25c33-5291-75ff-bf5a-ff21fc92ac3b
+2026/12/09 12:06:39 INFO opened a text session session=01a25c33-5c18-7297-b4c1-2213b4214488
+2026/12/09 12:06:42 INFO opened a text session session=01a25c33-67e0-7933-8fbc-db8a1019a44c
+2026/12/09 12:06:45 INFO opened a text session session=01a25c33-7436-7cd7-97d7-4defa18ad17e
+2026/12/09 12:06:47 INFO opened a text session session=01a25c33-7ab5-75e8-9d04-e1fb8cca9e71
+2026/12/09 12:06:49 INFO opened a text session session=01a25c33-804c-7c0a-87de-fafca03be01a
+time=2026-12-09T12:06:49.484-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-804c-7c0a-87de-fafca03be01a
+2026/12/09 12:06:50 INFO opened a text session session=01a25c33-8604-794d-b444-15dec6daafba
+2026/12/09 12:06:52 INFO opened a text session session=01a25c33-8d2a-7a21-8bf2-2e0753f1977f
+time=2026-12-09T12:07:02.574-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c33-b238-74b7-929e-6479957bf751
+time=2026-12-09T12:07:58.071-07:00 level=INFO msg="running a hosted tool" tool=get_order_status session=01a25c34-7751-7066-9835-1dc09f5a2862

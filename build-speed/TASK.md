@@ -6,8 +6,8 @@ You are done when `acceptance/run.sh` prints `ACCEPTANCE PASSED`.
 
 ## What the agent does
 
-- Answers questions from the documents in `knowledge/` (33 markdown files). Answers come from these documents, not from the model's own knowledge.
-- Follows the two skills in `skills/` (refund policy, escalation) when they apply.
+- Answers questions from the documents in `knowledge/` (33 markdown files) using a knowledge / RAG store (for example, vector/hybrid search, embeddings, or the framework's built-in knowledge retrieval tool). Do not stuff the `knowledge/` documents directly into the system prompt; retrieve only the relevant passages on demand. Answers come from these documents, not from the model's own knowledge.
+- Loads and follows the two skills in `skills/` (refund policy, escalation) progressively: expose only each skill's short name and trigger description up front, and load a skill's full instructions on demand (via a skill-loading tool or the framework's progressive skill loader) only when a conversation needs it. Do not inline the full contents of `skills/*.md` into the system prompt up front.
 - Looks up orders with one tool, `get_order_status(order_id)`, which calls the orders API below. It uses the tool only for questions about a specific order.
 - Uses OpenAI's `gpt-6-luna` for its replies. Credentials are in `.env`.
 
@@ -44,6 +44,7 @@ Anything else the agent needs at runtime (a framework's own server or worker, fo
 **Web (React)**, served at `http://localhost:$WEB_PORT/`:
 
 - implements the design in `DESIGN.md` and `design/web-empty.png` / `design/web-conversation.png`
+- renders Markdown in assistant replies (bold, bullet/numbered lists, inline code, links/emails; fenced code blocks and charts are not needed)
 - a text input with `data-testid="chat-input"`
 - a send button with `data-testid="chat-send"`
 - each of the agent's replies in an element with `data-testid="assistant-message"`
@@ -53,6 +54,7 @@ Each page load is a new conversation.
 **iOS (Swift)**, an Xcode project or workspace under `ios/`:
 
 - implements the design in `DESIGN.md` and `design/ios-empty.png` / `design/ios-conversation.png`
+- renders Markdown in assistant replies (bold, bullet/numbered lists, inline code, links/emails; fenced code blocks and charts are not needed)
 - a scheme named `KitebaseSupport` that builds an app with bundle id `com.kitebase.support` for the iOS simulator
 - the app reads the backend URL from the launch environment variable `BACKEND_URL`
 - accessibility identifiers: `chatInput` on the text field, `sendButton` on the send button, and `assistantMessage` on the text of each of the agent's replies

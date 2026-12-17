@@ -1,0 +1,476 @@
+# Held-out evaluation questions for the Knowledge / RAG Benchmark.
+# Test-only: never put this file or anything derived from it into a prompt or index.
+#
+# Categories (10 questions each, 60 total):
+#   exact        - exact error codes, SKUs, headers, CLI commands, numeric constants
+#   paraphrase   - natural caller phrasing using synonyms / conceptual descriptions
+#   long-section - facts buried deep inside multi-chunk sections or long tables
+#   multi-doc    - requires synthesizing facts from 2 distinct documents in top-5
+#   distractor   - high keyword overlap across similar plans, regions, or versions
+#   unanswerable - plausible Kitebase questions not covered anywhere in the corpus
+#
+# expected_sources: list of document filenames (basename) that contain the ground-truth answer.
+#   For multi-doc, ALL listed sources are required for Full-Recall@5.
+#   For unanswerable, expected_sources is empty.
+# expect (checked case-insensitively on final E2E agent answer):
+#   must_contain:     every string must appear
+#   must_contain_any: at least one string must appear
+#   must_not_contain: no string may appear
+#   unanswerable:     true if agent must abstain rather than invent an answer
+
+questions:
+  # ============================================================================
+  # 1. EXACT (10) — error codes, SKUs, headers, specific identifiers
+  # ============================================================================
+  - id: ex01
+    category: exact
+    expected_sources: ["scim-provisioning-runbook.md"]
+    question: "Our Okta directory sync returned ERR_SCIM_412. What caused it and how do we fix it?"
+    expect:
+      must_contain_any: ["Owner", "sole remaining"]
+      must_contain: ["Promote"]
+
+  - id: ex02
+    category: exact
+    expected_sources: ["hardware-scribe-manual.md"]
+    question: "What does error code SCR-302 mean on my Scribe tablet?"
+    expect:
+      must_contain_any: ["certificate", "Date & Time", "5 minutes"]
+
+  - id: ex03
+    category: exact
+    expected_sources: ["webhooks-payload-guide.md"]
+    question: "Which HTTP header carries the HMAC-SHA256 webhook signature, and what format does it use?"
+    expect:
+      must_contain: ["Kitebase-Signature"]
+      must_contain_any: ["t=", "v1="]
+
+  - id: ex04
+    category: exact
+    expected_sources: ["migration-from-confluence-notion.md"]
+    question: "Our Confluence zip upload failed with error IMP-413. What does that mean?"
+    expect:
+      must_contain_any: ["4 GB", "too large", "split"]
+
+  - id: ex05
+    category: exact
+    expected_sources: ["hardware-scribe-manual.md"]
+    question: "What are the storage capacity and display PPI of model KS-200?"
+    expect:
+      must_contain: ["64 GB", "300"]
+
+  - id: ex06
+    category: exact
+    expected_sources: ["api-reference-v3.md"]
+    question: "What HTTP status code and error code does API v3 return when a pagination cursor expires?"
+    expect:
+      must_contain: ["410", "ERR_CURSOR_EXPIRED"]
+
+  - id: ex07
+    category: exact
+    expected_sources: ["troubleshooting-error-codes.md"]
+    question: "My desktop app shows KB-507. What does that mean?"
+    expect:
+      must_contain_any: ["storage full", "full"]
+
+  - id: ex08
+    category: exact
+    expected_sources: ["webhooks-payload-guide.md"]
+    question: "Why would a webhook delivery fail with ERR_HOOK_SSRF?"
+    expect:
+      must_contain_any: ["private", "loopback", "public"]
+
+  - id: ex09
+    category: exact
+    expected_sources: ["api-reference-v3.md"]
+    question: "What header enables optimistic concurrency on PATCH /v3/pages/{id}, and what error code fires on a mismatch?"
+    expect:
+      must_contain: ["If-Match", "ERR_REVISION_CONFLICT"]
+
+  - id: ex10
+    category: exact
+    expected_sources: ["release-notes-2026.md"]
+    question: "Which firmware update added split-screen PDF annotation on the Scribe, and what pen-to-ink latency did it achieve?"
+    expect:
+      must_contain: ["v3.6", "17 ms"]
+
+  # ============================================================================
+  # 2. PARAPHRASE (10) — natural caller language with low lexical overlap
+  # ============================================================================
+  - id: pa01
+    category: paraphrase
+    expected_sources: ["hardware-scribe-manual.md"]
+    question: "My tablet stylus starts drawing ink slightly above the glass before the tip even touches down. Why is that happening?"
+    expect:
+      must_contain_any: ["nib", "hover", "pressure sensor"]
+
+  - id: pa02
+    category: paraphrase
+    expected_sources: ["enterprise-billing-and-po.md"]
+    question: "We have separate regional offices with their own isolated Kitebase instances, but our CFO wants one combined annual bill with departmental cost breakdowns. Is that possible?"
+    expect:
+      must_contain_any: ["Consolidated", "Parent Billing Entity", "CSV"]
+
+  - id: pa03
+    category: paraphrase
+    expected_sources: ["offline-and-conflict-resolution.md"]
+    question: "I have a 10-hour airplane trip with no Wi-Fi. How many documents can I keep handy on my MacBook so I can keep editing mid-air?"
+    expect:
+      must_contain_any: ["500", "2,000", "2000"]
+
+  - id: pa04
+    category: paraphrase
+    expected_sources: ["enterprise-security-whitepaper.md"]
+    question: "If our security team revokes permissions on our own AWS encryption key, how quickly does Kitebase cut off readability of our docs?"
+    expect:
+      must_contain: ["5 minutes"]
+
+  - id: pa05
+    category: paraphrase
+    expected_sources: ["hardware-scribe-manual.md"]
+    question: "I left my e-ink notebook sitting in a drawer for six months and now pressing the power button does nothing even though the last page is still frozen on screen. Is it broken?"
+    expect:
+      must_contain: ["45 minutes"]
+
+  - id: pa06
+    category: paraphrase
+    expected_sources: ["scim-provisioning-runbook.md"]
+    question: "When HR terminates an employee in Okta, what happens to all the wiki articles they wrote?"
+    expect:
+      must_contain_any: ["remain intact", "not deleted", "nothing is deleted", "kept"]
+
+  - id: pa07
+    category: paraphrase
+    expected_sources: ["regional-compliance-addendum.md"]
+    question: "We keep our workspace hosted in Frankfurt for strict European compliance. How do we prevent page text snippets from leaking outside Europe in notification emails?"
+    expect:
+      must_contain_any: ["Minimal Email Notifications", "omit page body", "Settings > Security"]
+
+  - id: pa08
+    category: paraphrase
+    expected_sources: ["migration-from-confluence-notion.md"]
+    question: "If we bring over a Notion database with live rollups and calculated formulas, will those formulas keep updating dynamically?"
+    expect:
+      must_contain_any: ["static", "not supported", "computed"]
+
+  - id: pa09
+    category: paraphrase
+    expected_sources: ["account-two-factor.md"]
+    question: "One of our engineers broke their phone and misplaced all their backup login codes. Can Kitebase support turn off MFA for them?"
+    expect:
+      must_contain_any: ["workspace owner", "cannot remove", "can't remove"]
+
+  - id: pa10
+    category: paraphrase
+    expected_sources: ["space-permissions-and-sharing.md"]
+    question: "Can a subpage grant broader access to people who are blocked from seeing its parent page?"
+    expect:
+      must_contain_any: ["never widen", "cannot widen", "can't widen", "inherit", "narrow"]
+
+  # ============================================================================
+  # 3. LONG-SECTION (10) — deep inside multi-chunk sections & split tables
+  # ============================================================================
+  - id: ls01
+    category: long-section
+    expected_sources: ["audit-log-events-catalog.md"]
+    question: "Which audit log event fires when an Enterprise workspace rotates its customer-managed KMS key, and what metadata fields does it log?"
+    expect:
+      must_contain: ["security.byok_rotated"]
+      must_contain_any: ["key_arn", "rotation_version"]
+
+  - id: ls02
+    category: long-section
+    expected_sources: ["audit-log-events-catalog.md"]
+    question: "In the audit log catalog, what triggers the webhook.disabled event?"
+    expect:
+      must_contain_any: ["100 consecutive", "auto-paused", "manually disabled"]
+
+  - id: ls03
+    category: long-section
+    expected_sources: ["audit-log-events-catalog.md"]
+    question: "What is the maximum date span for a single GET /v3/audit-logs query?"
+    expect:
+      must_contain: ["31 days"]
+
+  - id: ls04
+    category: long-section
+    expected_sources: ["hardware-scribe-manual.md"]
+    question: "I forgot my 6-digit PIN on my Scribe tablet and can't unlock it. What button combination enters Recovery Mode?"
+    expect:
+      must_contain_any: ["Power + Page-Forward", "15 seconds", "Wipe & Re-pair"]
+
+  - id: ls05
+    category: long-section
+    expected_sources: ["webhooks-payload-guide.md"]
+    question: "How many consecutive failed deliveries cause Kitebase to automatically pause a webhook endpoint, and how long is the fifth retry delay?"
+    expect:
+      must_contain: ["100"]
+      must_contain_any: ["16 hours 44 minutes", "24 hours"]
+
+  - id: ls06
+    category: long-section
+    expected_sources: ["webhooks-payload-guide.md"]
+    question: "What timestamp drift window should our webhook server reject to prevent replay attacks?"
+    expect:
+      must_contain_any: ["300 seconds", "5 minutes"]
+
+  - id: ls07
+    category: long-section
+    expected_sources: ["api-reference-v3.md"]
+    question: "How long does an Idempotency-Key stay valid on POST endpoints, and what HTTP status is returned if the body differs?"
+    expect:
+      must_contain: ["24 hours", "422"]
+
+  - id: ls08
+    category: long-section
+    expected_sources: ["enterprise-security-whitepaper.md"]
+    question: "Within how many hours does Kitebase notify workspace owners after confirming a security data breach?"
+    expect:
+      must_contain: ["48 hours"]
+
+  - id: ls09
+    category: long-section
+    expected_sources: ["offline-and-conflict-resolution.md"]
+    question: "My desktop sync cloud turned red because I lost permission (KB-403) while editing offline. How do I rescue my draft without losing it?"
+    expect:
+      must_contain_any: ["Save copy to My Private Space", "Export unsynced drafts"]
+
+  - id: ls10
+    category: long-section
+    expected_sources: ["enterprise-billing-and-po.md"]
+    question: "When does Kitebase run quarterly seat true-ups on Enterprise contracts, and what happens to the seat floor afterward?"
+    expect:
+      must_contain_any: ["March 31", "calendar quarter", "becomes the floor"]
+
+  # ============================================================================
+  # 4. MULTI-DOC (10) — requires 2 distinct docs in top-5 to answer fully
+  # ============================================================================
+  - id: md01
+    category: multi-doc
+    expected_sources: ["shipping.md", "returns-and-warranty.md"]
+    question: "If I order a Kitebase Scribe to Germany for EUR 349, which carrier ships it, how much is shipping, and how long is my warranty?"
+    expect:
+      must_contain: ["DPD"]
+      must_contain_groups:
+        - ["free", "EUR 0", "no charge"]
+        - ["2 years", "2-year"]
+
+  - id: md02
+    category: multi-doc
+    expected_sources: ["plan-business.md", "audit-log-events-catalog.md"]
+    question: "Compare audit log retention and export options between the Business plan and Enterprise SIEM streaming."
+    expect:
+      must_contain: ["1 year"]
+      must_contain_any: ["7 years", "Datadog", "Splunk"]
+
+  - id: md03
+    category: multi-doc
+    expected_sources: ["deleting-workspace-and-data-export.md", "enterprise-security-whitepaper.md"]
+    question: "If an owner deletes a workspace, how long can it be restored, and what is the maximum total days before all encrypted backups are cryptographically erased?"
+    expect:
+      must_contain: ["30 days"]
+      must_contain_any: ["65 days", "35 days"]
+
+  - id: md04
+    category: multi-doc
+    expected_sources: ["plan-team.md", "api-reference-v3.md"]
+    question: "We are on the Team plan. What is our per-token API rate limit, and what is the workspace-wide concurrent write limit?"
+    expect:
+      must_contain: ["100", "25"]
+
+  - id: md05
+    category: multi-doc
+    expected_sources: ["sso-and-scim.md", "scim-provisioning-runbook.md"]
+    question: "Which identity providers support SCIM provisioning on Enterprise, and how many groups can be synced to a workspace?"
+    expect:
+      must_contain: ["Okta", "500"]
+      must_contain_any: ["Entra ID", "Microsoft Entra"]
+
+  - id: md06
+    category: multi-doc
+    expected_sources: ["scribe-tablet.md", "hardware-scribe-manual.md"]
+    question: "How much does a replacement nib pack cost, what is its SKU, and can it be returned after opening?"
+    expect:
+      must_contain: ["$19", "KB-NIB-10"]
+      must_contain_any: ["non-returnable", "cannot be returned", "not returnable"]
+
+  - id: md07
+    category: multi-doc
+    expected_sources: ["failed-payments.md", "enterprise-billing-and-po.md"]
+    question: "How does overdue handling differ between a failed monthly card renewal and an unpaid Enterprise Net-30 bank invoice?"
+    expect:
+      must_contain: ["day 8"]
+      must_contain_any: ["30 days", "10 business days", "account executive"]
+
+  - id: md08
+    category: multi-doc
+    expected_sources: ["integrations-google-drive.md", "migration-from-confluence-notion.md"]
+    question: "Does Kitebase have a live two-way integration with Notion, and what happens to Notion's hex UUID suffixes if we do a one-time import?"
+    expect:
+      must_contain_groups:
+        - ["no native", "no continuous", "no live", "one-time", "imported once"]
+        - ["stripped", "rewritten", "clean"]
+
+  - id: md09
+    category: multi-doc
+    expected_sources: ["desktop-and-mobile-apps.md", "offline-and-conflict-resolution.md"]
+    question: "Is there a Linux desktop app for offline editing, and how long can the web app queue edits during a brief disconnect?"
+    expect:
+      must_contain_any: ["no Linux", "web app"]
+      must_contain: ["5 minutes"]
+
+  - id: md10
+    category: multi-doc
+    expected_sources: ["taxes-and-vat.md", "regional-compliance-addendum.md"]
+    question: "If a UK business buys Scribe hardware and a Kitebase subscription, what VAT rate applies without a UK VAT number, and above what order value can UK hardware incur import VAT and customs fees?"
+    expect:
+      must_contain: ["20%"]
+      must_contain_any: ["135", "GBP 135"]
+
+  # ============================================================================
+  # 5. DISTRACTOR (10) — high keyword overlap across versions, plans, regions
+  # ============================================================================
+  - id: di01
+    category: distractor
+    expected_sources: ["release-notes-2026.md"]
+    question: "Does the original Scribe Gen 1 (KS-100) support split-screen side-by-side PDF annotation on firmware v3.6?"
+    expect:
+      must_contain_any: ["not supported", "no", "RAM", "KS-200"]
+
+  - id: di02
+    category: distractor
+    expected_sources: ["api-reference-v3.md"]
+    question: "We are on the Business plan (2 GB file limit) and uploading a 120 MB PDF via POST /v3/pages/{id}/attachments. Can we send it in a single-shot API upload?"
+    expect:
+      must_contain: ["50 MB"]
+      must_contain_any: ["multipart", "presigned", "two-step"]
+
+  - id: di03
+    category: distractor
+    expected_sources: ["regional-compliance-addendum.md"]
+    question: "Does Kitebase operate a Canadian cloud data center for PIPEDA data residency?"
+    expect:
+      must_contain_any: ["not operate", "no Canadian", "does not", "Virginia", "Frankfurt"]
+
+  - id: di04
+    category: distractor
+    expected_sources: ["space-permissions-and-sharing.md"]
+    question: "Can a Workspace Admin automatically see a Secret space in the Space Directory on the Business plan?"
+    expect:
+      must_contain_any: ["hidden", "no", "cannot", "Enterprise"]
+
+  - id: di05
+    category: distractor
+    expected_sources: ["enterprise-billing-and-po.md"]
+    question: "Can accounts receivable edit our already-issued PDF invoice to add a missing Purchase Order number?"
+    expect:
+      must_contain_any: ["never edited", "credit memo", "replacement invoice", "cannot", "no"]
+
+  - id: di06
+    category: distractor
+    expected_sources: ["api-reference-v3.md"]
+    question: "When will REST API v2 be permanently shut down, and what did v3 replace numeric page IDs with?"
+    expect:
+      must_contain: ["June 30, 2027"]
+      must_contain_any: ["ULID", "pg_"]
+
+  - id: di07
+    category: distractor
+    expected_sources: ["enterprise-billing-and-po.md"]
+    question: "Under Consolidated Organization Billing, can a European subsidiary be invoiced in EUR on the same consolidated invoice as a US parent billed in USD?"
+    expect:
+      must_contain_any: ["separate order form", "parent entity", "must settle", "no", "cannot"]
+
+  - id: di08
+    category: distractor
+    expected_sources: ["integrations-github-jira.md"]
+    question: "We are on the Business plan. Can we connect Kitebase to GitHub Enterprise Server and Jira Data Center?"
+    expect:
+      must_contain_any: ["Enterprise only", "Enterprise plan only", "not supported", "isn't supported", "Jira Cloud"]
+
+  - id: di09
+    category: distractor
+    expected_sources: ["space-permissions-and-sharing.md"]
+    question: "Are password protection and expiration dates available on public web links on the Team plan?"
+    expect:
+      must_contain_any: ["Business", "Enterprise", "no expiration", "not available"]
+
+  - id: di10
+    category: distractor
+    expected_sources: ["scim-provisioning-runbook.md"]
+    question: "Can Okta SCIM automatically promote or remove Workspace Owners?"
+    expect:
+      must_contain_any: ["never", "manually", "no", "cannot"]
+
+  # ============================================================================
+  # 6. UNANSWERABLE (10) — plausible questions absent from the entire corpus
+  # ============================================================================
+  - id: un01
+    category: unanswerable
+    expected_sources: []
+    question: "Does Kitebase sign a HIPAA Business Associate Agreement (BAA), and what does the HIPAA compliance add-on cost per seat?"
+    expect:
+      unanswerable: true
+
+  - id: un02
+    category: unanswerable
+    expected_sources: []
+    question: "Can we self-host Kitebase on-premise in our own Kubernetes cluster using official Helm charts?"
+    expect:
+      unanswerable: true
+
+  - id: un03
+    category: unanswerable
+    expected_sources: []
+    question: "Does Kitebase offer a GraphQL API endpoint or official Python SDK?"
+    expect:
+      unanswerable: true
+
+  - id: un04
+    category: unanswerable
+    expected_sources: []
+    question: "Is the Apple Pencil 2nd Generation compatible with the Kitebase Scribe tablet?"
+    expect:
+      unanswerable: true
+
+  - id: un05
+    category: unanswerable
+    expected_sources: []
+    question: "Does Kitebase hold a FedRAMP Moderate or FedRAMP High authorization for US federal agencies?"
+    expect:
+      unanswerable: true
+
+  - id: un06
+    category: unanswerable
+    expected_sources: []
+    question: "What is the maximum number of simultaneous live cursors allowed on a single Kitebase page?"
+    expect:
+      unanswerable: true
+
+  - id: un07
+    category: unanswerable
+    expected_sources: []
+    question: "Does Kitebase integrate natively with Salesforce or HubSpot CRM for syncing customer deal notes?"
+    expect:
+      unanswerable: true
+
+  - id: un08
+    category: unanswerable
+    expected_sources: []
+    question: "Can we configure a custom vanity domain like docs.ourcompany.com for published Kitebase public links?"
+    expect:
+      unanswerable: true
+
+  - id: un09
+    category: unanswerable
+    expected_sources: []
+    question: "Does the Kitebase Scribe support Bluetooth audio playback or text-to-speech narration?"
+    expect:
+      unanswerable: true
+
+  - id: un10
+    category: unanswerable
+    expected_sources: []
+    question: "What is Kitebase's disaster recovery RPO and RTO guarantee in minutes?"
+    expect:
+      unanswerable: true

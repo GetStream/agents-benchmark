@@ -1,0 +1,5 @@
+2026/12/15 16:30:14 Go backend listening on :21321 (eve=http://127.0.0.1:62219)
+Kitebase web app listening on http://localhost:21322 (backend=http://localhost:21321)
+➜ Listening on: http://127.0.0.1:62219/
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m[2K[32mServer closed successfully.
+[39m

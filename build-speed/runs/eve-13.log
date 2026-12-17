@@ -1,0 +1,2 @@
+eve-13: building in /Users/Shared/agents-bench/runs/eve-13/project (ports 21330-21332, cap 3h)
+{"framework":"eve","n":13,"pass":true,"build_minutes":31.4,"wall_minutes":31.9,"acceptance_attempts":3}

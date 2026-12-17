@@ -20,7 +20,12 @@ if [ -n "${VOICEBENCH_ENV_FILE:-}" ] && [ -f "$VOICEBENCH_ENV_FILE" ]; then
   set +a
 fi
 
-for var in OPENAI_API_KEY DEEPGRAM_API_KEY INWORLD_API_KEY STREAM_API_KEY STREAM_API_SECRET LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET; do
+only="${ONLY:-}"
+req_vars=(OPENAI_API_KEY DEEPGRAM_API_KEY INWORLD_API_KEY STREAM_API_KEY STREAM_API_SECRET)
+if [ "$only" != "stream" ]; then
+  req_vars+=(LIVEKIT_URL LIVEKIT_API_KEY LIVEKIT_API_SECRET)
+fi
+for var in "${req_vars[@]}"; do
   if [ -z "${!var:-}" ]; then
     echo "missing required env var: $var" >&2
     exit 1
@@ -84,10 +89,15 @@ ROUTER_LOG_LEVEL=info
 ENV
 chmod 600 agents/stream/router.env
 
-cat > agents/livekit/.env <<ENV
-LIVEKIT_URL=$LIVEKIT_URL
-LIVEKIT_API_KEY=$LIVEKIT_API_KEY
-LIVEKIT_API_SECRET=$LIVEKIT_API_SECRET
+(cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
+until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
+./bin/voicebench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
+
+if [ "$only" != "stream" ]; then
+  cat > agents/livekit/.env <<ENV
+LIVEKIT_URL=${LIVEKIT_URL:-}
+LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
+LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
 OPENAI_API_KEY=$OPENAI_API_KEY
 DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
 INWORLD_API_KEY=$INWORLD_API_KEY
@@ -98,15 +108,11 @@ VOICEBENCH_VOICE=Ashley
 VOICEBENCH_MAX_TOKENS=256
 VOICEBENCH_AGENT_NAME=kitebase-voice
 ENV
-chmod 600 agents/livekit/.env
+  chmod 600 agents/livekit/.env
 
-(cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
-until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
-./bin/voicebench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
+  (cd agents/livekit && ~/.local/bin/uv sync)
 
-(cd agents/livekit && ~/.local/bin/uv sync)
-
-sudo tee /etc/systemd/system/voicebench-livekit.service >/dev/null <<UNIT
+  sudo tee /etc/systemd/system/voicebench-livekit.service >/dev/null <<UNIT
 [Unit]
 Description=voicebench LiveKit voice agent worker
 After=network-online.target
@@ -121,10 +127,13 @@ RestartSec=3
 WantedBy=multi-user.target
 UNIT
 
-sudo systemctl daemon-reload
-sudo systemctl enable voicebench-livekit
-sudo systemctl restart voicebench-livekit
-sleep 5
-sudo systemctl is-active --quiet voicebench-livekit
-echo "both Stream router and LiveKit worker are up"
+  sudo systemctl daemon-reload
+  sudo systemctl enable voicebench-livekit
+  sudo systemctl restart voicebench-livekit
+  sleep 5
+  sudo systemctl is-active --quiet voicebench-livekit
+  echo "both Stream router and LiveKit worker are up"
+else
+  echo "Stream router is up (ONLY=stream, skipped LiveKit worker)"
+fi
 EOF

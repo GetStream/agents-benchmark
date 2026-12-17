@@ -1,0 +1,41 @@
+HTTP/2 405 
+x-request-id: d93dc055-81a9-4961-8127-a3f579eb1417
+via: 1.1 google
+us-west2 stream    tcp p50=2.1ms http p50=142.4ms
+2026/12/08 20:37:43 INFO opened a text session session=01a25760-5e94-7f2e-b6da-7a358104f020
+us-west2 stream    #00 k01 ttft=  2008ms total=  2108ms setup=  696ms passed=true 
+2026/12/08 20:37:46 INFO opened a text session session=01a25760-69b0-72bc-b0ac-d807532cfe98
+us-west2 stream    #01 k02 ttft=  1377ms total=  1625ms setup=  472ms passed=true 
+2026/12/08 20:37:48 INFO opened a text session session=01a25760-726e-77c2-9055-554f31d52f08
+us-west2 stream    #02 k03 ttft=  1162ms total=  1289ms setup=  542ms passed=true 
+2026/12/08 20:37:50 INFO opened a text session session=01a25760-7a16-78d1-9372-c9480029b060
+us-west2 stream    #03 k04 ttft=  1169ms total=  1244ms setup=  471ms passed=true 
+2026/12/08 20:37:52 INFO opened a text session session=01a25760-8151-7128-b188-8d25ed8ff3af
+us-west2 stream    #04 k05 ttft=  1117ms total=  1462ms setup=  594ms passed=true 
+2026/12/08 20:37:54 INFO opened a text session session=01a25760-89e2-7c02-855b-ea0a18d17ce9
+us-west2 stream    #05 k06 ttft=  1183ms total=  1268ms setup=  472ms passed=true 
+2026/12/08 20:37:56 INFO opened a text session session=01a25760-9136-7b26-8784-ca62e8a13cfe
+us-west2 stream    #06 k07 ttft=  1695ms total=  1915ms setup=  469ms passed=true 
+us-west2 stream    #07 k08 ttft=     0ms total=     0ms setup=68065ms passed=false stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25760-9d67-725a-970c-b30c72847312/events?api_key=zzap9jd2u798&resumable=true&tools=: read tcp 10.168.0.2:44888->34.102.252.88:443: i/o timeout
+2026/12/08 20:39:07 INFO opened a text session session=01a25761-a530-7d98-8322-57d44b1b3c49
+us-west2 stream    #08 s01 ttft=  2162ms total=  2594ms setup=  662ms passed=true 
+us-west2 stream    #09 s02 ttft=     0ms total=     0ms setup=71053ms passed=false stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25761-b32a-7e38-9beb-e86b4c3f61c6/events?api_key=zzap9jd2u798&resumable=true&tools=: read tcp 10.168.0.2:55286->34.102.252.88:443: i/o timeout
+2026/12/08 20:40:21 INFO opened a text session session=01a25762-c7ff-7350-b85c-6b649854cd44
+us-west2 stream    #10 s03 ttft=     0ms total= 20146ms setup=  544ms passed=false client: asking 01a25762-c7ff-7350-b85c-6b649854cd44: the node running this session could not be reached
+2026/12/08 20:40:42 INFO opened a text session session=01a25763-191d-7c99-9dfd-b0e5c93f5f2b
+us-west2 stream    #11 s04 ttft=  3106ms total=  3355ms setup=  477ms passed=true 
+2026/12/08 20:40:46 INFO opened a text session session=01a25763-289d-7e56-b7aa-09caf96e15c8
+us-west2 stream    #12 s05 ttft=   910ms total=  1167ms setup=  666ms passed=true 
+2026/12/08 20:40:49 INFO opened a text session session=01a25763-3104-7833-b8b9-c93d9bace82c
+us-west2 stream    #13 s06 ttft=     0ms total= 20145ms setup= 1382ms passed=false client: asking 01a25763-3104-7833-b8b9-c93d9bace82c: the node running this session could not be reached
+2026/12/08 20:41:09 INFO opened a text session session=01a25763-8515-75ff-8538-5bfedc71d0ad
+us-west2 stream    #14 k01 ttft=     0ms total= 20213ms setup=  332ms passed=false client: asking 01a25763-8515-75ff-8538-5bfedc71d0ad: the node running this session could not be reached
+2026/12/08 20:41:31 INFO opened a text session session=01a25763-d7d4-71d9-9ce0-8af004413793
+us-west2 stream    #15 k02 ttft=  1403ms total=  1646ms setup= 1264ms passed=true 
+us-west2 stream    #16 k03 ttft=     0ms total=     0ms setup=71153ms passed=false stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25763-e2f4-7539-b68e-2660a5dfd687/events?api_key=zzap9jd2u798&resumable=true&tools=: read tcp 10.168.0.2:39658->34.102.252.88:443: i/o timeout
+2026/12/08 20:42:44 INFO opened a text session session=01a25764-f7bd-7c05-8721-e210db7c948e
+us-west2 stream    #17 k04 ttft=  1320ms total=  1452ms setup=  548ms passed=true 
+2026/12/08 20:42:47 INFO opened a text session session=01a25764-ffd4-7116-89b3-a4f97b76c003
+us-west2 stream    #18 k05 ttft=  1129ms total=  1501ms setup=  478ms passed=true 
+us-west2 stream    #19 k06 ttft=     0ms total=     0ms setup=70971ms passed=false stream: dialling wss://accelerate.gcp.stream-io-api.com/v1/agents/sessions/01a25765-08d0-7d62-ae91-133f1c220403/events?api_key=zzap9jd2u798&resumable=true&tools=: read tcp 10.168.0.2:57200->34.102.252.88:443: i/o timeout
+2026/12/08 20:43:59 INFO opened a text session session=01a25766-1d6b-7b24-bec7-f0415b1c6cac

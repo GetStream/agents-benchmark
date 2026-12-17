@@ -1,0 +1,2 @@
+flow sender=legacy receiver=legacy
+[europe-west4] stream RTC pair ready: join=1203ms sub=172ms ice_rtt=10.5ms sfu_ip=132.145.43.183

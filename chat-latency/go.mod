@@ -3,7 +3,7 @@ module github.com/GetStream/agents-benchmark/chat-latency
 go 1.25.0
 
 require (
-	github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261208174455-8a61aced1aa1
+	github.com/GetStream/Vision-Agents/sdks/go v0.6.1-0.20261208201806-773a88ede056
 	gopkg.in/yaml.v3 v3.0.1
 )
 

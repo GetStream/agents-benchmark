@@ -1,0 +1,43 @@
+2026/12/09 12:42:39 [dispatch] starting Stream Agents tool dispatch worker for agent=kitebase-support
+2026/12/09 12:42:40 INFO waiting for work router=https://accelerate.gcp.stream-io-api.com capacity=4
+2026/12/09 12:42:40 INFO the router calls this worker worker=worker-44
+[web] Kitebase Support web serving on http://localhost:21072 (backend=http://localhost:21071)
+2026/12/09 12:42:40 INFO the router sends this worker's tools here tools=[get_order_status]
+2026/12/09 12:42:40 [server] Kitebase Support backend listening on :21071 (agent=kitebase-support, orders=http://127.0.0.1:21070)
+2026/12/09 12:42:41 INFO opened a text session session=01a25c54-5785-718d-b38a-7ee2ed217833
+2026/12/09 12:42:43 INFO opened a text session session=01a25c54-5ee6-77fc-8a2d-a7d943f6204c
+2026/12/09 12:42:45 INFO opened a text session session=01a25c54-68a0-7d52-89e8-96b94dda7d45
+2026/12/09 12:42:48 INFO opened a text session session=01a25c54-7250-7b9c-9424-81ded05cf33e
+2026/12/09 12:42:51 INFO opened a text session session=01a25c54-7ddb-707c-9343-3534b78b2e1c
+2026/12/09 12:42:55 INFO opened a text session session=01a25c54-908a-77e6-9126-f32ec708935b
+2026/12/09 12:42:59 INFO opened a text session session=01a25c54-9d46-72d9-ac03-e0d94147d360
+2026/12/09 12:43:01 INFO opened a text session session=01a25c54-a723-719c-99c2-d95405237c39
+2026/12/09 12:43:04 INFO opened a text session session=01a25c54-b048-7c68-989c-aab05ef0a21a
+2026/12/09 12:43:04 INFO running a hosted tool tool=get_order_status session=01a25c54-b048-7c68-989c-aab05ef0a21a
+2026/12/09 12:43:04 [tool] get_order_status order_id=ORD-1003 -> http://127.0.0.1:21070/orders/ORD-1003
+2026/12/09 12:43:06 INFO opened a text session session=01a25c54-ba90-7504-bc0e-074d787c88d4
+2026/12/09 12:43:08 INFO running a hosted tool tool=get_order_status session=01a25c54-ba90-7504-bc0e-074d787c88d4
+2026/12/09 12:43:08 [tool] get_order_status order_id=ord-1005 -> http://127.0.0.1:21070/orders/ord-1005
+2026/12/09 12:43:12 INFO opened a text session session=01a25c54-cfae-77ec-afec-ff27ff281b91
+2026/12/09 12:43:13 INFO running a hosted tool tool=get_order_status session=01a25c54-cfae-77ec-afec-ff27ff281b91
+2026/12/09 12:43:13 [tool] get_order_status order_id=ORD-1007 -> http://127.0.0.1:21070/orders/ORD-1007
+2026/12/09 12:43:14 INFO opened a text session session=01a25c54-d851-79ec-bef0-d402373a40fc
+2026/12/09 12:43:15 INFO running a hosted tool tool=get_order_status session=01a25c54-d851-79ec-bef0-d402373a40fc
+2026/12/09 12:43:15 [tool] get_order_status order_id=ORD-1002 -> http://127.0.0.1:21070/orders/ORD-1002
+2026/12/09 12:43:17 INFO opened a text session session=01a25c54-e6b7-743c-8b77-55e7fe82f06f
+2026/12/09 12:43:18 INFO running a hosted tool tool=get_order_status session=01a25c54-e6b7-743c-8b77-55e7fe82f06f
+2026/12/09 12:43:18 [tool] get_order_status order_id=ORD-9999 -> http://127.0.0.1:21070/orders/ORD-9999
+2026/12/09 12:43:20 INFO opened a text session session=01a25c54-eff6-7e24-b645-3cb3e6a91119
+2026/12/09 12:43:26 INFO opened a text session session=01a25c55-075a-70d1-9992-52c93f1b60dd
+2026/12/09 12:43:30 INFO opened a text session session=01a25c55-1603-7074-bffe-80caa43facd7
+2026/12/09 12:43:34 INFO opened a text session session=01a25c55-28f7-746d-8578-b35a39bd4f0b
+2026/12/09 12:43:40 INFO opened a text session session=01a25c55-3d2d-74fc-aec0-7ac8c35095a5
+2026/12/09 12:43:46 INFO opened a text session session=01a25c55-545d-7ec8-95c9-035a3391781e
+2026/12/09 12:43:51 INFO opened a text session session=01a25c55-68af-7743-84dd-2d7211038678
+2026/12/09 12:43:53 INFO opened a text session session=01a25c55-71b0-7912-9c34-c5996cc63af8
+2026/12/09 12:43:56 INFO opened a text session session=01a25c55-7e0b-76eb-82b7-7642758cbea3
+2026/12/09 12:44:14 INFO running a hosted tool tool=get_order_status session=01a25c55-c0d8-7091-824c-9cbace02d9b5
+2026/12/09 12:44:14 [tool] get_order_status order_id=ORD-1003 -> http://127.0.0.1:21070/orders/ORD-1003
+2026/12/09 12:45:44 INFO running a hosted tool tool=get_order_status session=01a25c57-0a52-7539-b714-86ac2599ed1f
+2026/12/09 12:45:44 [tool] get_order_status order_id=ORD-1003 -> http://127.0.0.1:21070/orders/ORD-1003
+2026/12/09 12:46:07 [dispatch] stopped cleanly

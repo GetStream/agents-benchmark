@@ -1,0 +1,31 @@
+{
+  "framework": "stream",
+  "n": 7,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-09T19:23:33Z",
+  "benchmark_commit": "4d8e57a02e557a0af61792c756f5bee47c6fbaa4",
+  "port_base": 21070,
+  "cursor_agent": "2026.09.08-6caf4ff",
+  "pass": true,
+  "timed_out": false,
+  "agent_exit": 0,
+  "wall_minutes": 23,
+  "build_minutes": 22.6,
+  "acceptance_attempts": 2,
+  "passed_on_attempt": 2,
+  "assistant_messages": 1,
+  "tool_calls": 118,
+  "agent_duration_ms": 1328294,
+  "usage": {
+    "inputTokens": 294118,
+    "outputTokens": 60825,
+    "cacheReadTokens": 9417672,
+    "cacheWriteTokens": 0
+  },
+  "cost_usd": null,
+  "audit": {
+    "heldout_reads": 0,
+    "outside_paths": 0
+  }
+}

@@ -16,7 +16,7 @@ Every platform builds four variants from an identical baseline app. Each SDK var
 | `baseline` | Minimal empty app with no voice SDK |
 | `livekit` | LiveKit's client SDK (`livekit-android`, `LiveKit`, `livekit_client`, `@livekit/react-native` + `livekit-client`) |
 | `stream-video` | Stream Video RTC SDK (`stream-video-android-core`, `StreamVideo`, `stream_video_flutter`, `@stream-io/video-react-native-sdk`) — closest structural peer to LiveKit's RTC SDK |
-| `stream-agents` | Stream's full Agents SDK (`stream-agents-android-core`, `StreamAgents`, `stream_agents`, `@stream-io/stream-agents` + `@stream-io/video-react-native-sdk`) — includes agent session socket, tool calling, Stream Chat + AI components transport, and Stream Video WebRTC |
+| `stream-agents` | Stream's voice-capable Agents SDK (`stream-agents-android-voice`, `StreamAgentsVoice`, `stream_agents`, `@stream-io/stream-agents` + `@stream-io/video-react-native-sdk`) — includes agent session socket, tool calling, and Stream WebRTC (using the audio-only WebRTC framework on iOS) |
 
 ## Running it
 

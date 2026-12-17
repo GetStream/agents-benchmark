@@ -1,0 +1,19 @@
+Installing Stream CLI 1.17.0 (darwin_arm64)...
+Checksum verified.
+Stream CLI installed and available at:
+  /Users/Shared/agents-bench/runs/stream-10/home/.local/bin/getstream -h
+
+Added to PATH in /Users/Shared/agents-bench/runs/stream-10/home/.zshrc, available in new shells or after `source /Users/Shared/agents-bench/runs/stream-10/home/.zshrc`.
+
+The CLI may send anonymous telemetry events.
+Opt out with `telemetry: off` in ~/.stream/config.yaml or DO_NOT_TRACK=1.
+
+To get started:
+  getstream init
+
+To install the Stream skills:
+  getstream skills
+Downloading the Stream skills...
+13 Stream skills (stream, stream-android, stream-backend, stream-builder, stream-docs, stream-feeds-migration, stream-flutter, stream-react, stream-react-native, stream-security-audit, stream-swift, stream-unity, stream-unreal) installed for Universal (Cursor, Codex).
+stream-10: building in /Users/Shared/agents-bench/runs/stream-10/project (ports 21100-21102, cap 3h)
+{"framework":"stream","n":10,"pass":true,"build_minutes":39.7,"wall_minutes":40.2,"acceptance_attempts":2}

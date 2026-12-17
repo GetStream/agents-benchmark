@@ -1,0 +1,24 @@
+2026/12/10 18:36:45 Kitebase Support backend listening on :21101 (agent=kitebase-support-s10, orders=http://127.0.0.1:21100)
+Kitebase Support web server listening on http://localhost:21102 (backend: http://localhost:21101)
+2026/12/10 18:36:47 INFO opened a text session session=01a262be-e3d1-7b75-a722-58c90338b82c
+2026/12/10 18:36:49 INFO opened a text session session=01a262be-ea9a-76fc-945f-c0d2ceebbe20
+2026/12/10 18:36:50 INFO opened a text session session=01a262be-f17a-758d-b734-22455b220e4e
+2026/12/10 18:36:52 INFO opened a text session session=01a262be-f6dd-71ee-853e-d78fde121a40
+2026/12/10 18:36:53 INFO opened a text session session=01a262be-fc35-7749-b3d0-7c78e3633fc2
+2026/12/10 18:36:55 INFO opened a text session session=01a262bf-0474-77aa-a391-eb23b6363289
+2026/12/10 18:36:57 INFO opened a text session session=01a262bf-0c74-795a-933f-2f788193605a
+2026/12/10 18:37:01 INFO opened a text session session=01a262bf-15bd-76bb-b65d-753a4b75e223
+2026/12/10 18:37:05 INFO opened a text session session=01a262bf-25cd-79bb-80ed-85f1bff78ee7
+2026/12/10 18:37:08 INFO opened a text session session=01a262bf-33ff-73c0-8c1f-61520ec6c393
+2026/12/10 18:37:10 INFO opened a text session session=01a262bf-3d1d-7477-b2c8-528c00d981b6
+2026/12/10 18:37:12 INFO opened a text session session=01a262bf-442c-71e2-979b-0b475cff954b
+2026/12/10 18:37:13 INFO opened a text session session=01a262bf-4acb-7db0-897b-7cde33efbdd1
+2026/12/10 18:37:17 INFO opened a text session session=01a262bf-550a-7bea-be5a-a8c6bdf906f8
+2026/12/10 18:37:21 INFO opened a text session session=01a262bf-63dc-736f-a3cd-235a89b03fc2
+2026/12/10 18:37:26 INFO opened a text session session=01a262bf-7643-7473-a3bd-e29b00d37491
+2026/12/10 18:37:29 INFO opened a text session session=01a262bf-897b-763c-95cd-2ec6a20b0681
+2026/12/10 18:37:31 INFO opened a text session session=01a262bf-9124-7373-b116-957306a1073c
+2026/12/10 18:37:34 INFO opened a text session session=01a262bf-9aac-789f-8666-45e54b640344
+2026/12/10 18:37:36 INFO opened a text session session=01a262bf-a2a0-7be5-8f94-88f764fa620c
+2026/12/10 18:37:38 INFO opened a text session session=01a262bf-a9ad-7214-99fd-d064728ca9fa
+2026/12/10 18:37:40 INFO opened a text session session=01a262bf-b394-7bf3-ac1f-93aa5735e7a0

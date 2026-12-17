@@ -1,0 +1,20 @@
+{
+  "name": "kitebase-eve-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "index:knowledge": "node scripts/build-knowledge-index.mjs",
+    "build": "eve build",
+    "start": "eve start",
+    "dev": "eve dev"
+  },
+  "dependencies": {
+    "ai": "^7.1.4",
+    "eve": "^1.10.0",
+    "zod": "^4.6.7"
+  }
+}
