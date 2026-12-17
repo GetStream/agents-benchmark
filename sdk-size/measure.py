@@ -285,6 +285,93 @@ def get_toolchain_info() -> dict:
     }
 
 
+def render_comparison(date_str: str, data: dict) -> list[str]:
+    """Stream Agents against the latest earlier report, and against LiveKit and Stream Video."""
+    earlier = sorted(
+        p.parent for p in (ROOT / "reports").glob("*/results.json") if p.parent.name < date_str
+    )
+    if not earlier:
+        return []
+    previous = json.loads((earlier[-1] / "results.json").read_text())
+    prev_name = earlier[-1].name
+
+    def drop(old: int, new: int) -> str:
+        return f"**+{mb(old)}** → **+{mb(new)}** (−{mb(old - new)} / −{(old - new) / old * 100:.1f}%)"
+
+    def plain(old: int, new: int) -> str:
+        return f"**{mb(old)}** → **{mb(new)}** (−{mb(old - new)} / −{(old - new) / old * 100:.1f}%)"
+
+    def versus(name: str, other: tuple[int, int], ours: tuple[int, int]) -> str:
+        return (
+            f"- vs. {name}: **{other[0] / ours[0]:.2f}× smaller** install delta (−{mb(other[0] - ours[0])}) and "
+            f"**{other[1] / ours[1]:.2f}× smaller** download delta (−{mb(other[1] - ours[1])})"
+        )
+
+    lines = ["## Comparison", ""]
+    android, old_android = data.get("android"), previous.get("android")
+    if android and old_android and "stream-agents" in android and "stream-agents" in old_android:
+
+        def deltas(results: dict, variant: str) -> tuple[int, int]:
+            base, apk = results["baseline"]["arm64_v8a"], results[variant]["arm64_v8a"]
+            return (
+                apk["apk_bytes"] - base["apk_bytes"],
+                apk["gzip_download_bytes"] - base["gzip_download_bytes"],
+            )
+
+        def webrtc(results: dict) -> int:
+            libs = results["stream-agents"]["arm64_v8a"]["native_libs"]
+            return sum(x["uncompressed_bytes"] for x in libs if "peerconnection" in x["name"])
+
+        new, old = deltas(android, "stream-agents"), deltas(old_android, "stream-agents")
+        new_apk, old_apk = android["stream-agents"]["arm64_v8a"], old_android["stream-agents"]["arm64_v8a"]
+        lines.append("**Android (Kotlin)**")
+        lines.append("")
+        lines.append(
+            f"- vs. previous `stream-agents` (`{old_android['stream-agents']['artifact']}` in "
+            f"`sdk-size/reports/{prev_name}/`, Stream Video WebRTC):"
+        )
+        lines.append(f"  - Install delta dropped from {drop(old[0], new[0])}")
+        lines.append(f"  - Download delta dropped from {drop(old[1], new[1])}")
+        lines.append(
+            f"  - DEX dropped from {plain(old_apk['categories']['dex']['uncompressed'], new_apk['categories']['dex']['uncompressed'])} "
+            f"and WebRTC (`libjingle_peerconnection_so.so`) dropped from {plain(webrtc(old_android), webrtc(android))}"
+        )
+        lines.append(versus(f"`livekit` ({android['livekit']['artifact'].rsplit(':', 1)[-1]})", deltas(android, "livekit"), new))
+        lines.append(
+            versus(f"`stream-video` ({android['stream-video']['artifact'].rsplit(':', 1)[-1]})", deltas(android, "stream-video"), new)
+        )
+        lines.append("")
+    ios, old_ios = data.get("ios"), previous.get("ios")
+    if ios and old_ios and "stream-agents" in ios and "stream-agents" in old_ios:
+
+        def ios_deltas(results: dict, variant: str) -> tuple[int, int]:
+            base, app = results["baseline"], results[variant]
+            return (
+                app["install_bytes"] - base["install_bytes"],
+                app["ipa_download_bytes"] - base["ipa_download_bytes"],
+            )
+
+        def frameworks(results: dict) -> int:
+            return sum(f["bytes"] for f in results["stream-agents"]["frameworks"])
+
+        new, old = ios_deltas(ios, "stream-agents"), ios_deltas(old_ios, "stream-agents")
+        lines.append("**iOS (Swift)**")
+        lines.append("")
+        lines.append(
+            f"- vs. previous `StreamAgents` (`{old_ios['stream-agents']['artifact']}` in `sdk-size/reports/{prev_name}/`):"
+        )
+        lines.append(f"  - Install delta dropped from {drop(old[0], new[0])}")
+        lines.append(f"  - Download delta dropped from {drop(old[1], new[1])}")
+        lines.append(
+            f"  - Main binary dropped from {plain(old_ios['stream-agents']['executable_bytes'], ios['stream-agents']['executable_bytes'])} "
+            f"and embedded WebRTC dropped from {plain(frameworks(old_ios), frameworks(ios))}"
+        )
+        lines.append(versus("`livekit`", ios_deltas(ios, "livekit"), new))
+        lines.append(versus("`stream-video`", ios_deltas(ios, "stream-video"), new))
+        lines.append("")
+    return lines if len(lines) > 2 else []
+
+
 def render_report(date_str: str, data: dict) -> str:
     lines: list[str] = []
     lines.append(f"# SDK size for Voice AI, {date_str}")
@@ -546,6 +633,8 @@ def render_report(date_str: str, data: dict) -> str:
             "React Native host app (`react-native` + Hermes) is identical across all variants."
         )
         lines.append("")
+
+    lines.extend(render_comparison(date_str, data))
 
     # Key observations (computed directly from measured data)
     lines.append("## Key findings")
