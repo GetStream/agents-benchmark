@@ -20,6 +20,7 @@ android {
         create("livekit") { dimension = "sdk" }
         create("streamVideo") { dimension = "sdk" }
         create("streamAgents") { dimension = "sdk" }
+        create("streamAgentsVoice") { dimension = "sdk" }
     }
 
     buildTypes {
@@ -54,13 +55,19 @@ dependencies {
     "livekitImplementation"("io.livekit:noise:2.0.0")
     "livekitImplementation"("com.github.davidliu:audioswitch:89582c47c9a04c62f90aa5e57251af4800a62c9a")
 
-    // Exact native Android dependencies declared by @stream-io/video-react-native-sdk@1.48.1 + @stream-io/react-native-webrtc@156.0.0
+    // Exact native Android dependencies declared by @stream-io/video-react-native-sdk@1.49.2 + @stream-io/react-native-webrtc@156.0.2
     "streamVideoImplementation"("io.getstream:stream-video-webrtc-android:156.0.7")
     "streamVideoImplementation"("io.github.crow-misia.libyuv:libyuv-android:0.36.0")
     "streamVideoImplementation"("androidx.lifecycle:lifecycle-process:2.10.0")
 
-    // @stream-io/stream-agents@0.7.2 is pure JS; native deps are identical to streamVideo
+    // @stream-io/stream-agents@0.9.7 (`/video`) is pure JS; native deps are identical to streamVideo
     "streamAgentsImplementation"("io.getstream:stream-video-webrtc-android:156.0.7")
     "streamAgentsImplementation"("io.github.crow-misia.libyuv:libyuv-android:0.36.0")
     "streamAgentsImplementation"("androidx.lifecycle:lifecycle-process:2.10.0")
+
+    // Exact native Android dependencies declared by @stream-io/stream-agents-react-native@0.9.7 (`/voice`)
+    // + @stream-io/react-native-webrtc-audio-only@156.0.2. No Stream Video SDK. androidx.browser is 1.9.0
+    // (Auth Tab) because compileSdk >= 36 and AGP >= 8.9.1.
+    "streamAgentsVoiceImplementation"("io.getstream:stream-video-webrtc-android-audioonly:156.0.10")
+    "streamAgentsVoiceImplementation"("androidx.browser:browser:1.9.0")
 }

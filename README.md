@@ -20,7 +20,7 @@ Reproducible benchmarks comparing agent frameworks (Stream Agents, LangChain, Ve
 | [Voice latency](voice-latency/) | RTC setup, audio/video RTT and voice agent TTFA across US East, US West and Europe (Stream vs LiveKit) | [2026-12-17 Stream vs LiveKit](voice-latency/reports/2026-12-17-us-east4/REPORT.md) ([2026-12-15 FastJoin](voice-latency/reports/2026-12-15-rtc-stream-fastjoin/REPORT.md), [2026-12-08](voice-latency/reports/2026-12-08-us-east4/REPORT.md)) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one `n4a-standard-4` node holds, Stream Agents only | [2026-12-17 report](voice-concurrency/reports/2026-12-17-single-node/REPORT.md) ([2026-12-03](voice-concurrency/reports/2026-12-03-single-node/REPORT.md)) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-17 wave 13 and earlier runs](build-speed/REPORT.md) |
-| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-18 Android report](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17 report](sdk-size/reports/2026-12-17/REPORT.md) ([2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
+| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-18 Android + React Native report](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17 report](sdk-size/reports/2026-12-17/REPORT.md) ([2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
 | [Knowledge / RAG](knowledge/) | Chunking, direct retrieval, end-to-end RAG accuracy, latency and cost on Turbopuffer | [2026-12-17 report](knowledge/reports/2026-12-17/REPORT.md) ([2026-12-09](knowledge/reports/2026-12-09/REPORT.md)) |
 
 ## Chat latency
@@ -120,18 +120,19 @@ Reproduce: run `./setup.sh` once in `build-speed/`, then `MODEL=gemini-4-neon-hi
 
 ## SDK size
 
-Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md) (previous run: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)). Android was measured again on the published `stream-agents-android` 0.9.4: [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md).
+Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md) (previous run: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)). Android was measured again on the published `stream-agents-android` 0.9.4, and React Native on the published `@stream-io/stream-agents` / `@stream-io/stream-agents-react-native` 0.9.7: [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md).
 
 **December 17, 2026 highlight:** Audio-only WebRTC cuts Stream Agents well below full-RTC SDKs on both native mobile platforms:
 - **Android (`stream-agents-android` 0.9.4):** dropped **64%** from `+16.87 MB / +9.28 MB` to **`+6.08 MB / +3.15 MB`** (**2.45× smaller** install than LiveKit Android).
 - **iOS (`stream-agents-swift` PR #14):** dropped **75%** from `+28.91 MB / +11.81 MB` to **`+7.34 MB / +3.17 MB`** (**2.62× smaller** install than LiveKit iOS).
+- **React Native (`@stream-io/stream-agents-react-native` 0.9.7, `/voice` on `@stream-io/react-native-webrtc-audio-only` 156.0.2, December 18):** voice without the Stream Video SDK is **`+5.64 MB / +2.74 MB`**, against `+14.90 MB / +7.11 MB` for `stream-agents` on `/video` (**2.26× smaller** install than LiveKit React Native).
 
 | Platform | LiveKit (install / download) | Stream Video RTC (install / download) | Stream Agents (install / download) |
 | --- | ---: | ---: | ---: |
 | Android (Kotlin, arm64) | +14.88 MB / +7.51 MB | +15.70 MB / +8.24 MB | **+6.08 MB / +3.15 MB** |
 | iOS (Swift, arm64) | +19.25 MB / +8.49 MB | +21.31 MB / +9.04 MB | **+7.34 MB / +3.17 MB** |
 | Flutter (Android arm64) | +17.10 MB / +8.17 MB | +17.59 MB / +8.21 MB | +17.91 MB / +8.32 MB |
-| React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | +14.88 MB / +7.10 MB |
+| React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | **+5.64 MB / +2.74 MB** on `/voice` (+14.90 MB / +7.11 MB on `/video`) |
 
 Reproduce: `./run.sh` in [sdk-size/README.md](sdk-size/README.md#running-it) builds all four platforms and writes `reports/<date>/`.
 

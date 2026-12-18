@@ -27,15 +27,28 @@ const EXTERNAL = [
   "@stream-io/audio-session-manager",
   "react-native-incall-manager",
   "@livekit/react-native-expo-plugin",
+  // Optional peers of @stream-io/stream-agents-react-native (UI host libraries an app already has).
+  "react/*",
+  "@shopify/react-native-skia",
+  "react-native-safe-area-context",
+  "react-native-keyboard-controller",
 ];
 
-const VARIANTS = ["baseline", "livekit", "stream-video", "stream-agents"];
+const VARIANTS = ["baseline", "livekit", "stream-video", "stream-agents", "stream-agents-voice"];
+// stream-agents-voice has its own install (../js-voice): @stream-io/react-native-webrtc-audio-only and
+// @stream-io/react-native-webrtc cannot be installed together, and the SDK looks for both.
+const ENTRY_DIR = { "stream-agents-voice": join(here, "..", "js-voice") };
+// The full WebRTC package is not installed beside the audio-only one: Metro treats the SDK's
+// `require` of it inside try/catch as optional, so leave it unresolved here too (0 bytes).
+const EXTRA_EXTERNAL = {
+  "stream-agents-voice": ["@stream-io/react-native-webrtc", "@stream-io/react-native-webrtc/*"],
+};
 const results = {};
 
 for (const v of VARIANTS) {
   const outfile = join(outDir, `${v}.bundle.js`);
   await build({
-    entryPoints: [join(here, `entry-${v}.ts`)],
+    entryPoints: [join(ENTRY_DIR[v] ?? here, `entry-${v}.ts`)],
     bundle: true,
     minify: true,
     treeShaking: true,
@@ -44,11 +57,12 @@ for (const v of VARIANTS) {
     conditions: ["react-native", "browser", "import", "default"],
     format: "esm",
     outfile,
-    external: EXTERNAL,
+    external: [...EXTERNAL, ...(EXTRA_EXTERNAL[v] ?? [])],
     define: {
       __DEV__: "false",
       "process.env.NODE_ENV": '"production"',
     },
+    jsx: "automatic",
     loader: { ".png": "dataurl", ".jpg": "dataurl", ".svg": "text" },
   });
   const buf = readFileSync(outfile);
