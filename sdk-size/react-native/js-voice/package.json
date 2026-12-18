@@ -1,0 +1,11 @@
+{
+  "name": "sdk-size-rn-js-voice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "stream-agents-voice variant: its own install, so neither @stream-io/video-react-native-sdk nor the full @stream-io/react-native-webrtc is resolvable from its entry (an app has one WebRTC package, never both). The packages the React Native docs install for voice (GetStream/getstream.io content/docs/agents/react-native.md @ 6c458ac).",
+  "dependencies": {
+    "@stream-io/react-native-webrtc-audio-only": "156.0.2",
+    "@stream-io/stream-agents": "0.9.7",
+    "@stream-io/stream-agents-react-native": "0.9.7"
+  }
+}

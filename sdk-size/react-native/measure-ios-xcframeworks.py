@@ -11,6 +11,13 @@ FRAMEWORKS = {
         "version": "156.0.7",
         "url": "https://github.com/GetStream/stream-video-swift-webrtc/releases/download/156.0.7/WebRTC.xcframework.zip",
     },
+    # Pinned by the audio-only build of @stream-io/react-native-webrtc (`"streamWebRTC": { "audioOnly": true }`):
+    # @stream-io/react-native-webrtc-audio-only.
+    "stream-webrtc-audio-only-156.0.10": {
+        "sdk_package": "@stream-io/react-native-webrtc-audio-only@156.0.2",
+        "version": "156.0.10",
+        "url": "https://github.com/GetStream/stream-video-swift-webrtc/releases/download/156.0.10/StreamWebRTCAudioOnly.xcframework.zip",
+    },
     "livekit-webrtc-150.7871.04": {
         "sdk_package": "@livekit/react-native-webrtc@150.2.0",
         "version": "150.7871.04",

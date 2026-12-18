@@ -231,14 +231,21 @@ def collect_react_native() -> dict | None:
         (
             "stream-video",
             "streamVideo",
-            "@stream-io/video-react-native-sdk@1.48.1 + @stream-io/react-native-webrtc@156.0.0",
+            "@stream-io/video-react-native-sdk@1.49.1 + @stream-io/react-native-webrtc@156.0.1",
             "stream-webrtc-156.0.7",
         ),
         (
             "stream-agents",
             "streamAgents",
-            "@stream-io/stream-agents@0.7.2 + @stream-io/video-react-native-sdk@1.48.1 + @stream-io/react-native-webrtc@156.0.0",
+            "@stream-io/stream-agents@0.9.5 + @stream-io/video-react-native-sdk@1.49.1 + @stream-io/react-native-webrtc@156.0.1",
             "stream-webrtc-156.0.7",
+        ),
+        (
+            "stream-agents-voice",
+            "streamAgentsVoice",
+            "@stream-io/stream-agents@0.9.7/voice + @stream-io/stream-agents-react-native@0.9.7/voice + "
+            "@stream-io/react-native-webrtc-audio-only@156.0.2",
+            "stream-webrtc-audio-only-156.0.10",
         ),
     ]
 
@@ -272,9 +279,9 @@ def get_toolchain_info() -> dict:
         env={"DEVELOPER_DIR": os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")},
     ).replace("\n", " / ")
     node = run(["node", "-v"])
-    java = run(
-        ["/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java", "-version"]
-    ).splitlines()[0]
+    # The JDK the build scripts use: $JAVA_HOME, else Android Studio's.
+    java_home = os.environ.get("JAVA_HOME", "/Applications/Android Studio.app/Contents/jbr/Contents/Home")
+    java = run([os.path.join(java_home, "bin", "java"), "-version"]).splitlines()[0]
     return {
         "host": f"{platform.system()} {platform.release()} ({platform.machine()})",
         "xcode": xcode,
@@ -283,6 +290,84 @@ def get_toolchain_info() -> dict:
         "flutter_docker_image": "ghcr.io/cirruslabs/flutter:3.44.0 (Flutter 3.44.0 / Dart 3.12.0, linux/amd64)",
         "node": node,
     }
+
+
+RN_VARIANTS = ["baseline", "livekit", "stream-video", "stream-agents", "stream-agents-voice"]
+RN_LABELS = [
+    ("livekit", "LiveKit"),
+    ("stream-video", "Stream Video (RTC)"),
+    ("stream-agents", "Stream Agents"),
+    ("stream-agents-voice", "Stream Agents voice, audio-only"),
+]
+
+
+def render_rn_voice_notes(rn: dict) -> list[str]:
+    """What the stream-agents-voice variant is, which packages it installs, and its deltas."""
+    v = rn.get("stream-agents-voice")
+    if not v:
+        return []
+    lines = [
+        "`stream-agents-voice` is voice on React Native without Stream Video: core "
+        "`@stream-io/stream-agents/voice` (its own audio-only call client), the React Native SDK's `./voice` "
+        "entry (registers the React Native media platform and resolves WebRTC), and "
+        "`@stream-io/react-native-webrtc-audio-only`. Its JS entry starts a `VoiceSession`, joins, unmutes and "
+        "leaves. Its Android flavor carries `io.getstream:stream-video-webrtc-android-audioonly` 156.0.10 and `androidx.browser` 1.9.0 (the React "
+        "Native SDK's own Maven dependency); its iOS column is `StreamWebRTCAudioOnly.xcframework` 156.0.10, "
+        "which the audio-only package's podspec pins. The `stream-agents` variant, by contrast, measures "
+        "`@stream-io/stream-agents/video` on the Stream Video React Native SDK and does not include "
+        "`@stream-io/stream-agents-react-native` at all.",
+        "",
+        "It installs what the React Native docs install for a voice call (`npm install @stream-io/stream-agents "
+        "@stream-io/stream-agents-react-native` plus `@stream-io/react-native-webrtc-audio-only`; docs source: "
+        "`GetStream/getstream.io` `content/docs/agents/react-native.md` at `6c458ac`, merged in "
+        "GetStream/getstream.io#1834, not yet deployed), and its entry follows the docs' headless voice example: "
+        "`import \"@stream-io/stream-agents-react-native/voice\"` before the call's code, then `VoiceSession` "
+        "from `@stream-io/stream-agents/voice`. Published packages measured:",
+        "",
+        "- `@stream-io/stream-agents@0.9.7`",
+        "- `@stream-io/stream-agents-react-native@0.9.7`",
+        "- `@stream-io/react-native-webrtc-audio-only@156.0.2` (pins WebRTC 156.0.10: "
+        "`io.getstream:stream-video-webrtc-android-audioonly:156.0.10` on Android, "
+        "`StreamWebRTCAudioOnly.xcframework` 156.0.10 on iOS)",
+        "",
+    ]
+    lines.append(
+        "Not counted, as for the other variants: the React Native SDK's own Kotlin and Swift sources (only the Maven "
+        "dependencies its `build.gradle` declares are), and the optional peers the docs add for `VoiceView` and the "
+        "composer (`@shopify/react-native-skia` draws the voice glow, `@react-native-community/netinfo` the offline "
+        "banner): this entry is headless. esbuild tree-shakes the React Native SDK's `./voice` entry; Metro does not, "
+        "so an app's bundle keeps its voice views as well. The `stream-agents` iOS column is the full "
+        "`WebRTC.xcframework` 156.0.7 that `@stream-io/react-native-webrtc@156.0.1` pins; the full 156.0.10 slice is "
+        "within 100 bytes of it."
+    )
+    lines.append("")
+    ios_w = v.get("ios_webrtc_arm64")
+    sa = rn.get("stream-agents")
+    if sa and sa.get("android_arm64_v8a") and v.get("android_arm64_v8a"):
+        rows = [
+            ("JS bundle (min)", v["js_bundle"]["raw_bytes"], sa["js_bundle"]["raw_bytes"]),
+            ("JS bundle (gzip-9)", v["js_bundle"]["gzip_bytes"], sa["js_bundle"]["gzip_bytes"]),
+            ("Android arm64 APK", v["android_arm64_v8a"]["apk_bytes"], sa["android_arm64_v8a"]["apk_bytes"]),
+            (
+                "Android arm64 gzip-9",
+                v["android_arm64_v8a"]["gzip_download_bytes"],
+                sa["android_arm64_v8a"]["gzip_download_bytes"],
+            ),
+        ]
+        if ios_w and sa.get("ios_webrtc_arm64"):
+            rows.append(
+                (
+                    "iOS arm64 WebRTC slice",
+                    ios_w["ios_arm64_app_uncompressed_bytes"],
+                    sa["ios_webrtc_arm64"]["ios_arm64_app_uncompressed_bytes"],
+                )
+            )
+        lines.append("| `stream-agents-voice` vs `stream-agents` | voice | stream-agents | delta |")
+        lines.append("| --- | ---: | ---: | ---: |")
+        for label, a, b in rows:
+            lines.append(f"| {label} | {a:,} B | {b:,} B | {delta_mb(a, b)} ({(a - b) / b:+.0%}) |")
+        lines.append("")
+    return lines
 
 
 def render_report(date_str: str, data: dict) -> str:
@@ -306,6 +391,22 @@ def render_report(date_str: str, data: dict) -> str:
         "every platform."
     )
     lines.append("")
+    missing = [
+        name
+        for key, name in (
+            ("android", "Android (Kotlin)"),
+            ("ios", "iOS (Swift)"),
+            ("flutter", "Flutter (Dart)"),
+            ("react_native", "React Native"),
+        )
+        if not data.get(key)
+    ]
+    if missing:
+        lines.append(
+            f"This run measured only part of the suite; not measured here: {', '.join(missing)}. "
+            "See earlier reports in `reports/` for those platforms."
+        )
+        lines.append("")
 
     # Summary table
     lines.append("## Summary (arm64 delta over baseline)")
@@ -354,7 +455,7 @@ def render_report(date_str: str, data: dict) -> str:
     rn = data.get("react_native")
     if rn and "baseline" in rn and rn["baseline"].get("android_arm64_v8a"):
         b = rn["baseline"]["android_arm64_v8a"]
-        for k, label in [("livekit", "LiveKit"), ("stream-video", "Stream Video (RTC)"), ("stream-agents", "Stream Agents")]:
+        for k, label in RN_LABELS:
             if k in rn and rn[k].get("android_arm64_v8a"):
                 m = rn[k]["android_arm64_v8a"]
                 lines.append(
@@ -510,7 +611,7 @@ def render_report(date_str: str, data: dict) -> str:
         )
         lines.append("| --- | ---: | ---: | ---: | ---: | ---: |")
         b_apk = rn["baseline"]["android_arm64_v8a"]
-        for k in ["baseline", "livekit", "stream-video", "stream-agents"]:
+        for k in RN_VARIANTS:
             if k not in rn:
                 continue
             entry = rn[k]
@@ -531,7 +632,7 @@ def render_report(date_str: str, data: dict) -> str:
         lines.append("")
         lines.append("Native `arm64-v8a` `.so` libraries pulled by the React Native Android modules:")
         lines.append("")
-        for k in ["livekit", "stream-video", "stream-agents"]:
+        for k in RN_VARIANTS[1:]:
             if k in rn and rn[k].get("android_arm64_v8a"):
                 libs = ", ".join(
                     f"`{Path(x['name']).name}` ({mb(x['uncompressed_bytes'])})"
@@ -546,6 +647,7 @@ def render_report(date_str: str, data: dict) -> str:
             "React Native host app (`react-native` + Hermes) is identical across all variants."
         )
         lines.append("")
+        lines.extend(render_rn_voice_notes(rn))
 
     # Key observations (computed directly from measured data)
     lines.append("## Key findings")
@@ -634,6 +736,34 @@ def render_report(date_str: str, data: dict) -> str:
             f"`+{mb(flt_sa_over_sv_inst)}` install (`+{mb(flt_sa_over_sv_dl)}` gzip-9). "
             f"On **React Native**, `@stream-io/stream-agents` is pure TypeScript with "
             f"optional peer deps and adds just `+{kb(rn_sa_over_sv_gz)}` gzipped (`+{kb(rn_sa_over_sv_raw)}` minified)."
+        )
+    rn_v = (rn or {}).get("stream-agents-voice")
+    rn_sa = (rn or {}).get("stream-agents")
+    rn_b = (rn or {}).get("baseline")
+    if rn_v and rn_sa and rn_b and rn_v.get("android_arm64_v8a") and rn_sa.get("android_arm64_v8a"):
+        b_apk = rn_b["android_arm64_v8a"]
+        v_inst = rn_v["android_arm64_v8a"]["apk_bytes"] - b_apk["apk_bytes"]
+        v_dl = rn_v["android_arm64_v8a"]["gzip_download_bytes"] - b_apk["gzip_download_bytes"]
+        sa_inst = rn_sa["android_arm64_v8a"]["apk_bytes"] - b_apk["apk_bytes"]
+        sa_dl = rn_sa["android_arm64_v8a"]["gzip_download_bytes"] - b_apk["gzip_download_bytes"]
+        lk = rn.get("livekit", {}).get("android_arm64_v8a")
+        lk_inst = lk["apk_bytes"] - b_apk["apk_bytes"] if lk else None
+        v_ios = rn_v.get("ios_webrtc_arm64")
+        sa_ios = rn_sa.get("ios_webrtc_arm64")
+        ios_part = (
+            f" On iOS the audio-only WebRTC slice is {mb(v_ios['ios_arm64_app_uncompressed_bytes'])} against "
+            f"{mb(sa_ios['ios_arm64_app_uncompressed_bytes'])}."
+            if v_ios and sa_ios
+            else ""
+        )
+        lk_part = f", and {lk_inst / v_inst:.2f}× smaller than LiveKit (+{mb(lk_inst)})" if lk_inst else ""
+        findings.append(
+            f"**Voice without Stream Video on React Native:** `stream-agents-voice` adds "
+            f"**+{mb(v_inst)}** Android `arm64-v8a` install / **+{mb(v_dl)}** gzip-9 download, against "
+            f"+{mb(sa_inst)} / +{mb(sa_dl)} for `stream-agents` on the Stream Video SDK "
+            f"({sa_inst / v_inst:.2f}× smaller{lk_part}). Its JS bundle is "
+            f"{kb(rn_v['js_bundle']['gzip_bytes'])} gzipped against {kb(rn_sa['js_bundle']['gzip_bytes'])}."
+            f"{ios_part}"
         )
     findings.append(
         "**Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), "

@@ -20,6 +20,7 @@ android {
         create("livekit") { dimension = "sdk" }
         create("streamVideo") { dimension = "sdk" }
         create("streamAgents") { dimension = "sdk" }
+        create("streamAgentsVoice") { dimension = "sdk" }
     }
 
     buildTypes {
@@ -63,4 +64,12 @@ dependencies {
     "streamAgentsImplementation"("io.getstream:stream-video-webrtc-android:156.0.7")
     "streamAgentsImplementation"("io.github.crow-misia.libyuv:libyuv-android:0.36.0")
     "streamAgentsImplementation"("androidx.lifecycle:lifecycle-process:2.10.0")
+
+    // Voice without Stream Video: @stream-io/stream-agents (core `./voice`) + @stream-io/stream-agents-react-native
+    // + @stream-io/react-native-webrtc-audio-only@156.0.2. The audio-only package's android/build.gradle
+    // declares only this artifact (no libyuv, no lifecycle-process).
+    "streamAgentsVoiceImplementation"("io.getstream:stream-video-webrtc-android-audioonly:156.0.10")
+    // @stream-io/stream-agents-react-native's android/build.gradle: androidx.browser 1.9.0 with compileSdk >= 36 and
+    // AGP >= 8.9.1 (1.8.0 below). Its other androidx imports come with react-android, as for the host app.
+    "streamAgentsVoiceImplementation"("androidx.browser:browser:1.9.0")
 }
