@@ -20,7 +20,7 @@ Reproducible benchmarks comparing agent frameworks (Stream Agents, LangChain, Ve
 | [Voice latency](voice-latency/) | RTC setup, audio/video RTT and voice agent TTFA across US East, US West and Europe (Stream vs LiveKit) | [2026-12-17 Stream vs LiveKit](voice-latency/reports/2026-12-17-us-east4/REPORT.md) ([2026-12-15 FastJoin](voice-latency/reports/2026-12-15-rtc-stream-fastjoin/REPORT.md), [2026-12-08](voice-latency/reports/2026-12-08-us-east4/REPORT.md)) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one `n4a-standard-4` node holds, Stream Agents only | [2026-12-17 report](voice-concurrency/reports/2026-12-17-single-node/REPORT.md) ([2026-12-03](voice-concurrency/reports/2026-12-03-single-node/REPORT.md)) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-17 wave 13 and earlier runs](build-speed/REPORT.md) |
-| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-17 report](sdk-size/reports/2026-12-17/REPORT.md) ([2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
+| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-18 report](sdk-size/reports/2026-12-18/REPORT.md) (Android, iOS, React Native), [2026-12-17 report](sdk-size/reports/2026-12-17/REPORT.md) ([2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
 | [Knowledge / RAG](knowledge/) | Chunking, direct retrieval, end-to-end RAG accuracy, latency and cost on Turbopuffer | [2026-12-17 report](knowledge/reports/2026-12-17/REPORT.md) ([2026-12-09](knowledge/reports/2026-12-09/REPORT.md)) |
 
 ## Chat latency
@@ -120,10 +120,10 @@ Reproduce: run `./setup.sh` once in `build-speed/`, then `MODEL=gemini-4-neon-hi
 
 ## SDK size
 
-Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md) (previous run: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)).
+Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md) (previous run: [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)). [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md) measures Android again on the published `stream-agents-android` 0.9.4, reruns iOS, and adds React Native `stream-agents-voice` (voice without Stream Video, on audio-only WebRTC).
 
 **December 17, 2026 highlight:** Audio-only WebRTC cuts Stream Agents well below full-RTC SDKs on both native mobile platforms:
-- **Android (`stream-agents-android` PR #57):** dropped **64%** from `+16.87 MB / +9.28 MB` to **`+6.08 MB / +3.15 MB`** (**2.45× smaller** install than LiveKit Android).
+- **Android (`stream-agents-android` 0.9.4):** dropped **64%** from `+16.87 MB / +9.28 MB` to **`+6.08 MB / +3.15 MB`** (**2.45× smaller** install than LiveKit Android).
 - **iOS (`stream-agents-swift` PR #14):** dropped **75%** from `+28.91 MB / +11.81 MB` to **`+7.34 MB / +3.17 MB`** (**2.62× smaller** install than LiveKit iOS).
 
 | Platform | LiveKit (install / download) | Stream Video RTC (install / download) | Stream Agents (install / download) |
