@@ -9,14 +9,15 @@ Measures the binary size impact of adding Voice-AI-capable SDKs from **Stream** 
 
 ## Variants
 
-Every platform builds four variants from an identical baseline app. Each SDK variant wires real voice-session entry points (create client, connect/join call, enable microphone, leave/disconnect) so R8, `ld`, Dart AOT, and esbuild retain the real SDK code an app ships rather than dead-stripping it.
+Every platform builds four variants from an identical baseline app (React Native builds a fifth, `stream-agents-voice`). Each SDK variant wires real voice-session entry points (create client, connect/join call, enable microphone, leave/disconnect) so R8, `ld`, Dart AOT, and esbuild retain the real SDK code an app ships rather than dead-stripping it.
 
 | Variant | What it includes |
 | --- | --- |
 | `baseline` | Minimal empty app with no voice SDK |
 | `livekit` | LiveKit's client SDK (`livekit-android`, `LiveKit`, `livekit_client`, `@livekit/react-native` + `livekit-client`) |
 | `stream-video` | Stream Video RTC SDK (`stream-video-android-core`, `StreamVideo`, `stream_video_flutter`, `@stream-io/video-react-native-sdk`) — closest structural peer to LiveKit's RTC SDK |
-| `stream-agents` | Stream's voice-capable Agents SDK (`stream-agents-android-voice`, `StreamAgentsVoice`, `stream_agents`, `@stream-io/stream-agents` + `@stream-io/video-react-native-sdk`) — includes agent session socket, tool calling, and Stream WebRTC (using the audio-only WebRTC framework on iOS) |
+| `stream-agents` | Stream's voice-capable Agents SDK (`stream-agents-android-voice`, `StreamAgentsVoice`, `stream_agents`, `@stream-io/stream-agents` `/video` + `@stream-io/video-react-native-sdk`) — includes agent session socket, tool calling, and Stream WebRTC (using the audio-only WebRTC framework on iOS) |
+| `stream-agents-voice` | React Native only: voice without the Stream Video SDK (`@stream-io/stream-agents` `/voice` + `@stream-io/stream-agents-react-native` `/voice` + `@stream-io/react-native-webrtc-audio-only`), installed apart in `react-native/js-voice/` because the audio-only and full WebRTC packages cannot be installed together |
 
 ## Running it
 

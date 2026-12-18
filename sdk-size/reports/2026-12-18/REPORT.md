@@ -11,6 +11,10 @@ Because Stream ships both a full **Stream Agents** SDK (agent session socket, to
 | Android (Kotlin) | LiveKit | `io.livekit:livekit-android:2.31.0` | +14.88 MB | +7.51 MB |
 | Android (Kotlin) | Stream Video (RTC) | `io.getstream:stream-video-android-core:1.35.0` | +15.70 MB | +8.24 MB |
 | Android (Kotlin) | Stream Agents | `io.getstream:stream-agents-android-core:0.9.4 + io.getstream:stream-agents-android-voice:0.9.4` | +6.08 MB | +3.15 MB |
+| React Native (Android arm64 + JS) | LiveKit | `@livekit/react-native@3.2.0 + livekit-client@2.26.3 + @livekit/react-native-webrtc@150.2.0` | +12.71 MB | +6.32 MB |
+| React Native (Android arm64 + JS) | Stream Video (RTC) | `@stream-io/video-react-native-sdk@1.49.2 + @stream-io/react-native-webrtc@156.0.2` | +14.83 MB | +7.05 MB |
+| React Native (Android arm64 + JS) | Stream Agents (`/video`) | `@stream-io/stream-agents@0.9.7 (/video) + @stream-io/video-react-native-sdk@1.49.2 + @stream-io/react-native-webrtc@156.0.2` | +14.90 MB | +7.11 MB |
+| React Native (Android arm64 + JS) | Stream Agents voice (`/voice`) | `@stream-io/stream-agents@0.9.7 (/voice) + @stream-io/stream-agents-react-native@0.9.7 + @stream-io/react-native-webrtc-audio-only@156.0.2` | +5.64 MB | +2.74 MB |
 
 **Reading install vs. download size:** Android APKs with `minSdk >= 23` store native `.so` libraries uncompressed so Android can `mmap` them directly (hence APK file size reflects on-device install size), while Google Play delivers compressed splits over the wire (approximated here by `gzip -9` of the `arm64-v8a` APK). iOS reports uncompressed `.app` install size and `zip -6` `.ipa` download size for the thinned `arm64` device slice.
 
@@ -33,16 +37,43 @@ Native `arm64-v8a` `.so` breakdown:
 
 Correction to the 2026-12-17 report: that run built `stream-agents` against a local, `arm64-v8a`-only build of the audio-only WebRTC (`156.0.7-ao4`, labelled `156.0.9` in the report), so its `stream-agents` universal APK (6.16 MB) was understated; the published `stream-video-webrtc-android-audioonly` 156.0.10 measured here ships four ABIs. The `arm64-v8a` figures of the two reports are comparable.
 
+## React Native
+
+Measured across all three layers a React Native mobile app ships: (1) minified, tree-shaken JavaScript bundle (`esbuild`, externalizing shared React Native host modules identically across variants), (2) Android `arm64-v8a` release APK containing the exact native Maven dependencies declared by each package's `android/build.gradle` plus the minified JS bundle in `assets/index.android.bundle`, and (3) the `ios-arm64` device slice of the WebRTC XCFramework pinned by each package's `.podspec`.
+
+| Variant | JS bundle (min) | JS bundle (gzip-9) | Android arm64 APK delta | Android gzip-9 delta | iOS `arm64` WebRTC slice (install / zip) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline | 0.1 KB | 0.1 KB | +0.00 MB | +0.00 MB | 0.00 MB / 0.00 MB |
+| livekit | 913.5 KB | 247.2 KB | +12.71 MB | +6.32 MB | 12.35 MB / 5.69 MB |
+| stream-video | 866.1 KB | 251.8 KB | +14.83 MB | +7.05 MB | 12.96 MB / 5.97 MB |
+| stream-agents | 1061.5 KB | 313.7 KB | +14.90 MB | +7.11 MB | 12.96 MB / 5.97 MB |
+| stream-agents-voice | 497.8 KB | 151.2 KB | +5.64 MB | +2.74 MB | 4.19 MB / 1.94 MB |
+
+Native `arm64-v8a` `.so` libraries pulled by the React Native Android modules:
+
+- **livekit**: `liblkjingle_peerconnection_so.so` (12.27 MB), `libnoise.so` (0.02 MB)
+- **stream-video**: `libjingle_peerconnection_so.so` (13.42 MB), `libyuv_android.so` (0.91 MB)
+- **stream-agents**: `libjingle_peerconnection_so.so` (13.42 MB), `libyuv_android.so` (0.91 MB)
+- **stream-agents-voice**: `libjingle_peerconnection_so.so` (5.25 MB)
+
+All React Native packages come from npm (`registry.npmjs.org`), not local tarballs or branches. `stream-agents-voice` imports `@stream-io/stream-agents-react-native/voice` (which registers the React Native media platform), `StreamAgents` from `@stream-io/stream-agents`, and `VoiceSession` from `@stream-io/stream-agents/voice`, with no Stream Video SDK. It is installed apart in `react-native/js-voice/` because `@stream-io/react-native-webrtc-audio-only` and `@stream-io/react-native-webrtc` cannot be installed together. Its native dependencies are the audio-only WebRTC (`io.getstream:stream-video-webrtc-android-audioonly:156.0.10` on Android, `StreamWebRTCAudioOnly.xcframework` 156.0.10 on iOS, both pinned by `@stream-io/react-native-webrtc-audio-only@156.0.2`) and `androidx.browser:browser:1.9.0` from `@stream-io/stream-agents-react-native`.
+
+For reference, the 2026-12-17 report measured `stream-agents` on `/video` at `@stream-io/stream-agents@0.9.5 + @stream-io/video-react-native-sdk@1.49.1 + @stream-io/react-native-webrtc@156.0.1` (the same full WebRTC 156.0.7 binaries): JS 1013.0 KB minified / 298.6 KB gzip-9, Android `arm64-v8a` **+14.88 MB** install / **+7.10 MB** gzip-9, iOS WebRTC slice 12.96 MB / 5.97 MB. Moving to 0.9.7 adds 15.1 KB gzip-9 of JS and 0.02 MB to the Android APK; its native libraries are unchanged. Stream Video moved from 1.49.1 to 1.49.2 (JS 249.8 KB to 251.8 KB gzip-9; Android delta unchanged at +14.83 MB). LiveKit's versions are unchanged; a fresh install of its transitive dependencies moved its JS by under 0.2 KB.
+
+Caveat on React Native: the Android APK and iOS XCFramework measurements capture the native WebRTC, libyuv, noise-suppression, and audio-routing binaries plus the JS bundle, and omit the thin React Native native-module bridge wrapper source files (Java/Kotlin/ObjC glue, typically ~100–250 KB) because a full React Native host app (`react-native` + Hermes) is identical across all variants.
+
 ## Key findings
 
 1. **Audio-only WebRTC cuts Android `stream-agents-android` footprint below full-RTC SDKs:** `stream-agents-android-core` + `stream-agents-android-voice` (audio-only WebRTC, `stream-video-webrtc-android-audioonly` 156.0.10) ships 5.26 MB of native libraries (`libjingle_peerconnection_so.so`, `libandroidx.graphics.path.so`) and 1.49 MB of DEX, for a total `arm64-v8a` delta of **+6.08 MB** APK install / **+3.15 MB** gzip-9 download — **2.45× smaller** than LiveKit (+14.88 MB / +7.51 MB, 14.04 MB native) and **2.58× smaller** than Stream Video (+15.70 MB / +8.24 MB, 13.45 MB native).
-2. **Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), matching App Store and Google Play reporting. Exact byte counts for every file are in `results.json`.
+2. **Voice on React Native without Stream Video (`/voice`):** `@stream-io/stream-agents-react-native` `/voice` on `@stream-io/react-native-webrtc-audio-only` adds **+5.64 MB** Android `arm64-v8a` install / **+2.74 MB** gzip-9 download — 2.64× smaller than `stream-agents` on `/video` (+14.90 MB), 2.26× smaller than LiveKit (+12.71 MB) and 2.63× smaller than Stream Video (+14.83 MB). Its iOS `arm64` WebRTC slice is 4.19 MB (`StreamWebRTCAudioOnly`) against 12.96 MB, and its JS bundle 151.2 KB gzipped against 313.7 KB.
+3. **Units:** All megabyte and kilobyte figures use decimal SI units (`1 MB = 1,000,000 B`, `1 KB = 1,000 B`), matching App Store and Google Play reporting. Exact byte counts for every file are in `results.json`.
 
 ## Environment & reproducibility
 
-- **Host:** `Darwin 27.2.0 (arm64)`
+- **Host:** `Darwin 27.2.0 (arm64)` for Android (Kotlin), `Darwin 27.3.0 (arm64)` for React Native
 - **iOS:** `Xcode 27.3 / Build version 27C47`
-- **Android:** `AGP 9.4.1 / Gradle 9.7.1 / Kotlin 2.4.20 / compileSdk 37 / minSdk 24` (`openjdk version "21.0.8" 2025-07-15`)
+- **Android:** `AGP 9.4.1 / Gradle 9.7.1 / Kotlin 2.4.20 / compileSdk 37 / minSdk 24` (`openjdk version "21.0.8" 2025-07-15` for Android (Kotlin), `openjdk version "17.0.21.1" 2026-11-17` for React Native)
 - **Flutter:** `ghcr.io/cirruslabs/flutter:3.44.0 (Flutter 3.44.0 / Dart 3.12.0, linux/amd64)`
-- **React Native JS:** `Node v26.0.0` + `esbuild 0.25.5`
+- **React Native JS:** `Node v24.24.0` + `esbuild 0.25.5`
+- **React Native run (2026-12-18):** `cd sdk-size && ./run.sh react-native` (= `react-native/build.sh`: `npm install --legacy-peer-deps` in `react-native/js-voice` and `react-native/js`, `node bundle.mjs`, `./gradlew assembleRelease`, `python3 measure-ios-xcframeworks.py`), then `python3 measure.py --date 2026-12-18`, which adds React Native to this report and keeps the Android (Kotlin) rows measured earlier the same day
 - **Reproduce:** `./run.sh` (or `./run.sh android`, `./run.sh ios`, `./run.sh flutter`, `./run.sh react-native`)
