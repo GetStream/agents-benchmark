@@ -147,7 +147,7 @@ def collect_android() -> dict | None:
         (
             "stream-agents",
             "streamAgents",
-            "GetStream/stream-agents-android PR #57 @ 66af586 (stream-agents-android-core + stream-agents-android-voice)",
+            "io.getstream:stream-agents-android-core:0.9.4 + io.getstream:stream-agents-android-voice:0.9.4",
         ),
     ]
     out = {}
@@ -592,7 +592,7 @@ def render_report(date_str: str, data: dict) -> str:
         findings.append(
             f"**Audio-only WebRTC cuts Android `stream-agents-android` footprint below full-RTC SDKs:** "
             f"`stream-agents-android-core` + `stream-agents-android-voice` (audio-only WebRTC, "
-            f"`stream-video-webrtc-android-audioonly` 156.0.9) ships {mb(and_sa['categories']['native']['uncompressed'])} "
+            f"`stream-video-webrtc-android-audioonly` 156.0.10) ships {mb(and_sa['categories']['native']['uncompressed'])} "
             f"of native libraries ({sa_libs}) and {mb(and_sa['categories']['dex']['uncompressed'])} of DEX, for a total "
             f"`arm64-v8a` delta of **+{mb(and_sa_inst)}** APK install / **+{mb(and_sa_dl)}** gzip-9 download — "
             f"**{and_lk_inst / and_sa_inst:.2f}× smaller** than LiveKit (+{mb(and_lk_inst)} / +{mb(and_lk_dl)}, "
