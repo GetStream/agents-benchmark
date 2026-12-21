@@ -11,6 +11,10 @@ It focuses on 8 different metrics
 6. Knowledge / RAG. Retrieval quality, end-to-end answer accuracy, latency and cost across chunking and search strategies
 7. Voice quality bench. Interrupt benchmark, as well as quality benchmarks
 
+## Quick High level Summary
+
+TODO
+
 ## Overview
 
 Reproducible benchmarks comparing agent frameworks (Stream Agents, LangChain, Vercel eve, and LiveKit). Each benchmark gives every framework the same task, model and data, reports every run (failed ones included), and records the commits and commands used.
