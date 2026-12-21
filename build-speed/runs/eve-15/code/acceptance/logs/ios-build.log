@@ -1,0 +1,466 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -project /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj -scheme KitebaseSupport -configuration Debug -destination id=B49B2F2B-62BD-45E8-BCC0-AE9B588A4972 -derivedDataPath /Users/Shared/agents-bench/runs/eve-15/state/ios-derived CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'KitebaseSupport' in project 'KitebaseSupport' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 38c3101d3d00c73b929ee06bc5f88fd6
+Build description path: /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/XCBuildData/38c3101d3d00c73b929ee06bc5f88fd6.xcbuilddata
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/CompilationCache.noindex
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/CompilationCache.noindex
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    builtin-create-build-directory /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport-ca80e40b88c6ba861f8eab73cc2b9e0a-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport.xcodeproj
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport-ca80e40b88c6ba861f8eab73cc2b9e0a-VFS-iphonesimulator/all-product-headers.yaml
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-non-framework-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /bin/mkdir -p /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.hmap (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.hmap
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList
+
+WriteAuxiliaryFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    write-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList
+
+Ld /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/__preview.dylib normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -install_name @rpath/KitebaseSupport.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/__preview.dylib
+
+ProcessInfoPlistFile /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/Info.plist (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-infoPlistUtility /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist
+
+SwiftDriver KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/eve-15/project/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-AN0VIB4ZX1ZH52UFK2WEZ3MK6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/ptrauth-C9ZR90K1IDD06UIKWOTRCLU9M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_float-38LH8JEY8L7R6Q7LAQ9ARSXE3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/ptrcheck-8R4GAXHRISJWVBD09LMNR056T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-8YVBI57DZICQ2D7UI3EJKR5PH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-5AGHQD29ZP7REOPOZOMDLAJT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-L3K635RICHPUXMFRZXAFFIIR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-1IL66NGWPEFKLRD2TJID0H6QE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-4CNTUWPYJ3TSYVWU15CPZMG60.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/SwiftShims-1TPU084ME24MP6J4PJJ9BZAR6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-1EAJH0P290ZQUW78K9PY56XY1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-9FJUB0BNUIV6SNN4P6T5QRALK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_limits-50U2C33W3A2NMEECLR9REAJEF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/string_h-HB3IDGI2CIG5WO4LXZ8A4R7K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/sys_types-HMM6FTZUHC1ZIZI1EHLJ2DWF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-2JB3KJ9BAEAOLHH96CKIOWRAW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-HAXCUSZAX3G18VJXR2VWWQGA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-34RYFSYNB1SMMAB4M19UR2WOQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-3TXIRDDIHJ6KJ3LK44XM5ZS0O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-FBZ71TTNFKUIC7TEGR5EH7XU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-CFKJKKH9GNM1V3XGJWP3RBN7Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Darwin-74OP3JRIXEJKMJ13J2UOOEB0T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/simd-4UCI4P5OTP912EK6LE7PFQXTA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/ObjectiveC-9AB7P60Q37J4CWU3CO2RP9VZQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/MachO-C5RYH52G7JSKKGSTEM7LIK2H0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/os_object-DDHJ0VEEP5Q6XDOBAL21TMCG0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Spatial-6YW1J6YCG0G1JLEL8LXPVJ84N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/os_workgroup-AJ8XF7E742O23N7GWGAD0HG51.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Dispatch-6UL8PHV6P2H9OCRSC578963R5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/XPC-DXL0DCSI2QE1T2V0PVI4XSAII.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreFoundation-8THMCZVBZTYO30AGOD3A0PXME.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/os-EJ8BZU3IDAY9W6MM0ATPGJXPT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CFNetwork-41UAOAT0X6N2A7PNMBRF0Q7GD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Security-BNUS0GESHY4WQM878X3IKANH1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreGraphics-1K3L9R57U5N5QGE9WMICC1O8X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreAudioTypes-4NKXFCIWP8YJ2RK73DHLM2HO9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreAudio-1YG7OOGDX0JU0Z7C89I6GJZ3Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Foundation-8ZUJC8MZ8N14V2D9DH1U2J132.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/ImageIO-108SS5K1NKHK90D53WTXL4TS4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreText-8DQSCJK9KIL7RSWNPA4CSMKOH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/FileProvider-4MBENYAXBSVR1XT7NYMHVEVAG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreTransferable-WFXS1XJ3CA3OZQGQXUSRXG4W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Accessibility-4A1CJWRJ3Y0QTC9YV06C5Z6E3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-4HA9TFHPVVWF3CXPKIKF4J5MG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Symbols-EKKJEZM5Q63CMV1PYUZES8AA0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/DataDetection-2IWDCXBLW5CJY72PGGPV9MBPO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/OpenGLES-E4ZFLN7SKWFYHLI500G5IHK24.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/OSLog-E7GH80RHXRWCAP2SLC2SXVI1D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreData-AU2U4TFWHOS0RCGT59TPDGSDO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/UIUtilities-ADTX0TK9O4SQDD69MT6TM7TO4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/IOSurface-4UL1YKSKWK5W02UL0HPN0BKQO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/UserNotifications-M5T61JDBKRVBZUMY62VQRCN6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/_LocationEssentials-E8L8O4ORUK7APBEGW5TX2ZRJ4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreLocation-AFKWJ7XUUWPQGUMDQAUQUDXSD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/Metal-E4USTHNL40R95FOZLSHN99UNO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreMotion-AGQPYH2WLWFSUWEBQPNLSRE1O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreVideo-9G08ZT04H6SVS5RAMZ9IZ03S4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/QuartzCore-5VD9N39R6RPOK2OYE27WD8N3G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreImage-DR9G08RW9EYC4EF5VDK3XM8LE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/CoreMedia-6ITTXKZE6U9RPRH02LLQ0467D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/SwiftUICore-6QWC7EAY8AX1KHGRIU55YF6IA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/UIKit-2JUHT0KKZXZVKLEIN9EDKQ1I0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules/SwiftUI-DW5AIAMO00P7EDSZDE0URHIOM.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ KitebaseSupport (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    
+
+/Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift:407:17: warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+405 | private struct ThinkingPillView: View {
+406 |     @State private var phase: Int = 0
+407 |     private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+408 | 
+409 |     var body: some View {
+
+Combine.Publishers.Autoconnect:2:14: note: generic class declared here
+ 1 | enum Publishers {
+ 2 | public class Autoconnect<Upstream> : Publisher where Upstream : ConnectablePublisher {
+   |              `- note: generic class declared here
+ 3 |     public typealias Output = Upstream.Output
+ 4 |     public typealias Failure = Upstream.Failure
+
+/Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift:407:17: warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+405 | private struct ThinkingPillView: View {
+406 |     @State private var phase: Int = 0
+407 |     private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+408 | 
+409 |     var body: some View {
+
+Combine.Publishers:2:13: note: enum declared here
+1 | @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+2 | public enum Publishers {
+  |             `- note: enum declared here
+3 | }
+SwiftCompile normal arm64 Compiling\ KitebaseSupportApp.swift /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftPerFileCompile KitebaseSupportApp.swift
+
+SwiftCompile normal arm64 Compiling\ ContentView.swift /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftPerFileCompile ContentView.swift
+
+/Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift:407:17: warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+405 | private struct ThinkingPillView: View {
+406 |     @State private var phase: Int = 0
+407 |     private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use generic class 'Autoconnect' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+408 | 
+409 |     var body: some View {
+
+Combine.Publishers.Autoconnect:2:14: note: generic class declared here
+ 1 | enum Publishers {
+ 2 | public class Autoconnect<Upstream> : Publisher where Upstream : ConnectablePublisher {
+   |              `- note: generic class declared here
+ 3 |     public typealias Output = Upstream.Output
+ 4 |     public typealias Failure = Upstream.Failure
+
+/Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ContentView.swift:407:17: warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+405 | private struct ThinkingPillView: View {
+406 |     @State private var phase: Int = 0
+407 |     private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
+    |                 `- warning: cannot use enum 'Publishers' in a property declaration member of a type not marked '@_implementationOnly'; 'Combine' was not imported by this file
+408 | 
+409 |     var body: some View {
+
+Combine.Publishers:2:13: note: enum declared here
+1 | @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+2 | public enum Publishers {
+  |             `- note: enum declared here
+3 | }
+SwiftCompile normal arm64 Compiling\ Theme.swift /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/Theme.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/Theme.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftPerFileCompile Theme.swift
+
+SwiftCompile normal arm64 Compiling\ ChatViewModel.swift /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ChatViewModel.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/ChatViewModel.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftPerFileCompile ChatViewModel.swift
+
+SwiftCompile normal arm64 Compiling\ MarkdownRenderer.swift /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/MarkdownRenderer.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftCompile normal arm64 /Users/Shared/agents-bench/runs/eve-15/project/ios/KitebaseSupport/MarkdownRenderer.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-SwiftPerFileCompile MarkdownRenderer.swift
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for KitebaseSupport (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriver\ Compilation\ Requirements KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/eve-15/project/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/KitebaseSupport-Swift.h /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/KitebaseSupport-Swift.h
+
+Copy /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.abi.json (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.abi.json /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftdoc (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftdoc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftsourceinfo (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftsourceinfo /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling ChatViewModel.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriverJobDiscovery normal arm64 Compiling KitebaseSupportApp.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Theme.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MarkdownRenderer.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ContentView.swift (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+SwiftDriver\ Compilation KitebaseSupport normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KitebaseSupport -Onone @/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-cc78df9d8a9de6526dea716b1c70fd8e.sdkstatcache -output-file-map /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex -sdk-module-cache-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_const_extract_protocols.json -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-generated-files.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-own-target-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-all-target-headers.hmap -Xcc -iquote -Xcc /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-project-headers.hmap -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources-normal/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources/arm64 -Xcc -I/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport-Swift.h -working-directory /Users/Shared/agents-bench/runs/eve-15/project/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -filelist /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.LinkFileList -install_name @rpath/KitebaseSupport.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    construct-stub-executor-link-file-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'KitebaseSupport' from project 'KitebaseSupport')
+
+Ld /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport normal (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -F/Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport-ExecutorLinkFileList-normal-arm64.txt /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib -o /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport
+
+CopySwiftLibs /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport.debug.dylib --scan-folder /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Frameworks --scan-folder /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/PlugIns --scan-folder /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/SystemExtensions --scan-folder /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name KitebaseSupport --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.kitebase.support --output /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/KitebaseSupport --dependency-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport_dependency_info.dat --stringsdata-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftFileList --metadata-file-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList --static-metadata-file-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyStaticMetadataFileList --swift-const-vals-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/Objects-normal/arm64/KitebaseSupport.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-21 15:56:25.145 appintentsmetadataprocessor[61176:12028702] Starting App Intents metadata extraction
+2026-12-21 15:56:25.147 appintentsmetadataprocessor[61176:12028702] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist --temp-dir-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/ssu --bundle-id com.kitebase.support --product-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app --extracted-metadata-path /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Metadata.appintents --metadata-file-list /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/KitebaseSupport.build/Debug-iphonesimulator/KitebaseSupport.build/KitebaseSupport.DependencyMetadataFileList --source-file /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app/Info.plist --archive-ssu-assets
+2026-12-21 15:56:25.173 appintentsnltrainingprocessor[61177:12028704] Parsing options for appintentsnltrainingprocessor
+2026-12-21 15:56:25.173 appintentsnltrainingprocessor[61177:12028704] Starting AppIntents SSU YAML Generation
+2026-12-21 15:56:25.173 appintentsnltrainingprocessor[61177:12028704] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-RegisterExecutionPolicyException /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+Validate /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    builtin-validationUtility /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app (in target 'KitebaseSupport' from project 'KitebaseSupport')
+    cd /Users/Shared/agents-bench/runs/eve-15/project/ios
+    /usr/bin/touch -c /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Products/Debug-iphonesimulator/KitebaseSupport.app
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/Shared/agents-bench/runs/eve-15/state/ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+

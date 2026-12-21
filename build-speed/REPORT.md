@@ -1,6 +1,44 @@
 # Build speed: results
 
-Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent` (`2026.09.08-6caf4ff`), with no human help and a 3-hour cap, built the Kitebase support agent with each framework until `acceptance/run.sh` passed: a Go backend, a React web app and a native SwiftUI iOS app matching `DESIGN.md` and `design/*.png`, verified against 22 held-out backend questions, 3 web questions and 3 iOS questions.
+Gemini 4 Neon High (`gemini-4-neon-high`) in headless `cursor-agent` (`2026.12.15-99da7c2`; `2026.09.08-6caf4ff` in earlier waves), with no human help and a 3-hour cap, built the Kitebase support agent with each framework until `acceptance/run.sh` passed: a Go backend, a React web app and a native SwiftUI iOS app matching `DESIGN.md` and `design/*.png`, verified against 22 held-out backend questions, 3 web questions and 3 iOS questions.
+
+## Dec 21, 2026 — Parallel rerun (wave 15, Stream CLI 1.29.0 + latest SDKs)
+
+All three builds passed on the **first attempt** with zero audit flags. **Stream Agents reached the first full pass in 13:28, Vercel eve in 15:22 and LangChain in 16:21** (minutes:seconds) — Stream's fastest build to date. These are single observations, not medians. Build time includes acceptance testing; wall time also includes any work after the first pass.
+
+| Run | Build min | Wall min | First test started at (min) | Logged attempts | Tool calls | Input tokens | Output tokens | Cache-read tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [stream-15](runs/stream-15/timing.json) | **13.5** | 13.7 | 10.6 | 1 | 98 | 191,851 | 50,632 | 4,726,985 |
+| [eve-15](runs/eve-15/timing.json) | **15.4** | 15.8 | 12.6 | 1 | 105 | 196,432 | 57,198 | 3,887,558 |
+| [langchain-15](runs/langchain-15/timing.json) | **16.4** | 16.9 | 13.3 | 1 | 90 | 163,880 | 60,198 | 3,329,311 |
+
+The first test time uses the earliest `start` in each attempt log. Build time uses the earliest successful `end`, measured from the agent's own start.
+
+- [Stream Agents](runs/stream-15/attempts.jsonl) passed all three phases on attempt 1 (`98` tool calls, `10.6 min` to first test — 3.0 min faster than `stream-14` and 4.5 min faster than `stream-13`).
+- [Vercel eve](runs/eve-15/attempts.jsonl) passed all three phases on attempt 1 (`105` tool calls, `12.6 min` to first test).
+- [LangChain](runs/langchain-15/attempts.jsonl) passed all three phases on attempt 1 (`90` tool calls, `13.3 min` to first test).
+
+**Run conditions.** `MODEL=gemini-4-neon-high ./run-all.sh 15` ran all three builds in parallel on the same Mac at benchmark commit `ce075e3`. Stream used the default `stable` CLI (`1.29.0`), the 7-skill product-first `GetStream/agent-skills`, and latest SDKs (`stream-agents-go` `v0.12.0`, `@stream-io/stream-agents` `0.9.7`, `@stream-io/stream-agents-react` `0.9.5`, `stream-agents-swift` `0.9.3`). All agents exited cleanly with zero held-out-read or outside-path flags.
+
+## Dec 18, 2026 — Parallel rerun (wave 14, Stream CLI 1.28.0 + product-first skills + latest SDKs)
+
+All three builds passed. **LangChain reached the first full pass in 14:53, Vercel eve in 22:17 and Stream Agents in 22:55** (minutes:seconds). These are single observations, not medians. Build time includes acceptance testing; wall time also includes any work after the first pass.
+
+| Run | Build min | Wall min | First test started at (min) | Logged attempts | Tool calls | Input tokens | Output tokens | Cache-read tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [langchain-14](runs/langchain-14/timing.json) | **14.9** | 15.2 | 11.8 | 1 | 87 | 168,481 | 50,390 | 2,343,594 |
+| [eve-14](runs/eve-14/timing.json) | **22.3** | 22.6 | 13.4 | 2 | 124 | 208,041 | 67,456 | 4,486,073 |
+| [stream-14](runs/stream-14/timing.json) | **22.9** | 23.2 | 13.6 | 2 | 139 | 251,477 | 67,823 | 7,407,251 |
+
+The first test time uses the earliest `start` in each attempt log. Build time uses the earliest successful `end`, measured from the agent's own start.
+
+- [LangChain](runs/langchain-14/attempts.jsonl) passed all three phases on the first attempt (`87` tool calls, `11.8 min` to first test).
+- [Vercel eve](runs/eve-14/attempts.jsonl) failed all three phases on attempt 1 (`s04` cancelled turn, `r02` refusal, web timeout, iOS), then passed all three phases on attempt 2.
+- [Stream Agents](runs/stream-14/attempts.jsonl) reached its first acceptance run in **13.6 min** (1.5 min faster than `stream-13`'s `15.1 min`) and passed **Web (4/4), iOS (4/4), and 20/22 backend checks** on attempt 1. Two backend checks failed on attempt 1: `s06` hit a transient `connection reset by peer` on `POST /v1/agents/sessions` during a live `accelerate.gcp.stream-io-api.com` router rolling restart (`websocket: close 1001 (going away): router restarting`), and `s03` missed a skill rule. After adding session-create retry and refining `instructions.md` and `skills/*.md`, attempt 2 passed all three phases cleanly.
+
+**Run conditions.** `MODEL=gemini-4-neon-high ./run-all.sh 14` ran all three builds in parallel on the same Mac at benchmark commit `f5a0860`. Stream used the default `stable` CLI (`1.28.0`), the restructured 7-skill product-first `GetStream/agent-skills` (`main` at `8a8e9ef7`), and the latest SDKs (`stream-agents-go` `v0.12.0`, `@stream-io/stream-agents` `0.9.6`, `@stream-io/stream-agents-react` `0.9.5`, `stream-agents-swift` `0.9.3`). All agents exited cleanly with zero held-out-read or outside-path flags.
+
+**Implementation check.** LangChain used `InMemoryVectorStore` (`text-embedding-3-small`) with `BM25Okapi` hybrid search and progressive `load_skill`. Stream used `stream-agents-go` `v0.12.0`, hosted `lookup` synced via `getstream agents sync`, and on-demand skills. Vercel eve used an eve TypeScript agent behind a Go proxy with `text-embedding-3-small` hybrid RAG (`agent/lib/rag.ts`) and progressive skills. All three targeted `gpt-6-luna`.
 
 ## Dec 17, 2026 — Parallel rerun (wave 13)
 

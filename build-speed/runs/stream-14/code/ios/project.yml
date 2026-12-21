@@ -1,0 +1,42 @@
+name: KitebaseSupport
+options:
+  bundleIdPrefix: com.kitebase
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "26.0"
+
+packages:
+  StreamAgents:
+    url: https://github.com/GetStream/stream-agents-swift.git
+    from: "0.9.3"
+
+targets:
+  KitebaseSupport:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sources
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support
+        PRODUCT_NAME: KitebaseSupport
+        INFOPLIST_FILE: Sources/Info.plist
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGNING_ALLOWED: NO
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: StreamAgents
+        product: StreamAgentsUI
+
+schemes:
+  KitebaseSupport:
+    build:
+      targets:
+        KitebaseSupport: all
+    run:
+      config: Debug

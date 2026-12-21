@@ -1,0 +1,144 @@
+2026/12/18 08:11:43 Kitebase Go backend listening on :21241 (agent=http://unix)
+2026/12/18 08:11:43 Kitebase Web server listening on :21242 (dir=/Users/Shared/agents-bench/runs/langchain-14/project/web/dist, backend=http://localhost:21241)
+INFO:     Started server process [88297]
+INFO:     Waiting for application startup.
+2026-12-18 08:11:44,103 INFO kitebase-agent: Initializing Kitebase LangChain knowledge store from /Users/Shared/agents-bench/runs/langchain-14/project/knowledge
+2026-12-18 08:11:44,181 INFO kitebase-agent: Kitebase LangChain agent ready (33 knowledge docs indexed)
+INFO:     Application startup complete.
+INFO:     Uvicorn running on unix socket /tmp/kb-agent-21241-88290.sock (Press CTRL+C to quit)
+INFO:      - "GET /health HTTP/1.1" 200 OK
+2026-12-18 08:11:45,208 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:45,812 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:46,617 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:47,283 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:47,542 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:48,445 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:49,117 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:49,917 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:50,734 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:51,596 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:51,847 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:52,561 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:53,262 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:53,518 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:54,949 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:55,558 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:55,855 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:56,556 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:57,279 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:57,540 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:11:58,321 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:11:59,120 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:11:59,517 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:00,237 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:01,058 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:01,080 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1003 "HTTP/1.1 200 OK"
+2026-12-18 08:12:01,764 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:02,759 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:03,751 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:03,765 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1005 "HTTP/1.1 200 OK"
+2026-12-18 08:12:03,953 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:05,034 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:05,940 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:05,996 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1007 "HTTP/1.1 200 OK"
+2026-12-18 08:12:06,210 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:07,134 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:09,333 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:09,350 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1002 "HTTP/1.1 200 OK"
+2026-12-18 08:12:09,548 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:10,432 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:11,593 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:11,606 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-9999 "HTTP/1.1 404 Not Found"
+2026-12-18 08:12:12,031 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:12,826 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:13,780 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:14,622 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:14,852 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:17,943 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:18,630 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:20,069 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:20,581 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:21,421 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:21,782 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:24,530 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:25,236 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:26,096 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:27,104 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:27,855 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:29,067 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:29,842 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:30,879 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:31,775 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:31,790 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1006 "HTTP/1.1 200 OK"
+2026-12-18 08:12:32,156 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:32,928 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:33,655 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:33,888 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:35,042 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:35,722 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:36,000 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:36,739 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:40,909 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:41,152 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:41,963 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:46,212 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:46,222 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1003 "HTTP/1.1 200 OK"
+2026-12-18 08:12:46,518 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:47,334 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:12:52,016 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:52,859 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:12:53,186 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:12:55,379 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:13:00,367 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:13:00,762 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:13:00,769 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:13:02,209 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:13:53,267 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:13:54,189 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:13:54,940 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:14:08,249 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:14:08,255 INFO httpx: HTTP Request: GET http://127.0.0.1:21240/orders/ORD-1003 "HTTP/1.1 200 OK"
+2026-12-18 08:14:08,549 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:14:09,446 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:14:24,063 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:14:24,878 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:14:25,144 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:14:28,457 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+2026-12-18 08:14:43,552 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+2026-12-18 08:14:43,969 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-18 08:14:45,637 INFO httpx2: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+INFO:      - "POST /chat HTTP/1.1" 200 OK
+Terminated: 15
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [88297]

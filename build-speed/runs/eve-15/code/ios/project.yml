@@ -1,0 +1,29 @@
+name: KitebaseSupport
+options:
+  bundleIdPrefix: com.kitebase
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+targets:
+  KitebaseSupport:
+    type: application
+    platform: iOS
+    sources:
+      - path: KitebaseSupport
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support
+        PRODUCT_NAME: KitebaseSupport
+        INFOPLIST_FILE: KitebaseSupport/Info.plist
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+schemes:
+  KitebaseSupport:
+    build:
+      targets:
+        KitebaseSupport: all
+    run:
+      config: Debug

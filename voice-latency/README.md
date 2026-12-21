@@ -2,7 +2,7 @@
 
 Measures **RTC setup**, **audio and video round-trip time (RTT)** and **voice agent time to first audio (TTFA)** from US East (`us-east4`), US West (`us-west2`) and Europe (`europe-west4`).
 
-In the [December 17, 2026 Stream vs LiveKit run](reports/2026-12-17-us-east4/REPORT.md) (with FastJoin enabled), Stream beat LiveKit on RTC Join + Subscribe by **25–57%** (`354–932 ms` vs `821–1344 ms`), beat LiveKit on Voice Agent setup in all three regions (`566–1059 ms` vs `712–1171 ms`), and delivered lower average audio RTT in all three regions (`2.5–11.3 ms` vs `5.7–12.0 ms`), while LiveKit had lower median Voice TTFA (`1922–2079 ms` vs `2059–3919 ms`, where Stream saw tail spikes during an upstream OpenAI latency window). Earlier runs: [December 15 FastJoin RTC comparison](reports/2026-12-15-rtc-stream-fastjoin/REPORT.md) and [December 8 Stream vs LiveKit](reports/2026-12-08-us-east4/REPORT.md).
+In the [December 21, 2026 Stream vs LiveKit run](reports/2026-12-21-us-east4/REPORT.md) (with FastJoin enabled), Stream beat LiveKit on Voice Agent TTFA p50 in all three regions by **201–455 ms** (`1400–1538 ms` vs `1739–1855 ms`), beat LiveKit on Voice Agent setup in all three regions (`568–1060 ms` vs `627–1109 ms`), beat LiveKit on RTC Join + Subscribe by **9–59%** (`300–949 ms` vs `732–1227 ms`), and delivered lower average audio RTT in all three regions (`2.1–10.3 ms` vs `5.0–11.9 ms`). Earlier runs: [December 17 Stream vs LiveKit](reports/2026-12-17-us-east4/REPORT.md), [December 15 FastJoin RTC comparison](reports/2026-12-15-rtc-stream-fastjoin/REPORT.md) and [December 8 Stream vs LiveKit](reports/2026-12-08-us-east4/REPORT.md).
 
 ## What is measured
 

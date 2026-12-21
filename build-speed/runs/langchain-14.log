@@ -1,0 +1,2 @@
+langchain-14: building in /Users/Shared/agents-bench/runs/langchain-14/project (ports 21240-21242, cap 3h)
+{"framework":"langchain","n":14,"pass":true,"build_minutes":14.9,"wall_minutes":15.2,"acceptance_attempts":1}

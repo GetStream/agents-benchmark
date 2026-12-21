@@ -1,0 +1,118 @@
+[us-east4] starting RTC audio & video probes for stream...
+2026/12/21 22:48:35 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+2026/12/21 22:48:35 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4] stream RTC pair ready: join=243ms sub=57ms ice_rtt=1.3ms sfu_ip=129.213.87.126
+[us-east4] starting RTC audio & video probes for livekit...
+2026/12/21 22:48:58 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMqgPrC7w4hgNC"
+2026/12/21 22:48:58 "level"=0 "msg"="published track" "name"="camera" "source"="CAMERA" "trackID"="TR_VCSURVqn77tbGt"
+2026/12/21 22:48:58 "level"=0 "msg"="track subscribed" "participant"="rtc-sender-35bd33" "trackID"="TR_VCSURVqn77tbGt" "kind"="video"
+2026/12/21 22:48:58 "level"=0 "msg"="track subscribed" "participant"="rtc-sender-35bd33" "trackID"="TR_AMqgPrC7w4hgNC" "kind"="audio"
+[us-east4] livekit RTC pair ready: join=624ms sub=109ms ice_rtt=0.0ms sfu_ip=
+2026/12/21 22:49:21 INFO joined a call remotely call=01a29acb-8de3-7c9c-97bf-b94440ad532f session=01a29acb-8de3-7c9c-97bf-b94440ad532f
+2026/12/21 22:49:21 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #00 [warmup]] stream  k01 setup=818ms ttfa=1238ms total=5798ms gap=280ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:49:33 INFO joined a call remotely call=01a29acb-bf0e-7ca0-a0fd-ba09a9d2f0f6 session=01a29acb-bf0e-7ca0-a0fd-ba09a9d2f0f6
+2026/12/21 22:49:33 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #01 [warmup]] stream  k02 setup=566ms ttfa=1858ms total=7718ms gap=580ms pass=true reply="SAML single sign on with Okta isn't included on the team plan. It's av..."
+2026/12/21 22:49:48 INFO joined a call remotely call=01a29acb-f7ac-7661-a1d2-f6f316c3e759 session=01a29acb-f7ac-7661-a1d2-f6f316c3e759
+2026/12/21 22:49:48 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #02] stream  k03 setup=578ms ttfa=1437ms total=5457ms gap=400ms pass=true reply="On the free plan, you can restore versions from up to thirty days ago."
+2026/12/21 22:50:01 INFO joined a call remotely call=01a29acc-297e-7265-a9aa-c35d28f01502 session=01a29acc-297e-7265-a9aa-c35d28f01502
+2026/12/21 22:50:01 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #03] stream  k04 setup=586ms ttfa=1339ms total=5798ms gap=320ms pass=true reply="On the business plan, the maximum single file upload is two gigabytes."
+2026/12/21 22:50:13 INFO joined a call remotely call=01a29acc-58e6-7d6f-a7ef-a7d2942cccbe session=01a29acc-58e6-7d6f-a7ef-a7d2942cccbe
+2026/12/21 22:50:13 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #04] stream  k05 setup=571ms ttfa=1319ms total=11939ms gap=680ms pass=true reply="K b four zero nine means two people edited the same paragraph while of..."
+2026/12/21 22:50:34 INFO joined a call remotely call=01a29acc-ab25-7a78-8029-de1b7d5e17b2 session=01a29acc-ab25-7a78-8029-de1b7d5e17b2
+2026/12/21 22:50:34 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #05] stream  k06 setup=559ms ttfa=1538ms total=6118ms gap=120ms pass=true reply="One token can make 100 API requests per minute on the team plan."
+2026/12/21 22:50:47 INFO joined a call remotely call=01a29acc-deb7-735e-892e-27dcb5d078b3 session=01a29acc-deb7-735e-892e-27dcb5d078b3
+2026/12/21 22:50:47 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #06] stream  k07 setup=567ms ttfa=1678ms total=5938ms gap=120ms pass=true reply="US Express shipping costs $25 and takes two business days."
+2026/12/21 22:51:01 INFO joined a call remotely call=01a29acd-173a-70d9-bb1b-35a626be8f8e session=01a29acd-173a-70d9-bb1b-35a626be8f8e
+2026/12/21 22:51:01 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #07] stream  k08 setup=581ms ttfa=1197ms total=8498ms gap=561ms pass=true reply="Your scribe has a two year limited warranty in Germany covering manufa..."
+2026/12/21 22:51:17 INFO joined a call remotely call=01a29acd-5262-77a8-9823-b079d6180d9f session=01a29acd-5262-77a8-9823-b079d6180d9f
+2026/12/21 22:51:17 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #08] stream  k01 setup=568ms ttfa=1539ms total=6019ms gap=219ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:51:29 INFO joined a call remotely call=01a29acd-8429-7a5f-bf09-6511ab12049f session=01a29acd-8429-7a5f-bf09-6511ab12049f
+2026/12/21 22:51:29 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #09] stream  k02 setup=565ms ttfa=1758ms total=7918ms gap=580ms pass=true reply="SAML single sign on with Okta isn't included on the team plan. It's av..."
+2026/12/21 22:51:44 INFO joined a call remotely call=01a29acd-bd96-7b8f-98d1-99fdc8e1359b session=01a29acd-bd96-7b8f-98d1-99fdc8e1359b
+2026/12/21 22:51:44 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #10] stream  k03 setup=580ms ttfa=1318ms total=5418ms gap=501ms pass=true reply="On the free plan, you can restore versions from up to thirty days back..."
+2026/12/21 22:51:57 INFO joined a call remotely call=01a29acd-ef47-76c4-9c68-4a0393915ef5 session=01a29acd-ef47-76c4-9c68-4a0393915ef5
+2026/12/21 22:51:57 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #11] stream  k04 setup=591ms ttfa=1119ms total=4538ms gap=120ms pass=true reply="The business plan allows files up to two gigabytes each."
+2026/12/21 22:52:07 INFO joined a call remotely call=01a29ace-1905-771c-82f9-18f1499ff1aa session=01a29ace-1905-771c-82f9-18f1499ff1aa
+2026/12/21 22:52:07 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #12] stream  k05 setup=584ms ttfa=1599ms total=11440ms gap=521ms pass=true reply="K b four zero nine means two people edited the same paragraph while of..."
+2026/12/21 22:52:29 INFO joined a call remotely call=01a29ace-6bce-72bb-a70d-79ad70c43602 session=01a29ace-6bce-72bb-a70d-79ad70c43602
+2026/12/21 22:52:29 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #13] stream  k06 setup=555ms ttfa=2758ms total=7458ms gap=100ms pass=true reply="One token can make up to 100 API requests per minute on the team plan."
+2026/12/21 22:52:43 INFO joined a call remotely call=01a29ace-a493-7379-b0a8-030d083f21fa session=01a29ace-a493-7379-b0a8-030d083f21fa
+2026/12/21 22:52:43 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #14] stream  k07 setup=564ms ttfa=1298ms total=6078ms gap=480ms pass=true reply="In The US, express shipping costs $25 and takes two business days."
+2026/12/21 22:52:58 INFO joined a call remotely call=01a29ace-dd64-7dcf-b9dc-edade1f63118 session=01a29ace-dd64-7dcf-b9dc-edade1f63118
+2026/12/21 22:52:58 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #15] stream  k08 setup=564ms ttfa=1598ms total=10478ms gap=540ms pass=true reply="Since Germany is in the EU, your scribe has a two year limited warrant..."
+2026/12/21 22:53:15 INFO joined a call remotely call=01a29acf-2035-7ea1-9d28-890d00642948 session=01a29acf-2035-7ea1-9d28-890d00642948
+2026/12/21 22:53:15 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #16] stream  k01 setup=570ms ttfa=1936ms total=6456ms gap=340ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:53:28 INFO joined a call remotely call=01a29acf-5403-73a2-85fb-8a23876b7217 session=01a29acf-5403-73a2-85fb-8a23876b7217
+2026/12/21 22:53:28 [INFO] client.initialized stream.sdk.name=getstream-go stream.sdk.version=v5.2.0 stream.client.max_conns_per_host=5 stream.client.idle_timeout_seconds=55 stream.client.connect_timeout_seconds=10 stream.client.request_timeout_seconds=30 stream.client.gzip_enabled=true stream.client.user_http_client=false stream.client.log_bodies=false
+[us-east4 #17] stream  k02 setup=564ms ttfa=3138ms total=8499ms gap=800ms pass=true reply="Team doesn't include SAML single sign on. It's available on the busine..."
+2026/12/21 22:53:43 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AM5ndup4XsSQCL"
+2026/12/21 22:53:44 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_ATfzc9QDyvu8" "trackID"="TR_AMS6U8AhbpxqXN" "kind"="audio"
+[us-east4 #00 [warmup]] livekit k01 setup=1099ms ttfa=1496ms total=6056ms gap=160ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:53:56 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMrMuSazFKVA8Y"
+2026/12/21 22:53:57 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_qsRmMmSGV63b" "trackID"="TR_AMQN6JnqJ6sW46" "kind"="audio"
+[us-east4 #01 [warmup]] livekit k02 setup=676ms ttfa=1719ms total=7977ms gap=439ms pass=true reply="SAML single sign on with Okta isn't included on the team plan. It's av..."
+2026/12/21 22:54:10 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMSFLuYkhrd6vj"
+2026/12/21 22:54:11 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_MkKdi2Z3EkRG" "trackID"="TR_AM8ckbSrGWWCno" "kind"="audio"
+[us-east4 #02] livekit k03 setup=619ms ttfa=2158ms total=7660ms gap=400ms pass=true reply="The free plan keeps version history for thirty days, so you can restor..."
+2026/12/21 22:54:25 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMTLrXiMLmRsSv"
+2026/12/21 22:54:25 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_wr4G6aR9CBHV" "trackID"="TR_AMHGBrZNPpi5vm" "kind"="audio"
+[us-east4 #03] livekit k04 setup=693ms ttfa=2060ms total=6260ms gap=359ms pass=true reply="On the business plan, the maximum file upload size is two gigabytes."
+2026/12/21 22:54:37 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMuW7NaSncXvwb"
+2026/12/21 22:54:38 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_WixHAF8Fu7fj" "trackID"="TR_AMo5j8yJN3n59B" "kind"="audio"
+[us-east4 #04] livekit k05 setup=562ms ttfa=1839ms total=12438ms gap=639ms pass=true reply="K b four zero nine means two people edited the same paragraph while of..."
+2026/12/21 22:54:59 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMQe7J6J7bMEqL"
+2026/12/21 22:54:59 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_pbXgU8jpF5dq" "trackID"="TR_AMcSXPwWuEMeMP" "kind"="audio"
+[us-east4 #05] livekit k06 setup=560ms ttfa=1941ms total=6159ms gap=120ms pass=true reply="The team plan allows 100 API requests per minute per token."
+2026/12/21 22:55:12 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMxw9qfvizMfec"
+2026/12/21 22:55:12 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_VtnBUdiMGyBV" "trackID"="TR_AMLT5PzJ6pdMVM" "kind"="audio"
+[us-east4 #06] livekit k07 setup=715ms ttfa=1497ms total=6595ms gap=101ms pass=true reply="US Express shipping costs $25 and takes two business days via UPS."
+2026/12/21 22:55:27 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMbbidNVwDy9At"
+2026/12/21 22:55:28 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_GbA9NnC8VR4C" "trackID"="TR_AMegDLZWhUocrq" "kind"="audio"
+[us-east4 #07] livekit k08 setup=681ms ttfa=1577ms total=9359ms gap=541ms pass=true reply="Scribe purchases in Germany have a two year limited warranty for manuf..."
+2026/12/21 22:55:43 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMQRn5h6pxPV9L"
+2026/12/21 22:55:43 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_a8vxjmvbH3FY" "trackID"="TR_AMZb5vbRUEA4cb" "kind"="audio"
+[us-east4 #08] livekit k01 setup=665ms ttfa=1637ms total=5898ms gap=299ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:55:54 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMQE6dzsXNc8uq"
+2026/12/21 22:55:55 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_wms2D42yxdZa" "trackID"="TR_AMyaTosftruBQN" "kind"="audio"
+[us-east4 #09] livekit k02 setup=600ms ttfa=1759ms total=8480ms gap=479ms pass=true reply="SAML SSO with Okta isn't included on the team plan. It's available on ..."
+2026/12/21 22:56:09 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AM4EQK4FXk5tcJ"
+2026/12/21 22:56:10 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_pqNjHeyCQhqk" "trackID"="TR_AMUV5RuCH2VcZs" "kind"="audio"
+[us-east4 #10] livekit k03 setup=608ms ttfa=2339ms total=8119ms gap=459ms pass=true reply="The free plan keeps version history for thirty days so you can restore..."
+2026/12/21 22:56:25 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMryDAgCDdiRsQ"
+2026/12/21 22:56:25 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_aVCDLEkHSzmg" "trackID"="TR_AMvtMLvbYpQJpL" "kind"="audio"
+[us-east4 #11] livekit k04 setup=693ms ttfa=2118ms total=4838ms gap=101ms pass=true reply="Business allows files up to two gigabytes each."
+2026/12/21 22:56:36 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMtSoZe4FZyTns"
+2026/12/21 22:56:37 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_8s35jGTufmw7" "trackID"="TR_AMienuFhbkcDi8" "kind"="audio"
+[us-east4 #12] livekit k05 setup=758ms ttfa=1699ms total=12238ms gap=580ms pass=true reply="K b four zero nine means two people edited the same paragraph while of..."
+2026/12/21 22:56:58 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AM9MPpP67KLHJ7"
+2026/12/21 22:56:58 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_HpRFMJNgFEyS" "trackID"="TR_AM8Lzps553wBiS" "kind"="audio"
+[us-east4 #13] livekit k06 setup=722ms ttfa=1978ms total=6160ms gap=119ms pass=true reply="The team plan allows 100 API requests per minute per token."
+2026/12/21 22:57:11 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMNkdKZcqVreqg"
+2026/12/21 22:57:11 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_EiLSqTxPtkcZ" "trackID"="TR_AMasdKm6TcmMTH" "kind"="audio"
+[us-east4 #14] livekit k07 setup=627ms ttfa=1441ms total=6378ms gap=99ms pass=true reply="US Express shipping costs $25 and takes two business days via UPS."
+2026/12/21 22:57:26 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AMWVQqCqRBSjZZ"
+2026/12/21 22:57:26 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_d5PyJMfYNdv5" "trackID"="TR_AMjWEvoJkervFF" "kind"="audio"
+[us-east4 #15] livekit k08 setup=608ms ttfa=1379ms total=9580ms gap=479ms pass=true reply="Scribe purchases in Germany have a two year limited warranty for manuf..."
+2026/12/21 22:57:42 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AM2vv5nKhDSdyi"
+2026/12/21 22:57:42 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_9raCy7Z2hFj4" "trackID"="TR_AMSM9gwD8QMrft" "kind"="audio"
+[us-east4 #16] livekit k01 setup=669ms ttfa=1640ms total=6301ms gap=421ms pass=true reply="The team plan costs $15 per person per month when billed monthly."
+2026/12/21 22:57:54 "level"=0 "msg"="published track" "name"="microphone" "source"="MICROPHONE" "trackID"="TR_AM9nwfaMZWqnWk"
+2026/12/21 22:57:54 "level"=0 "msg"="track subscribed" "participant"="agent-AJ_zNBXrninWxBD" "trackID"="TR_AMdqYNgNcbXvTr" "kind"="audio"
+[us-east4 #17] livekit k02 setup=563ms ttfa=1739ms total=8720ms gap=480ms pass=true reply="SAML SSO with Okta isn't included on the team plan. It's available on ..."

@@ -48,4 +48,4 @@ go run ./cmd/knowledgebench report -dir reports/2026-12-09
 go test ./...
 ```
 
-Latest report: [reports/2026-12-17/REPORT.md](reports/2026-12-17/REPORT.md).
+Latest report: [reports/2026-12-21/REPORT.md](reports/2026-12-21/REPORT.md) (earlier: [2026-12-17](reports/2026-12-17/REPORT.md), [2026-12-09](reports/2026-12-09/REPORT.md)).

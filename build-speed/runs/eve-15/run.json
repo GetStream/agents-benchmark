@@ -1,0 +1,10 @@
+{
+  "framework": "eve",
+  "n": 15,
+  "model": "gemini-4-neon-high",
+  "cap": "3h",
+  "started": "2026-12-21T22:42:26Z",
+  "benchmark_commit": "ce075e3912e88bee3e401cfce8e11366d2e6c64c",
+  "port_base": 21350,
+  "cursor_agent": "2026.12.15-99da7c2"
+}

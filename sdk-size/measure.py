@@ -142,7 +142,7 @@ def collect_android() -> dict | None:
         return None
     mapping = [
         ("baseline", "baseline", "Empty Activity + coroutines"),
-        ("livekit", "livekit", "io.livekit:livekit-android:2.31.0"),
+        ("livekit", "livekit", "io.livekit:livekit-android:2.32.0"),
         ("stream-video", "streamVideo", "io.getstream:stream-video-android-core:1.35.0"),
         (
             "stream-agents",
@@ -171,8 +171,8 @@ def collect_ios() -> dict | None:
     mapping = [
         ("baseline", "BenchBaseline", "Empty SwiftUI App"),
         ("livekit", "BenchLiveKit", "livekit/client-sdk-swift 2.21.0 (LiveKit)"),
-        ("stream-video", "BenchStreamVideo", "GetStream/stream-video-swift 1.58.0 (StreamVideo)"),
-        ("stream-agents", "BenchStreamAgents", "GetStream/stream-agents-swift PR #14 @ 7db5536 (StreamAgentsCore + StreamAgentsVoice)"),
+        ("stream-video", "BenchStreamVideo", "GetStream/stream-video-swift 1.59.0 (StreamVideo)"),
+        ("stream-agents", "BenchStreamAgents", "GetStream/stream-agents-swift 0.9.3 (StreamAgentsCore + StreamAgentsVoice)"),
     ]
     out = {}
     for key, scheme, artifact in mapping:
@@ -193,7 +193,7 @@ def collect_flutter() -> dict | None:
     mapping = [
         ("baseline", "Minimal Flutter MaterialApp"),
         ("livekit", "livekit_client: 2.15.0"),
-        ("stream-video", "stream_video_flutter: 1.8.0"),
+        ("stream-video", "stream_video_flutter: 1.9.0"),
         ("stream-agents", "stream_agents: 0.8.0"),
     ]
     out = {}

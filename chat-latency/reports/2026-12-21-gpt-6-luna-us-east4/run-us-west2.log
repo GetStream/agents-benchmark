@@ -1,0 +1,206 @@
+us-west2 stream    tcp p50=62.6ms http p50=62.1ms
+us-west2 langchain tcp p50=62.0ms http p50=62.3ms
+us-west2 eve       tcp p50=62.3ms http p50=61.3ms
+2026/12/21 22:43:11 INFO opened a text session session=01a29ac5-e985-7817-910e-d05b8248fca9
+us-west2 stream    #00 k01 ttft=  1200ms total=  1288ms setup=  258ms passed=true 
+us-west2 langchain #00 k01 ttft=  1374ms total=  1536ms setup=  135ms passed=true 
+us-west2 eve       #00 k01 ttft=  5960ms total=  6092ms setup=  222ms passed=true 
+us-west2 langchain #01 k02 ttft=  1027ms total=  1362ms setup=  132ms passed=true 
+us-west2 eve       #01 k02 ttft=  6637ms total=  6948ms setup=  136ms passed=true 
+2026/12/21 22:43:29 INFO opened a text session session=01a29ac6-3170-7bdd-8ec6-cd07291f6226
+us-west2 stream    #01 k02 ttft=   825ms total=  1167ms setup=  191ms passed=true 
+us-west2 eve       #02 k03 ttft=  6286ms total=  6408ms setup=  131ms passed=true 
+2026/12/21 22:43:38 INFO opened a text session session=01a29ac6-511b-7baa-a29b-a00ad76bdc41
+us-west2 stream    #02 k03 ttft=   690ms total=   838ms setup=  190ms passed=true 
+us-west2 langchain #02 k03 ttft=  1020ms total=  1196ms setup=  133ms passed=true 
+2026/12/21 22:43:40 INFO opened a text session session=01a29ac6-5a8f-7a78-8d13-2de13b6807cb
+us-west2 stream    #03 k04 ttft=   771ms total=   898ms setup=  192ms passed=true 
+us-west2 langchain #03 k04 ttft=   966ms total=  1095ms setup=   70ms passed=true 
+us-west2 eve       #03 k04 ttft=  2451ms total=  2571ms setup=  194ms passed=true 
+us-west2 langchain #04 k05 ttft=   959ms total=  1246ms setup=   70ms passed=true 
+us-west2 eve       #04 k05 ttft=  2916ms total=  3299ms setup=  132ms passed=true 
+2026/12/21 22:43:50 INFO opened a text session session=01a29ac6-819f-7b17-b3f4-1cff58231b11
+us-west2 stream    #04 k05 ttft=   785ms total=  1152ms setup=  189ms passed=true 
+us-west2 eve       #05 k06 ttft=  2195ms total=  2474ms setup=  128ms passed=true 
+2026/12/21 22:43:54 INFO opened a text session session=01a29ac6-9199-7d08-9b53-f26f12277f8f
+us-west2 stream    #05 k06 ttft=   766ms total=   926ms setup=  192ms passed=true 
+us-west2 langchain #05 k06 ttft=  1320ms total=  1502ms setup=  135ms passed=true 
+2026/12/21 22:43:57 INFO opened a text session session=01a29ac6-9c9c-7b2a-b855-71b1a2608c41
+us-west2 stream    #06 k07 ttft=   808ms total=  1014ms setup=  190ms passed=true 
+us-west2 langchain #06 k07 ttft=  1233ms total=  1448ms setup=   71ms passed=true 
+us-west2 eve       #06 k07 ttft=  2249ms total=  2444ms setup=  199ms passed=true 
+us-west2 langchain #07 k08 ttft=  1119ms total=  1373ms setup=   71ms passed=true 
+us-west2 eve       #07 k08 ttft=  2710ms total=  2922ms setup=  132ms passed=true 
+2026/12/21 22:44:07 INFO opened a text session session=01a29ac6-c410-7832-b889-e5d74fe08d44
+us-west2 stream    #07 k08 ttft=   838ms total=  1053ms setup=  191ms passed=true 
+us-west2 eve       #08 s01 ttft=  5467ms total=  5933ms setup=  131ms passed=true 
+2026/12/21 22:44:14 INFO opened a text session session=01a29ac6-e16e-7b5f-916d-f85fe19f5283
+us-west2 stream    #08 s01 ttft=  1732ms total=  2210ms setup=  189ms passed=true 
+us-west2 langchain #08 s01 ttft=  1522ms total=  2004ms setup=  135ms passed=true 
+2026/12/21 22:44:19 INFO opened a text session session=01a29ac6-f367-7814-831e-b98652321524
+us-west2 stream    #09 s02 ttft=  1233ms total=  1626ms setup=  191ms passed=true 
+us-west2 langchain #09 s02 ttft=  1478ms total=  2078ms setup=   71ms passed=true 
+us-west2 eve       #09 s02 ttft=  5010ms total=  5472ms setup=  199ms passed=true 
+us-west2 langchain #10 s03 ttft=  1687ms total=  2277ms setup=  133ms passed=true 
+us-west2 eve       #10 s03 ttft=  2804ms total=  3227ms setup=  129ms passed=false 
+2026/12/21 22:44:35 INFO opened a text session session=01a29ac7-30ba-74b0-b273-c2abcfdcc2d5
+us-west2 stream    #10 s03 ttft=  1252ms total=  1698ms setup=  193ms passed=true 
+us-west2 eve       #11 s04 ttft=  2978ms total=  3299ms setup=  130ms passed=true 
+2026/12/21 22:44:40 INFO opened a text session session=01a29ac7-4617-768f-a38b-3f3cc94cd772
+us-west2 stream    #11 s04 ttft=  1176ms total=  1410ms setup=  192ms passed=true 
+us-west2 langchain #11 s04 ttft=  1724ms total=  2040ms setup=  133ms passed=true 
+2026/12/21 22:44:44 INFO opened a text session session=01a29ac7-5515-7e22-951f-94e4b14b9fc0
+us-west2 stream    #12 s05 ttft=   934ms total=  1687ms setup=  188ms passed=false 
+us-west2 langchain #12 s05 ttft=   783ms total=  1023ms setup=   70ms passed=true 
+us-west2 eve       #12 s05 ttft=  1279ms total=  1556ms setup=  195ms passed=true 
+us-west2 langchain #13 s06 ttft=  1425ms total=  1674ms setup=   70ms passed=true 
+us-west2 eve       #13 s06 ttft=  2125ms total=  2423ms setup=  131ms passed=true 
+2026/12/21 22:44:53 INFO opened a text session session=01a29ac7-7939-77fe-b727-d61f3ca4e3e7
+us-west2 stream    #13 s06 ttft=   734ms total=   868ms setup=  190ms passed=true 
+us-west2 eve       #14 k01 ttft=  1514ms total=  1715ms setup=  131ms passed=true 
+2026/12/21 22:44:56 INFO opened a text session session=01a29ac7-8527-79c1-9619-86f4232f787b
+us-west2 stream    #14 k01 ttft=   774ms total=   892ms setup=  189ms passed=true 
+us-west2 langchain #14 k01 ttft=  1342ms total=  1517ms setup=  131ms passed=true 
+2026/12/21 22:44:59 INFO opened a text session session=01a29ac7-900e-7c70-9125-6166a44b59b3
+us-west2 stream    #15 k02 ttft=   764ms total=   992ms setup=  190ms passed=true 
+us-west2 langchain #15 k02 ttft=   985ms total=  1302ms setup=   68ms passed=true 
+us-west2 eve       #15 k02 ttft=  2936ms total=  3236ms setup=  193ms passed=true 
+us-west2 langchain #16 k03 ttft=  1037ms total=  1230ms setup=   70ms passed=true 
+us-west2 eve       #16 k03 ttft=  1817ms total=  1938ms setup=  132ms passed=true 
+2026/12/21 22:45:09 INFO opened a text session session=01a29ac7-b581-7012-8829-fde937f0db52
+us-west2 stream    #16 k03 ttft=   793ms total=   945ms setup=  189ms passed=true 
+us-west2 eve       #17 k04 ttft=  1570ms total=  1722ms setup=  131ms passed=true 
+2026/12/21 22:45:12 INFO opened a text session session=01a29ac7-c1bf-77fa-8aa9-89d824ce90fc
+us-west2 stream    #17 k04 ttft=   754ms total=   894ms setup=  192ms passed=true 
+us-west2 langchain #17 k04 ttft=  1104ms total=  1287ms setup=  133ms passed=true 
+2026/12/21 22:45:14 INFO opened a text session session=01a29ac7-cbc9-7c01-8639-63b753809a5e
+us-west2 stream    #18 k05 ttft=  2115ms total=  2475ms setup=  187ms passed=true 
+us-west2 langchain #18 k05 ttft=  1050ms total=  1573ms setup=   69ms passed=true 
+us-west2 eve       #18 k05 ttft=  2240ms total=  2598ms setup=  199ms passed=true 
+us-west2 langchain #19 k06 ttft=  1114ms total=  1271ms setup=   70ms passed=true 
+us-west2 eve       #19 k06 ttft=  4950ms total=  5085ms setup=  129ms passed=true 
+2026/12/21 22:45:28 INFO opened a text session session=01a29ac8-0246-7610-8c62-c8a7f3715d25
+us-west2 stream    #19 k06 ttft=   935ms total=  1103ms setup=  193ms passed=true 
+us-west2 eve       #20 k07 ttft=  3961ms total=  4173ms setup=  129ms passed=true 
+2026/12/21 22:45:34 INFO opened a text session session=01a29ac8-18fa-7ba1-b724-16a039af20be
+us-west2 stream    #20 k07 ttft=   946ms total=  1192ms setup=  192ms passed=true 
+us-west2 langchain #20 k07 ttft=  1422ms total=  1530ms setup=  133ms passed=true 
+2026/12/21 22:45:37 INFO opened a text session session=01a29ac8-2521-7577-a36e-0135431cb220
+us-west2 stream    #21 k08 ttft=   841ms total=  1177ms setup=  188ms passed=true 
+us-west2 langchain #21 k08 ttft=  1063ms total=  1357ms setup=   70ms passed=true 
+us-west2 eve       #21 k08 ttft=  3987ms total=  4203ms setup=  197ms passed=true 
+us-west2 langchain #22 s01 ttft=  1457ms total=  1915ms setup=  133ms passed=true 
+us-west2 eve       #22 s01 ttft=  4401ms total=  4797ms setup=  130ms passed=true 
+2026/12/21 22:45:52 INFO opened a text session session=01a29ac8-5dde-760d-b3bd-9e490702e783
+us-west2 stream    #22 s01 ttft=  3464ms total=  3905ms setup=  192ms passed=true 
+us-west2 eve       #23 s02 ttft=  3562ms total=  4176ms setup=  190ms passed=true 
+2026/12/21 22:46:01 INFO opened a text session session=01a29ac8-7fbe-7083-acff-77b5ad8ffc45
+us-west2 stream    #23 s02 ttft=  1528ms total=  1830ms setup=  192ms passed=true 
+us-west2 langchain #23 s02 ttft=  1643ms total=  2160ms setup=  131ms passed=true 
+2026/12/21 22:46:05 INFO opened a text session session=01a29ac8-90d6-79fe-844f-66ad0dd94f0e
+us-west2 stream    #24 s03 ttft=  2507ms total=  3073ms setup=  188ms passed=true 
+us-west2 langchain #24 s03 ttft=  1811ms total=  1918ms setup=   69ms passed=true 
+us-west2 eve       #24 s03 ttft=  8447ms total=  9066ms setup=  190ms passed=true 
+us-west2 langchain #25 s04 ttft=  3059ms total=  3347ms setup=  128ms passed=true 
+us-west2 eve       #25 s04 ttft=  7988ms total=  8385ms setup=  131ms passed=true 
+2026/12/21 22:46:32 INFO opened a text session session=01a29ac8-f9b8-74e5-bef9-fc05bee5cb3b
+us-west2 stream    #25 s04 ttft=  1270ms total=  1555ms setup=  193ms passed=true 
+us-west2 eve       #26 s05 ttft=  2535ms total=  2897ms setup=  130ms passed=true 
+2026/12/21 22:46:37 INFO opened a text session session=01a29ac9-0cf6-705b-ab37-12d8e639fe78
+us-west2 stream    #26 s05 ttft=   747ms total=  1005ms setup=  191ms passed=true 
+us-west2 langchain #26 s05 ttft=   757ms total=  1012ms setup=  134ms passed=true 
+2026/12/21 22:46:39 INFO opened a text session session=01a29ac9-165c-707b-8e9c-adff0def3c22
+us-west2 stream    #27 s06 ttft=  1006ms total=  1240ms setup=  190ms passed=true 
+us-west2 langchain #27 s06 ttft=   853ms total=  1122ms setup=   71ms passed=true 
+us-west2 eve       #27 s06 ttft=  1485ms total=  1722ms setup=  195ms passed=true 
+us-west2 langchain #28 k01 ttft=  1012ms total=  1191ms setup=   72ms passed=true 
+us-west2 eve       #28 k01 ttft=  1619ms total=  1760ms setup=  128ms passed=true 
+2026/12/21 22:46:47 INFO opened a text session session=01a29ac9-354e-73f1-a245-0857e92355e7
+us-west2 stream    #28 k01 ttft=   865ms total=  1058ms setup=  192ms passed=true 
+us-west2 eve       #29 k02 ttft=  2267ms total=  2546ms setup=  129ms passed=true 
+2026/12/21 22:46:51 INFO opened a text session session=01a29ac9-4538-75ff-8c64-309c0b293890
+us-west2 stream    #29 k02 ttft=   821ms total=  1138ms setup=  190ms passed=true 
+us-west2 langchain #29 k02 ttft=  1454ms total=  1574ms setup=  129ms passed=true 
+2026/12/21 22:46:54 INFO opened a text session session=01a29ac9-514d-7934-bac1-6f2a158d1f1f
+us-west2 stream    #30 k03 ttft=   806ms total=   985ms setup=  189ms passed=true 
+us-west2 langchain #30 k03 ttft=  1383ms total=  1558ms setup=   68ms passed=true 
+us-west2 eve       #30 k03 ttft=  2093ms total=  2252ms setup=  198ms passed=true 
+us-west2 langchain #31 k04 ttft=  1058ms total=  1251ms setup=   68ms passed=true 
+us-west2 eve       #31 k04 ttft=  2396ms total=  2500ms setup=  130ms passed=true 
+2026/12/21 22:47:04 INFO opened a text session session=01a29ac9-7622-719d-bbc0-016acba037cb
+us-west2 stream    #31 k04 ttft=   673ms total=   810ms setup=  192ms passed=true 
+us-west2 eve       #32 k05 ttft=  2676ms total=  3086ms setup=  126ms passed=true 
+2026/12/21 22:47:08 INFO opened a text session session=01a29ac9-872e-7050-b1c6-f04908891fc2
+us-west2 stream    #32 k05 ttft=   741ms total=  1128ms setup=  190ms passed=true 
+us-west2 langchain #32 k05 ttft=  1234ms total=  1628ms setup=  130ms passed=true 
+2026/12/21 22:47:11 INFO opened a text session session=01a29ac9-9370-70a2-9b1d-c620b94bb4be
+us-west2 stream    #33 k06 ttft=   857ms total=  1002ms setup=  188ms passed=true 
+us-west2 langchain #33 k06 ttft=   956ms total=  1130ms setup=   67ms passed=true 
+us-west2 eve       #33 k06 ttft=  1746ms total=  1853ms setup=  194ms passed=true 
+us-west2 langchain #34 k07 ttft=  1107ms total=  1331ms setup=   68ms passed=true 
+us-west2 eve       #34 k07 ttft=  1781ms total=  1975ms setup=  132ms passed=true 
+2026/12/21 22:47:19 INFO opened a text session session=01a29ac9-b35d-7c0b-8d49-5843f67c68c7
+us-west2 stream    #34 k07 ttft=   730ms total=   922ms setup=  188ms passed=true 
+us-west2 eve       #35 k08 ttft=  1645ms total=  1851ms setup=  129ms passed=true 
+2026/12/21 22:47:23 INFO opened a text session session=01a29ac9-c001-7c8b-ab9f-895a55026de9
+us-west2 stream    #35 k08 ttft=   846ms total=  1064ms setup=  191ms passed=true 
+us-west2 langchain #35 k08 ttft=  1055ms total=  1283ms setup=  135ms passed=true 
+2026/12/21 22:47:25 INFO opened a text session session=01a29ac9-cab2-7451-8ae9-8acc26664bb5
+us-west2 stream    #36 s01 ttft=  2553ms total=  2982ms setup=  190ms passed=true 
+us-west2 langchain #36 s01 ttft=  1376ms total=  1758ms setup=   72ms passed=true 
+us-west2 eve       #36 s01 ttft=  2140ms total=  2628ms setup=  192ms passed=true 
+us-west2 langchain #37 s02 ttft=  1418ms total=  1965ms setup=   71ms passed=true 
+us-west2 eve       #37 s02 ttft=  2369ms total=  2913ms setup=  130ms passed=true 
+2026/12/21 22:47:38 INFO opened a text session session=01a29ac9-fe00-7f39-8976-7ae5b4f14a3a
+us-west2 stream    #37 s02 ttft=   728ms total=  1076ms setup=  190ms passed=true 
+us-west2 eve       #38 s03 ttft=  4334ms total=  4934ms setup=  129ms passed=true 
+2026/12/21 22:47:45 INFO opened a text session session=01a29aca-178c-7e79-829f-01551bc1f9d2
+us-west2 stream    #38 s03 ttft=  1198ms total=  1716ms setup=  188ms passed=true 
+us-west2 langchain #38 s03 ttft=  1627ms total=  2105ms setup=  131ms passed=false 
+2026/12/21 22:47:49 INFO opened a text session session=01a29aca-27f6-74d8-abb1-bda41b729db3
+us-west2 stream    #39 s04 ttft=  2734ms total=  2797ms setup=  191ms passed=true 
+us-west2 langchain #39 s04 ttft=  2054ms total=  2277ms setup=   69ms passed=true 
+us-west2 eve       #39 s04 ttft=  2698ms total=  3109ms setup=  189ms passed=true 
+us-west2 langchain #40 s05 ttft=  2857ms total=  3095ms setup=   73ms passed=true 
+us-west2 eve       #40 s05 ttft=  2345ms total=  2600ms setup=  131ms passed=true 
+2026/12/21 22:48:04 INFO opened a text session session=01a29aca-61a4-71a9-acb4-375185193eb0
+us-west2 stream    #40 s05 ttft=   936ms total=  1164ms setup=  193ms passed=true 
+us-west2 eve       #41 s06 ttft=  1193ms total=  1425ms setup=  129ms passed=true 
+2026/12/21 22:48:07 INFO opened a text session session=01a29aca-6d9a-7010-92cc-7460ccd320da
+us-west2 stream    #41 s06 ttft=   895ms total=  1551ms setup=  193ms passed=false 
+us-west2 langchain #41 s06 ttft=  1637ms total=  1942ms setup=  132ms passed=true 
+2026/12/21 22:48:11 INFO opened a text session session=01a29aca-7cc4-7ef9-aea7-ac063c97d0bf
+us-west2 stream    #42 k01 ttft=  1111ms total=  1181ms setup=  190ms passed=true 
+us-west2 langchain #42 k01 ttft=  1188ms total=  1360ms setup=   69ms passed=true 
+us-west2 eve       #42 k01 ttft=  1723ms total=  1826ms setup=  198ms passed=true 
+us-west2 langchain #43 k02 ttft=   980ms total=  1353ms setup=   70ms passed=true 
+us-west2 eve       #43 k02 ttft=  1547ms total=  1820ms setup=  133ms passed=true 
+2026/12/21 22:48:19 INFO opened a text session session=01a29aca-9dbc-7132-ba98-1809f839641a
+us-west2 stream    #43 k02 ttft=   997ms total=  1232ms setup=  193ms passed=true 
+us-west2 eve       #44 k03 ttft=  3678ms total=  3862ms setup=  133ms passed=true 
+2026/12/21 22:48:25 INFO opened a text session session=01a29aca-b37e-7ae6-810c-52b44fe69df5
+us-west2 stream    #44 k03 ttft=  1129ms total=  1295ms setup=  190ms passed=true 
+us-west2 langchain #44 k03 ttft=  1089ms total=  1275ms setup=  130ms passed=true 
+2026/12/21 22:48:28 INFO opened a text session session=01a29aca-bf08-7674-b196-7fe0627bdc8b
+us-west2 stream    #45 k04 ttft=   723ms total=   846ms setup=  192ms passed=true 
+us-west2 langchain #45 k04 ttft=   988ms total=  1063ms setup=   69ms passed=true 
+us-west2 eve       #45 k04 ttft=  1534ms total=  1619ms setup=  193ms passed=true 
+us-west2 langchain #46 k05 ttft=  1105ms total=  1298ms setup=   69ms passed=true 
+us-west2 eve       #46 k05 ttft=  1467ms total=  1855ms setup=  130ms passed=true 
+2026/12/21 22:48:35 INFO opened a text session session=01a29aca-dc98-7151-ae16-eb44eac464c4
+us-west2 stream    #46 k05 ttft=   687ms total=  1056ms setup=  192ms passed=true 
+us-west2 eve       #47 k06 ttft=  2062ms total=  2163ms setup=  134ms passed=true 
+2026/12/21 22:48:39 INFO opened a text session session=01a29aca-eb06-7a66-9cb7-ffa1749a11c3
+us-west2 stream    #47 k06 ttft=   709ms total=   852ms setup=  190ms passed=true 
+us-west2 langchain #47 k06 ttft=  1091ms total=  1203ms setup=  135ms passed=true 
+2026/12/21 22:48:42 INFO opened a text session session=01a29aca-f492-7046-8472-88b8963ae4e7
+us-west2 stream    #48 k07 ttft=   779ms total=  1011ms setup=  188ms passed=true 
+us-west2 langchain #48 k07 ttft=  1021ms total=  1235ms setup=   70ms passed=true 
+us-west2 eve       #48 k07 ttft=  1671ms total=  1854ms setup=  193ms passed=true 
+us-west2 langchain #49 k08 ttft=   944ms total=  1143ms setup=   71ms passed=true 
+us-west2 eve       #49 k08 ttft=  1837ms total=  2050ms setup=  130ms passed=true 
+2026/12/21 22:48:50 INFO opened a text session session=01a29acb-1486-7109-aedd-3be53088f5ab
+us-west2 stream    #49 k08 ttft=   845ms total=  1056ms setup=  191ms passed=true 
+us-west2 stream    tcp p50=62.6ms http p50=61.7ms
+us-west2 langchain tcp p50=62.7ms http p50=61.6ms
+us-west2 eve       tcp p50=62.1ms http p50=63.3ms

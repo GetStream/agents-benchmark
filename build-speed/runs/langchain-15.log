@@ -1,0 +1,2 @@
+langchain-15: building in /Users/Shared/agents-bench/runs/langchain-15/project (ports 21250-21252, cap 3h)
+{"framework":"langchain","n":15,"pass":true,"build_minutes":16.4,"wall_minutes":16.9,"acceptance_attempts":1}

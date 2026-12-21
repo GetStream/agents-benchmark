@@ -1,0 +1,2 @@
+eve-15: building in /Users/Shared/agents-bench/runs/eve-15/project (ports 21350-21352, cap 3h)
+{"framework":"eve","n":15,"pass":true,"build_minutes":15.4,"wall_minutes":15.8,"acceptance_attempts":1}

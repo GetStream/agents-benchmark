@@ -1,0 +1,9 @@
+name: kitebase-support-s14
+description: Customer support agent for Kitebase docs workspace and Kitebase Scribe e-ink tablet
+mode: text
+region: us
+llm: openai/gpt-6-luna
+tools:
+  - name: orders
+    tools: [get_order_status]
+    loading: full

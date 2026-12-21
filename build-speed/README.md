@@ -4,7 +4,7 @@ How long Gemini 4 Neon High (`gemini-4-neon-high`) in headless Cursor takes to b
 
 ## Latest results
 
-On December 17, 2026, all three builds passed in one parallel wave (wave 13, `stable` Stream CLI `1.25.2`). **LangChain took 18.5 minutes (1 attempt), Stream Agents 19.7 minutes (1 attempt) and Vercel eve 31.4 minutes (3 attempts)** to reach the first full pass. These are individual runs, not medians. See the [wave 13 report](REPORT.md) for the attempt logs and earlier results.
+On December 21, 2026, all three builds passed on attempt 1 in one parallel wave (wave 15, `stable` Stream CLI `1.29.0`). **Stream Agents took 13.5 minutes (1 attempt), Vercel eve 15.4 minutes (1 attempt) and LangChain 16.4 minutes (1 attempt)** to reach the first full pass. These are individual runs, not medians. See the [wave 15 report](REPORT.md) for the attempt logs and earlier results.
 
 ## What each run gets
 

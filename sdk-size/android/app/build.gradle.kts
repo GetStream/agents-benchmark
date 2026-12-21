@@ -64,5 +64,5 @@ dependencies {
     "streamAgentsImplementation"("io.getstream:stream-agents-android-core:0.9.4")
     "streamAgentsImplementation"("io.getstream:stream-agents-android-voice:0.9.4")
     "streamVideoImplementation"("io.getstream:stream-video-android-core:1.35.0")
-    "livekitImplementation"("io.livekit:livekit-android:2.31.0")
+    "livekitImplementation"("io.livekit:livekit-android:2.32.0")
 }

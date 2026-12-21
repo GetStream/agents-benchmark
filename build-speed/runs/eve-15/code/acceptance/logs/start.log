@@ -1,0 +1,7 @@
+2026/12/21 15:55:00 Go backend listening on :21351 (EVE_URL=http://127.0.0.1:51837)
+Kitebase Support web listening on http://localhost:21352 (BACKEND_URL=http://localhost:21351)
+➜ Listening on: http://127.0.0.1:51837/
+[START] server listening at http://127.0.0.1:51837/
+[START] schedules disabled
+Terminated: 15
+[90mStopping server gracefully (5s)... Press [1mCtrl+C[22m again to force close.[39m

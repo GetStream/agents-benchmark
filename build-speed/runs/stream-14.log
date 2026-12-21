@@ -1,0 +1,19 @@
+Installing Stream CLI 1.28.0 (darwin_arm64)...
+Checksum verified.
+Stream CLI installed and available at:
+  /Users/Shared/agents-bench/runs/stream-14/home/.local/bin/getstream -h
+
+Added to PATH in /Users/Shared/agents-bench/runs/stream-14/home/.zshrc, available in new shells or after `source /Users/Shared/agents-bench/runs/stream-14/home/.zshrc`.
+
+The CLI may send anonymous telemetry events.
+Opt out with `telemetry: off` in ~/.stream/config.yaml or DO_NOT_TRACK=1.
+
+To get started:
+  getstream init
+
+To install the Stream skills:
+  getstream skills
+Downloading the Stream skills...
+7 Stream skills (stream, stream-agents, stream-chat, stream-feeds, stream-moderation, stream-security-audit, stream-video) installed for Universal (Cursor, Codex).
+stream-14: building in /Users/Shared/agents-bench/runs/stream-14/project (ports 21140-21142, cap 3h)
+{"framework":"stream","n":14,"pass":true,"build_minutes":22.9,"wall_minutes":23.2,"acceptance_attempts":2}

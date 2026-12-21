@@ -1,0 +1,62 @@
+name: KitebaseSupport
+options:
+  bundleIdPrefix: com.kitebase
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  StreamAgents:
+    url: https://github.com/GetStream/stream-agents-swift.git
+    from: 0.9.3
+
+targets:
+  KitebaseSupport:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    dependencies:
+      - package: StreamAgents
+        product: StreamAgentsUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kitebase.support
+        PRODUCT_NAME: KitebaseSupport
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Kitebase Support"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        INFOPLIST_KEY_NSCameraUsageDescription: "Kitebase Support uses the camera when attaching photos to support conversations."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Kitebase Support uses your photo library when attaching screenshots or photos."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Kitebase Support uses the microphone for optional voice dictation."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Kitebase Support uses speech recognition for optional voice dictation."
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Kitebase Support
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSAllowsArbitraryLoads: true
+        NSCameraUsageDescription: "Kitebase Support uses the camera when attaching photos to support conversations."
+        NSPhotoLibraryUsageDescription: "Kitebase Support uses your photo library when attaching screenshots or photos."
+        NSMicrophoneUsageDescription: "Kitebase Support uses the microphone for optional voice dictation."
+        NSSpeechRecognitionUsageDescription: "Kitebase Support uses speech recognition for optional voice dictation."
+
+schemes:
+  KitebaseSupport:
+    build:
+      targets:
+        KitebaseSupport: all
+    run:
+      config: Debug
