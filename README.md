@@ -1,14 +1,15 @@
 # Agents benchmarks
 
-The following benchmarks are open source and tracked here for Stream agents:
+The following benchmarks compare Stream Agents against Livekit, Eve and Langchain.
+It focuses on 8 different metrics
 
-1. Chat latency. How fast does the agent respond in a chat/text only use case
-2. Voice latency. How long does RTC setup take, how fast does audio travel, and when do you hear the agent's reply?
-3. Concurrency. How many concurrent voice agents can run on a hosted server
-4. Agentic build speed. How long does a coding agent take to build a Go backend and customer support chat for web and iOS?
-5. SDK size for voice AI on Kotlin, Swift, Flutter and React Native
+1. SDK size for React, iOS, Android, Flutter and React Native
+2. Agentic Build speed. How fast can you build an agent, measured in time and token usage.
+3. Chat latency. How fast does the agent respond in text only use cases
+4. Voice time to first audio. And latency metrics
+5. Concurrency. How many concurrent voice agents can run on a hosted server
 6. Knowledge / RAG. Retrieval quality, end-to-end answer accuracy, latency and cost across chunking and search strategies
-7. Voice quality bench. Link to external benchmarks on voice quality
+7. Voice quality bench. Interrupt benchmark, as well as quality benchmarks
 
 ## Overview
 
