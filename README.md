@@ -15,13 +15,13 @@ It focuses on 8 different metrics
 
 | Winner | Benchmark | Stream Agents | LiveKit | Vercel eve | LangChain |
 | --- | --- | --- | --- | --- | --- |
-| **Stream Agents** — 2.3–2.6× smaller on Android, iOS & RN via audio-only WebRTC (LiveKit edges Flutter) | **[SDK size](#sdk-size)** (`arm64` install delta) | **+6.08 MB** Android, **+7.38 MB** iOS, **+5.64 MB** RN (`/voice`), +17.89 MB Flutter | +14.96 MB Android, +19.25 MB iOS, +12.71 MB RN, **+17.10 MB** Flutter | — | — |
-| **Stream Agents** — Fastest wave 15 pass (13.5 min, attempt 1; all 3 passed on attempt 1) | **[Agentic build speed](#build-speed)** (wave 15, `gemini-4-neon-high`) | **13.5 min** (192k in / 51k out, 4.7M cache) | — | 15.4 min (196k in / 57k out, 3.9M cache) | 16.4 min (164k in / 60k out, 3.3M cache) |
-| **Stream Agents** — Fastest TTFT & total p50 in both regions (207–331 ms ahead of LangChain, 0 err) | **[Chat latency](#chat-latency)** (TTFT / Total p50, `gpt-6-luna`) | **857 ms** US-W / **880 ms** EU (**1128** / **1151 ms** total, 0 err) | — | 2249 ms US-W / 1860 ms EU (2546 / 2031 ms total, 0 err) | 1188 ms US-W / 1087 ms EU (1448 / 1345 ms total, 0 err) |
-| **Stream Agents** — Beat LiveKit on TTFA p50 by 201–455 ms, Setup (FastJoin) & Audio RTT in all 3 regions | **[Voice latency](#voice-latency)** (3 regions, `gpt-6-luna`) | TTFA **1400–1538 ms** p50; Setup **568–1060 ms**; Audio RTT **2.1–10.3 ms** | TTFA 1739–1855 ms p50; Setup 627–1109 ms; Audio RTT 5.0–11.9 ms | — | — |
-| **Stream Agents** *(only tested)* — 128 validated / 256 fresh agents on 1 node ($0.01–$0.02/1k min) | **[Voice concurrency](#voice-concurrency)** (1× `n4a-standard-4`) | **128** validated / **256** fresh pod (`$0.010–$0.020`/1k min) | — | — | — |
-| **Stream Agents** *(variants)* — `stream-bm25` hit 98.3% E2E at 73 ms retrieval, fastest turn & half hybrid cost | **[Knowledge / RAG](#knowledge--rag)** (60 Qs, Turbopuffer) | **98.3%** E2E, **73 ms** retrieval p50, **2055 ms** turn p50, **$64**/10k | — | — | — |
-| **TBD** — External voice quality & interrupt benchmarks | **[Voice quality bench](#voice-quality-bench)** | External benchmarks (TBD) | External benchmarks (TBD) | — | — |
+| **Stream Agents** — 2.3–2.6× smaller on Android/iOS/RN (LiveKit edges Flutter) | **[SDK size](#sdk-size)** (`arm64` install delta) | **+6.08 MB** Android, **+7.38 MB** iOS, **+5.64 MB** RN (`/voice`), +17.89 MB Flutter | +14.96 MB Android, +19.25 MB iOS, +12.71 MB RN, **+17.10 MB** Flutter | — | — |
+| **Stream Agents** — Fastest pass (13.5 min, 1st attempt) | **[Agentic build speed](#build-speed)** (wave 15, `gemini-4-neon-high`) | **13.5 min** (192k in / 51k out, 4.7M cache) | — | 15.4 min (196k in / 57k out, 3.9M cache) | 16.4 min (164k in / 60k out, 3.3M cache) |
+| **Stream Agents** — Fastest TTFT & total p50 in both regions | **[Chat latency](#chat-latency)** (TTFT / Total p50, `gpt-6-luna`) | **857 ms** US-W / **880 ms** EU (**1128** / **1151 ms** total, 0 err) | — | 2249 ms US-W / 1860 ms EU (2546 / 2031 ms total, 0 err) | 1188 ms US-W / 1087 ms EU (1448 / 1345 ms total, 0 err) |
+| **Stream Agents** — Faster TTFA (−201–455 ms), Setup & RTT in all 3 regions | **[Voice latency](#voice-latency)** (3 regions, `gpt-6-luna`) | TTFA **1400–1538 ms** p50; Setup **568–1060 ms**; Audio RTT **2.1–10.3 ms** | TTFA 1739–1855 ms p50; Setup 627–1109 ms; Audio RTT 5.0–11.9 ms | — | — |
+| **Stream Agents** *(only tested)* — 128 validated / 256 fresh on 1 node | **[Voice concurrency](#voice-concurrency)** (1× `n4a-standard-4`) | **128** validated / **256** fresh pod (`$0.010–$0.020`/1k min) | — | — | — |
+| **Stream Agents** (`stream-bm25`) — 98.3% E2E, fastest retrieval & half hybrid cost | **[Knowledge / RAG](#knowledge--rag)** (60 Qs, Turbopuffer) | **98.3%** E2E, **73 ms** retrieval p50, **2055 ms** turn p50, **$64**/10k | — | — | — |
+| **TBD** — External benchmarks | **[Voice quality bench](#voice-quality-bench)** | External benchmarks (TBD) | External benchmarks (TBD) | — | — |
 
 ## Overview
 
