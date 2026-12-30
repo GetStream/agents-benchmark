@@ -37,6 +37,7 @@ if [[ $# -gt 0 ]]; then
     case "$v" in
       baseline) build_variant baseline BenchBaseline ;;
       stream-agents) build_variant stream-agents BenchStreamAgents ;;
+      stream-agents-piccolo) build_variant stream-agents-piccolo BenchStreamAgentsPiccolo ;;
       stream-video) build_variant stream-video BenchStreamVideo ;;
       livekit) build_variant livekit BenchLiveKit ;;
       *) echo "Unknown variant: $v" >&2; exit 1 ;;
@@ -47,4 +48,5 @@ else
   build_variant livekit BenchLiveKit
   build_variant stream-video BenchStreamVideo
   build_variant stream-agents BenchStreamAgents
+  build_variant stream-agents-piccolo BenchStreamAgentsPiccolo
 fi

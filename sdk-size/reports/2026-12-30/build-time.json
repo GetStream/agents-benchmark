@@ -1,0 +1,2530 @@
+{
+  "date": "2026-12-30",
+  "toolchain": {
+    "host": "Darwin 25.6.0 (arm64)",
+    "hardware": "Apple M2 Max (12 cores, 32 GB RAM)",
+    "xcode": "Xcode 27.3 / Build version 27C47",
+    "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)"
+  },
+  "config": {
+    "build_runs": 3,
+    "resolve_runs": 3,
+    "interleaved": true
+  },
+  "variants": {
+    "baseline": {
+      "artifact": "Empty SwiftUI App",
+      "scheme": "BenchBaseline",
+      "source_packages": {
+        "total_bytes": 0,
+        "checkouts_bytes": 0,
+        "artifacts_bytes": 0,
+        "repositories_bytes": 0
+      },
+      "resolve_cold": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 2.014,
+            "loadavg_1m": 15.61,
+            "source_packages_bytes": 0,
+            "checkouts_bytes": 0,
+            "artifacts_bytes": 0,
+            "repositories_bytes": 0
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 1.476,
+            "loadavg_1m": 26.47,
+            "source_packages_bytes": 0,
+            "checkouts_bytes": 0,
+            "artifacts_bytes": 0,
+            "repositories_bytes": 0
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 2.262,
+            "loadavg_1m": 23.4,
+            "source_packages_bytes": 0,
+            "checkouts_bytes": 0,
+            "artifacts_bytes": 0,
+            "repositories_bytes": 0
+          }
+        ],
+        "median_seconds": 2.014,
+        "min_seconds": 1.476,
+        "max_seconds": 2.262
+      },
+      "clean_release_archive": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 9.542,
+            "loadavg_1m": 13.09,
+            "timing_summary": {}
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 5.793,
+            "loadavg_1m": 15.33,
+            "timing_summary": {}
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 15.398,
+            "loadavg_1m": 32.19,
+            "timing_summary": {}
+          }
+        ],
+        "median_seconds": 9.542,
+        "min_seconds": 5.793,
+        "max_seconds": 15.398
+      },
+      "clean_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 11.599,
+            "loadavg_1m": 33.41,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 2,
+                "seconds": 7.27
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 1.046
+              },
+              "Ld": {
+                "tasks": 3,
+                "seconds": 0.54
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.148
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.079
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.023
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.018
+              },
+              "Copy": {
+                "tasks": 4,
+                "seconds": 0.014
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 15,
+                "seconds": 0.007
+              },
+              "Touch": {
+                "tasks": 1,
+                "seconds": 0.003
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 13.349,
+            "loadavg_1m": 38.8,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 2,
+                "seconds": 9.72
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 1.096
+              },
+              "Ld": {
+                "tasks": 3,
+                "seconds": 0.531
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.216
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.173
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.095
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.059
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 1,
+                "seconds": 0.033
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "Copy": {
+                "tasks": 4,
+                "seconds": 0.024
+              },
+              "Touch": {
+                "tasks": 1,
+                "seconds": 0.01
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 15,
+                "seconds": 0.008
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.006
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 1,
+                "seconds": 0.0
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 15.164,
+            "loadavg_1m": 83.71,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 2,
+                "seconds": 8.412
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 1.475
+              },
+              "Ld": {
+                "tasks": 3,
+                "seconds": 0.448
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.276
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.146
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.035
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.029
+              },
+              "Copy": {
+                "tasks": 4,
+                "seconds": 0.026
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 15,
+                "seconds": 0.009
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "Touch": {
+                "tasks": 1,
+                "seconds": 0.004
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 1,
+                "seconds": 0.0
+              }
+            }
+          }
+        ],
+        "median_seconds": 13.349,
+        "min_seconds": 11.599,
+        "max_seconds": 15.164
+      },
+      "incremental_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 2.552,
+            "loadavg_1m": 29.02,
+            "timing_summary": {
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.283
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.226
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.137
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.091
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.056
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.015
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "Copy": {
+                "tasks": 2,
+                "seconds": 0.006
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.0
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.0
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 3.545,
+            "loadavg_1m": 40.35,
+            "timing_summary": {
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.506
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.471
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.217
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.137
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.091
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.026
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.013
+              },
+              "Copy": {
+                "tasks": 2,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 3.473,
+            "loadavg_1m": 78.42,
+            "timing_summary": {
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.323
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.317
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.178
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.119
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.081
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.024
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.016
+              },
+              "Copy": {
+                "tasks": 2,
+                "seconds": 0.009
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 3.473,
+        "min_seconds": 2.552,
+        "max_seconds": 3.545
+      },
+      "cold_ci_total_median_seconds": 11.556
+    },
+    "stream-agents-piccolo": {
+      "artifact": "GetStream/stream-agents-swift 0.9.5 (StreamAgentsPiccolo / PiccoloRTC 2.1.4)",
+      "scheme": "BenchStreamAgentsPiccolo",
+      "source_packages": {
+        "total_bytes": 16874366,
+        "checkouts_bytes": 9419863,
+        "artifacts_bytes": 1441444,
+        "repositories_bytes": 6010512
+      },
+      "resolve_cold": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 9.585,
+            "loadavg_1m": 34.59,
+            "source_packages_bytes": 16874128,
+            "checkouts_bytes": 9419863,
+            "artifacts_bytes": 1441444,
+            "repositories_bytes": 6010274
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 5.599,
+            "loadavg_1m": 32.87,
+            "source_packages_bytes": 16874366,
+            "checkouts_bytes": 9419863,
+            "artifacts_bytes": 1441444,
+            "repositories_bytes": 6010512
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 6.001,
+            "loadavg_1m": 44.64,
+            "source_packages_bytes": 16874366,
+            "checkouts_bytes": 9419863,
+            "artifacts_bytes": 1441444,
+            "repositories_bytes": 6010512
+          }
+        ],
+        "median_seconds": 6.001,
+        "min_seconds": 5.599,
+        "max_seconds": 9.585
+      },
+      "clean_release_archive": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 45.491,
+            "loadavg_1m": 12.71,
+            "timing_summary": {}
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 39.483,
+            "loadavg_1m": 14.75,
+            "timing_summary": {}
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 69.44,
+            "loadavg_1m": 29.77,
+            "timing_summary": {}
+          }
+        ],
+        "median_seconds": 45.491,
+        "min_seconds": 39.483,
+        "max_seconds": 69.44
+      },
+      "clean_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 33.605,
+            "loadavg_1m": 29.02,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 144.228
+              },
+              "SwiftEmitModule": {
+                "tasks": 6,
+                "seconds": 11.76
+              },
+              "SwiftDriver": {
+                "tasks": 6,
+                "seconds": 6.444
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 6,
+                "seconds": 1.11
+              },
+              "Ld": {
+                "tasks": 9,
+                "seconds": 1.058
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.827
+              },
+              "ScanDependencies": {
+                "tasks": 1,
+                "seconds": 0.7
+              },
+              "Copy": {
+                "tasks": 31,
+                "seconds": 0.099
+              },
+              "CompileC": {
+                "tasks": 1,
+                "seconds": 0.082
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.033
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 64,
+                "seconds": 0.028
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.024
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.023
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 6,
+                "seconds": 0.009
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 6,
+                "seconds": 0.007
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.006
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 6,
+                "seconds": 0.005
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.003
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 40.292,
+            "loadavg_1m": 41.52,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 173.607
+              },
+              "SwiftEmitModule": {
+                "tasks": 6,
+                "seconds": 11.53
+              },
+              "SwiftDriver": {
+                "tasks": 6,
+                "seconds": 11.409
+              },
+              "Ld": {
+                "tasks": 9,
+                "seconds": 2.068
+              },
+              "ScanDependencies": {
+                "tasks": 1,
+                "seconds": 1.23
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 6,
+                "seconds": 1.229
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.749
+              },
+              "Copy": {
+                "tasks": 31,
+                "seconds": 0.225
+              },
+              "CompileC": {
+                "tasks": 1,
+                "seconds": 0.16
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 64,
+                "seconds": 0.066
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.043
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.042
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 6,
+                "seconds": 0.037
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 6,
+                "seconds": 0.031
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.025
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.013
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 6,
+                "seconds": 0.012
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.009
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 35.25,
+            "loadavg_1m": 78.42,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 116.906
+              },
+              "SwiftDriver": {
+                "tasks": 6,
+                "seconds": 8.278
+              },
+              "SwiftEmitModule": {
+                "tasks": 6,
+                "seconds": 7.422
+              },
+              "ScanDependencies": {
+                "tasks": 1,
+                "seconds": 1.416
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 6,
+                "seconds": 1.09
+              },
+              "Ld": {
+                "tasks": 9,
+                "seconds": 1.044
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.026
+              },
+              "Copy": {
+                "tasks": 31,
+                "seconds": 0.182
+              },
+              "CompileC": {
+                "tasks": 1,
+                "seconds": 0.087
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.056
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 64,
+                "seconds": 0.054
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.037
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 6,
+                "seconds": 0.032
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.028
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.025
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 6,
+                "seconds": 0.02
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.012
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.01
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 6,
+                "seconds": 0.006
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 35.25,
+        "min_seconds": 33.605,
+        "max_seconds": 40.292
+      },
+      "incremental_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 5.098,
+            "loadavg_1m": 35.96,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.718
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.574
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.45
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.178
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.156
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.041
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.038
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.017
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.014
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.013
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 7.732,
+            "loadavg_1m": 60.02,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.24
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.698
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.568
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.269
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.219
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.066
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.051
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.018
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.016
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 6.927,
+            "loadavg_1m": 92.91,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.639
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.591
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.415
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.226
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.199
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.014
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 6.927,
+        "min_seconds": 5.098,
+        "max_seconds": 7.732
+      },
+      "cold_ci_total_median_seconds": 51.492
+    },
+    "stream-agents": {
+      "artifact": "GetStream/stream-agents-swift 0.9.5 (StreamAgentsVoice / WebRTC)",
+      "scheme": "BenchStreamAgents",
+      "source_packages": {
+        "total_bytes": 193062045,
+        "checkouts_bytes": 9214753,
+        "artifacts_bytes": 139889916,
+        "repositories_bytes": 43953904
+      },
+      "resolve_cold": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 27.104,
+            "loadavg_1m": 34.54,
+            "source_packages_bytes": 193057622,
+            "checkouts_bytes": 9214753,
+            "artifacts_bytes": 139889916,
+            "repositories_bytes": 43949481
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 26.74,
+            "loadavg_1m": 32.88,
+            "source_packages_bytes": 193062244,
+            "checkouts_bytes": 9214753,
+            "artifacts_bytes": 139889916,
+            "repositories_bytes": 43954103
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 27.535,
+            "loadavg_1m": 48.03,
+            "source_packages_bytes": 193062045,
+            "checkouts_bytes": 9214753,
+            "artifacts_bytes": 139889916,
+            "repositories_bytes": 43953904
+          }
+        ],
+        "median_seconds": 27.104,
+        "min_seconds": 26.74,
+        "max_seconds": 27.535
+      },
+      "clean_release_archive": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 45.387,
+            "loadavg_1m": 13.74,
+            "timing_summary": {}
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 41.24,
+            "loadavg_1m": 15.3,
+            "timing_summary": {}
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 77.717,
+            "loadavg_1m": 28.19,
+            "timing_summary": {}
+          }
+        ],
+        "median_seconds": 45.387,
+        "min_seconds": 41.24,
+        "max_seconds": 77.717
+      },
+      "clean_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 38.238,
+            "loadavg_1m": 36.6,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 50,
+                "seconds": 156.506
+              },
+              "SwiftEmitModule": {
+                "tasks": 5,
+                "seconds": 9.128
+              },
+              "SwiftDriver": {
+                "tasks": 5,
+                "seconds": 7.222
+              },
+              "Ld": {
+                "tasks": 7,
+                "seconds": 1.652
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.096
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 5,
+                "seconds": 0.992
+              },
+              "Copy": {
+                "tasks": 26,
+                "seconds": 0.536
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.056
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 51,
+                "seconds": 0.053
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.051
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.048
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.034
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.023
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.012
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.01
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 5,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 5,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 5,
+                "seconds": 0.007
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 41.984,
+            "loadavg_1m": 66.79,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 50,
+                "seconds": 186.678
+              },
+              "SwiftDriver": {
+                "tasks": 5,
+                "seconds": 8.749
+              },
+              "SwiftEmitModule": {
+                "tasks": 5,
+                "seconds": 8.083
+              },
+              "Ld": {
+                "tasks": 7,
+                "seconds": 1.717
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 5,
+                "seconds": 1.374
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.894
+              },
+              "Copy": {
+                "tasks": 26,
+                "seconds": 0.476
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.049
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.048
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.04
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 51,
+                "seconds": 0.036
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 5,
+                "seconds": 0.032
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 5,
+                "seconds": 0.011
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.011
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 5,
+                "seconds": 0.009
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.006
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.006
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 50.601,
+            "loadavg_1m": 93.79,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 50,
+                "seconds": 286.225
+              },
+              "SwiftEmitModule": {
+                "tasks": 5,
+                "seconds": 14.758
+              },
+              "SwiftDriver": {
+                "tasks": 5,
+                "seconds": 7.735
+              },
+              "Ld": {
+                "tasks": 7,
+                "seconds": 1.43
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 5,
+                "seconds": 1.304
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.045
+              },
+              "Copy": {
+                "tasks": 26,
+                "seconds": 0.329
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 51,
+                "seconds": 0.053
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.051
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.036
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.028
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 5,
+                "seconds": 0.027
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.019
+              },
+              "CpResource": {
+                "tasks": 2,
+                "seconds": 0.014
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 5,
+                "seconds": 0.013
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.011
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 5,
+                "seconds": 0.004
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.003
+              }
+            }
+          }
+        ],
+        "median_seconds": 41.984,
+        "min_seconds": 38.238,
+        "max_seconds": 50.601
+      },
+      "incremental_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 6.773,
+            "loadavg_1m": 50.58,
+            "timing_summary": {
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.687
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.601
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.592
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.409
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.373
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.109
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.036
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.018
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.011
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.003
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 6.317,
+            "loadavg_1m": 89.18,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.584
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.532
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.474
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.27
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.213
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.024
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.014
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.011
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.006
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 7.227,
+            "loadavg_1m": 97.39,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.859
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.685
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.669
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.462
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.347
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.037
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.03
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.026
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 6.773,
+        "min_seconds": 6.317,
+        "max_seconds": 7.227
+      },
+      "cold_ci_total_median_seconds": 72.491
+    },
+    "stream-video": {
+      "artifact": "GetStream/stream-video-swift 1.58.0 (StreamVideo)",
+      "scheme": "BenchStreamVideo",
+      "source_packages": {
+        "total_bytes": 693151900,
+        "checkouts_bytes": 88834385,
+        "artifacts_bytes": 106967245,
+        "repositories_bytes": 497347144
+      },
+      "resolve_cold": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 95.589,
+            "loadavg_1m": 24.49,
+            "source_packages_bytes": 692896851,
+            "checkouts_bytes": 88834385,
+            "artifacts_bytes": 106967245,
+            "repositories_bytes": 497092095
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 94.005,
+            "loadavg_1m": 28.53,
+            "source_packages_bytes": 692901269,
+            "checkouts_bytes": 88834385,
+            "artifacts_bytes": 106967245,
+            "repositories_bytes": 497096513
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 137.484,
+            "loadavg_1m": 29.94,
+            "source_packages_bytes": 693151900,
+            "checkouts_bytes": 88834385,
+            "artifacts_bytes": 106967245,
+            "repositories_bytes": 497347144
+          }
+        ],
+        "median_seconds": 95.589,
+        "min_seconds": 94.005,
+        "max_seconds": 137.484
+      },
+      "clean_release_archive": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 85.015,
+            "loadavg_1m": 12.09,
+            "timing_summary": {}
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 91.347,
+            "loadavg_1m": 20.06,
+            "timing_summary": {}
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 107.51,
+            "loadavg_1m": 44.98,
+            "timing_summary": {}
+          }
+        ],
+        "median_seconds": 91.347,
+        "min_seconds": 85.015,
+        "max_seconds": 107.51
+      },
+      "clean_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 53.982,
+            "loadavg_1m": 52.95,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 326.533
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 15.239
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 7.655
+              },
+              "Ld": {
+                "tasks": 6,
+                "seconds": 1.524
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.188
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 0.99
+              },
+              "Copy": {
+                "tasks": 21,
+                "seconds": 0.224
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.039
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 43,
+                "seconds": 0.02
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.019
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.011
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.011
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.009
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.008
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.004
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 86.944,
+            "loadavg_1m": 87.73,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 552.719
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 34.929
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 9.634
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 2.447
+              },
+              "Ld": {
+                "tasks": 6,
+                "seconds": 1.929
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 0.908
+              },
+              "Copy": {
+                "tasks": 21,
+                "seconds": 0.57
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.12
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.082
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.065
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.051
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 43,
+                "seconds": 0.045
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.035
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.031
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.013
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.01
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.006
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.004
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 65.991,
+            "loadavg_1m": 96.64,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 56,
+                "seconds": 371.659
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 18.542
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 8.384
+              },
+              "Ld": {
+                "tasks": 6,
+                "seconds": 1.946
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.563
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 0.711
+              },
+              "Copy": {
+                "tasks": 21,
+                "seconds": 0.41
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.062
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 43,
+                "seconds": 0.054
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.05
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.035
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.03
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.028
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.02
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.019
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.009
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.006
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.004
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          }
+        ],
+        "median_seconds": 65.991,
+        "min_seconds": 53.982,
+        "max_seconds": 86.944
+      },
+      "incremental_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 6.358,
+            "loadavg_1m": 42.06,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.056
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.446
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.427
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.197
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.177
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.035
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.02
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.014
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.009
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.006
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 18.64,
+            "loadavg_1m": 102.8,
+            "timing_summary": {
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 3.095
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 2.972
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 2.555
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 2.54
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.989
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.066
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.04
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.02
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.015
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 7.803,
+            "loadavg_1m": 81.61,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.467
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.568
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.568
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.258
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.227
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.039
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.023
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.017
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.011
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 7.803,
+        "min_seconds": 6.358,
+        "max_seconds": 18.64
+      },
+      "cold_ci_total_median_seconds": 186.936
+    },
+    "livekit": {
+      "artifact": "livekit/client-sdk-swift 2.21.0 (LiveKit)",
+      "scheme": "BenchLiveKit",
+      "source_packages": {
+        "total_bytes": 2597975913,
+        "checkouts_bytes": 29355828,
+        "artifacts_bytes": 2549220814,
+        "repositories_bytes": 19395907
+      },
+      "resolve_cold": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 263.248,
+            "loadavg_1m": 15.76,
+            "source_packages_bytes": 2597981460,
+            "checkouts_bytes": 29361375,
+            "artifacts_bytes": 2549220814,
+            "repositories_bytes": 19395907
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 237.047,
+            "loadavg_1m": 32.54,
+            "source_packages_bytes": 2597966132,
+            "checkouts_bytes": 29355828,
+            "artifacts_bytes": 2549220814,
+            "repositories_bytes": 19386126
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 323.878,
+            "loadavg_1m": 12.22,
+            "source_packages_bytes": 2597975913,
+            "checkouts_bytes": 29355828,
+            "artifacts_bytes": 2549220814,
+            "repositories_bytes": 19395907
+          }
+        ],
+        "median_seconds": 263.248,
+        "min_seconds": 237.047,
+        "max_seconds": 323.878
+      },
+      "clean_release_archive": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 58.678,
+            "loadavg_1m": 12.16,
+            "timing_summary": {}
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 103.298,
+            "loadavg_1m": 32.63,
+            "timing_summary": {}
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 65.88,
+            "loadavg_1m": 43.35,
+            "timing_summary": {}
+          }
+        ],
+        "median_seconds": 65.88,
+        "min_seconds": 58.678,
+        "max_seconds": 103.298
+      },
+      "clean_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 26.136,
+            "loadavg_1m": 37.13,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 22,
+                "seconds": 107.555
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 8.155
+              },
+              "ScanDependencies": {
+                "tasks": 9,
+                "seconds": 4.684
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 4.445
+              },
+              "Ld": {
+                "tasks": 8,
+                "seconds": 0.95
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.826
+              },
+              "CompileC": {
+                "tasks": 9,
+                "seconds": 0.785
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 0.476
+              },
+              "Copy": {
+                "tasks": 24,
+                "seconds": 0.232
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.035
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.031
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 53,
+                "seconds": 0.022
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.02
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.016
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.014
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.007
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.007
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.007
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.003
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 43.418,
+            "loadavg_1m": 90.05,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 22,
+                "seconds": 158.131
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 12.552
+              },
+              "ScanDependencies": {
+                "tasks": 9,
+                "seconds": 8.509
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 5.974
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 2.345
+              },
+              "Ld": {
+                "tasks": 8,
+                "seconds": 2.074
+              },
+              "CompileC": {
+                "tasks": 9,
+                "seconds": 1.905
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.511
+              },
+              "Copy": {
+                "tasks": 24,
+                "seconds": 0.402
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.057
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 53,
+                "seconds": 0.056
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.045
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.032
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.031
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.029
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.022
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.017
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.006
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.003
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 37.407,
+            "loadavg_1m": 77.32,
+            "timing_summary": {
+              "SwiftCompile": {
+                "tasks": 22,
+                "seconds": 167.215
+              },
+              "SwiftEmitModule": {
+                "tasks": 4,
+                "seconds": 12.903
+              },
+              "SwiftDriver": {
+                "tasks": 4,
+                "seconds": 7.986
+              },
+              "ScanDependencies": {
+                "tasks": 9,
+                "seconds": 6.254
+              },
+              "Ld": {
+                "tasks": 8,
+                "seconds": 1.842
+              },
+              "CompileC": {
+                "tasks": 9,
+                "seconds": 1.039
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.998
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 4,
+                "seconds": 0.931
+              },
+              "Copy": {
+                "tasks": 24,
+                "seconds": 0.595
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.045
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 2,
+                "seconds": 0.04
+              },
+              "RegisterExecutionPolicyException": {
+                "tasks": 2,
+                "seconds": 0.038
+              },
+              "WriteAuxiliaryFile": {
+                "tasks": 53,
+                "seconds": 0.027
+              },
+              "AppIntentsSSUTraining": {
+                "tasks": 1,
+                "seconds": 0.023
+              },
+              "SwiftMergeGeneratedHeaders": {
+                "tasks": 4,
+                "seconds": 0.013
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 4,
+                "seconds": 0.013
+              },
+              "Touch": {
+                "tasks": 2,
+                "seconds": 0.009
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.009
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 4,
+                "seconds": 0.007
+              },
+              "CpResource": {
+                "tasks": 1,
+                "seconds": 0.003
+              },
+              "Validate": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          }
+        ],
+        "median_seconds": 37.407,
+        "min_seconds": 26.136,
+        "max_seconds": 43.418
+      },
+      "incremental_debug_sim": {
+        "runs": [
+          {
+            "wave": 1,
+            "wall_seconds": 5.265,
+            "loadavg_1m": 40.44,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.979
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.633
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.429
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.204
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.174
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.037
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.021
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.01
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.008
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          },
+          {
+            "wave": 2,
+            "wall_seconds": 8.301,
+            "loadavg_1m": 92.13,
+            "timing_summary": {
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 1.203
+              },
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 1.019
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.7
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.416
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.4
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.062
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.026
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.017
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.012
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.002
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.002
+              }
+            }
+          },
+          {
+            "wave": 3,
+            "wall_seconds": 5.301,
+            "loadavg_1m": 73.77,
+            "timing_summary": {
+              "GenerateDSYMFile": {
+                "tasks": 2,
+                "seconds": 0.807
+              },
+              "SwiftDriver": {
+                "tasks": 1,
+                "seconds": 0.633
+              },
+              "Ld": {
+                "tasks": 2,
+                "seconds": 0.513
+              },
+              "SwiftEmitModule": {
+                "tasks": 1,
+                "seconds": 0.295
+              },
+              "SwiftCompile": {
+                "tasks": 1,
+                "seconds": 0.261
+              },
+              "CopySwiftLibs": {
+                "tasks": 1,
+                "seconds": 0.045
+              },
+              "ExtractAppIntentsMetadata": {
+                "tasks": 1,
+                "seconds": 0.027
+              },
+              "Copy": {
+                "tasks": 3,
+                "seconds": 0.014
+              },
+              "ProcessInfoPlistFile": {
+                "tasks": 1,
+                "seconds": 0.01
+              },
+              "ConstructStubExecutorLinkFileList": {
+                "tasks": 1,
+                "seconds": 0.01
+              },
+              "SwiftDriver Compilation": {
+                "tasks": 1,
+                "seconds": 0.001
+              },
+              "SwiftDriver Compilation Requirements": {
+                "tasks": 1,
+                "seconds": 0.001
+              }
+            }
+          }
+        ],
+        "median_seconds": 5.301,
+        "min_seconds": 5.265,
+        "max_seconds": 8.301
+      },
+      "cold_ci_total_median_seconds": 329.128
+    }
+  }
+}

@@ -6,7 +6,7 @@ options:
 packages:
   StreamAgents:
     url: https://github.com/GetStream/stream-agents-swift.git
-    exactVersion: 0.9.3
+    exactVersion: 0.9.5
     traits:
       - Voice
 settings:

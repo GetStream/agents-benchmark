@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-30",
+  "toolchain": {
+    "host": "Darwin 25.6.0 (arm64)",
+    "xcode": "Xcode 27.3 / Build version 27C47",
+    "android_agp": "AGP 9.4.1 / Gradle 9.7.1 / Kotlin 2.4.20 / compileSdk 37 / minSdk 24",
+    "java": "openjdk version \"21.0.10\" 2026-01-20",
+    "flutter_docker_image": "ghcr.io/cirruslabs/flutter:3.44.0 (Flutter 3.44.0 / Dart 3.12.0, linux/amd64)",
+    "node": "v24.11.1"
+  },
+  "android": null,
+  "ios": {
+    "baseline": {
+      "artifact": "Empty SwiftUI App",
+      "archive": "ios/build/baseline.xcarchive",
+      "install_bytes": 76994,
+      "ipa_download_bytes": 12550,
+      "executable_bytes": 76216,
+      "frameworks": [],
+      "bundles": []
+    },
+    "livekit": {
+      "artifact": "livekit/client-sdk-swift 2.21.0 (LiveKit)",
+      "archive": "ios/build/livekit.xcarchive",
+      "install_bytes": 19322140,
+      "ipa_download_bytes": 8508910,
+      "executable_bytes": 4996288,
+      "frameworks": [
+        {
+          "name": "LiveKitWebRTC.framework",
+          "bytes": 12349744
+        },
+        {
+          "name": "RustLiveKitFFI.framework",
+          "bytes": 1974108
+        }
+      ],
+      "bundles": [
+        {
+          "name": "LiveKit_LiveKit.bundle",
+          "bytes": 1224
+        }
+      ]
+    },
+    "stream-video": {
+      "artifact": "GetStream/stream-video-swift 1.58.0 (StreamVideo)",
+      "archive": "ios/build/stream-video.xcarchive",
+      "install_bytes": 21401725,
+      "ipa_download_bytes": 9055312,
+      "executable_bytes": 8434336,
+      "frameworks": [
+        {
+          "name": "StreamWebRTC.framework",
+          "bytes": 12965531
+        }
+      ],
+      "bundles": [
+        {
+          "name": "SwiftProtobuf_SwiftProtobuf.bundle",
+          "bytes": 1072
+        }
+      ]
+    },
+    "stream-agents": {
+      "artifact": "GetStream/stream-agents-swift 0.9.5 (StreamAgentsVoice / WebRTC)",
+      "archive": "ios/build/stream-agents.xcarchive",
+      "install_bytes": 7570798,
+      "ipa_download_bytes": 3249400,
+      "executable_bytes": 3372632,
+      "frameworks": [
+        {
+          "name": "StreamWebRTCAudioOnly.framework",
+          "bytes": 4191981
+        }
+      ],
+      "bundles": [
+        {
+          "name": "stream-agents-swift_StreamAgentsCore.bundle",
+          "bytes": 5397
+        }
+      ]
+    },
+    "stream-agents-piccolo": {
+      "artifact": "GetStream/stream-agents-swift 0.9.5 (StreamAgentsPiccolo / PiccoloRTC 2.1.4)",
+      "archive": "ios/build/stream-agents-piccolo.xcarchive",
+      "install_bytes": 4201263,
+      "ipa_download_bytes": 1749529,
+      "executable_bytes": 4195064,
+      "frameworks": [],
+      "bundles": [
+        {
+          "name": "stream-agents-swift_StreamAgentsCore.bundle",
+          "bytes": 5397
+        }
+      ]
+    }
+  },
+  "flutter": null,
+  "react_native": null
+}

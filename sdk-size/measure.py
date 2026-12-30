@@ -172,7 +172,8 @@ def collect_ios() -> dict | None:
         ("baseline", "BenchBaseline", "Empty SwiftUI App"),
         ("livekit", "BenchLiveKit", "livekit/client-sdk-swift 2.21.0 (LiveKit)"),
         ("stream-video", "BenchStreamVideo", "GetStream/stream-video-swift 1.59.0 (StreamVideo)"),
-        ("stream-agents", "BenchStreamAgents", "GetStream/stream-agents-swift 0.9.3 (StreamAgentsCore + StreamAgentsVoice)"),
+        ("stream-agents", "BenchStreamAgents", "GetStream/stream-agents-swift 0.9.5 (StreamAgentsVoice / WebRTC)"),
+        ("stream-agents-piccolo", "BenchStreamAgentsPiccolo", "GetStream/stream-agents-swift 0.9.5 (StreamAgentsPiccolo / PiccoloRTC 2.1.4)"),
     ]
     out = {}
     for key, scheme, artifact in mapping:
@@ -346,7 +347,12 @@ def render_report(date_str: str, data: dict) -> str:
     ios = data.get("ios")
     if ios and "baseline" in ios:
         b = ios["baseline"]
-        for k, label in [("livekit", "LiveKit"), ("stream-video", "Stream Video (RTC)"), ("stream-agents", "Stream Agents")]:
+        for k, label in [
+            ("livekit", "LiveKit"),
+            ("stream-video", "Stream Video (RTC)"),
+            ("stream-agents", "Stream Agents (WebRTC)"),
+            ("stream-agents-piccolo", "Stream Agents (Piccolo)"),
+        ]:
             if k in ios:
                 m = ios[k]
                 lines.append(
@@ -433,7 +439,7 @@ def render_report(date_str: str, data: dict) -> str:
         lines.append("## iOS (Swift)")
         lines.append("")
         lines.append(
-            "Four targets of the same minimal SwiftUI `App` archived with `xcodebuild archive -sdk iphoneos "
+            "Targets of the same minimal SwiftUI `App` archived with `xcodebuild archive -sdk iphoneos "
             "-configuration Release ARCHS=arm64` (single-slice `arm64`, dead-code stripped, symbols stripped to dSYM)."
         )
         lines.append("")
@@ -442,7 +448,7 @@ def render_report(date_str: str, data: dict) -> str:
         )
         lines.append("| --- | ---: | ---: | ---: | ---: | ---: | --- |")
         b = ios["baseline"]
-        for k in ["baseline", "livekit", "stream-video", "stream-agents"]:
+        for k in ["baseline", "livekit", "stream-video", "stream-agents", "stream-agents-piccolo"]:
             if k not in ios:
                 continue
             m = ios[k]
@@ -591,6 +597,22 @@ def render_report(date_str: str, data: dict) -> str:
             f"**{sv_inst_delta / sa_inst_delta:.2f}× smaller** than Stream Video "
             f"(+{mb(sv_inst_delta)} / +{mb(sv_dl_delta)}, {mb(ios_sv_fw)} embedded WebRTC)."
         )
+        if "stream-agents-piccolo" in ios:
+            ios_pic = ios["stream-agents-piccolo"]
+            pic_inst_delta = ios_pic["install_bytes"] - b_ios["install_bytes"]
+            pic_dl_delta = ios_pic["ipa_download_bytes"] - b_ios["ipa_download_bytes"]
+            saved_inst = sa_inst_delta - pic_inst_delta
+            saved_dl = sa_dl_delta - pic_dl_delta
+            findings.append(
+                f"**PiccoloRTC cuts iOS `StreamAgents` footprint nearly in half again compared to audio-only WebRTC:** "
+                f"Linking the independent `StreamAgentsPiccolo` product with the `Piccolo` trait links `PiccoloRTC` "
+                f"statically into the main binary ({mb(ios_pic['executable_bytes'])} executable, 0 embedded dynamic frameworks), "
+                f"reducing the `arm64` delta to **+{mb(pic_inst_delta)}** install / **+{mb(pic_dl_delta)}** `.ipa` "
+                f"download — saving **{mb(saved_inst)}** install (**{sa_inst_delta / pic_inst_delta:.2f}× smaller**) "
+                f"and **{mb(saved_dl)}** download (**{sa_dl_delta / pic_dl_delta:.2f}× smaller**) versus audio-only WebRTC, "
+                f"and **{lk_inst_delta / pic_inst_delta:.2f}× smaller** than LiveKit / "
+                f"**{sv_inst_delta / pic_inst_delta:.2f}× smaller** than Stream Video."
+            )
     if android and all(k in android for k in ("baseline", "livekit", "stream-video", "stream-agents")):
         b_and = android["baseline"]["arm64_v8a"]
         and_lk = android["livekit"]["arm64_v8a"]

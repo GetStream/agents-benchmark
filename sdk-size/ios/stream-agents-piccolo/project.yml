@@ -1,0 +1,37 @@
+name: BenchStreamAgentsPiccolo
+options:
+  bundleIdPrefix: io.getstream.bench
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  StreamAgents:
+    url: https://github.com/GetStream/stream-agents-swift.git
+    exactVersion: 0.9.5
+    traits:
+      - Piccolo
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEAD_CODE_STRIPPING: YES
+    STRIP_INSTALLED_PRODUCT: YES
+    COPY_PHASE_STRIP: YES
+    DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_IDENTITY: ""
+targets:
+  BenchStreamAgentsPiccolo:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../shared/App.swift
+      - path: VoiceClient.swift
+    info:
+      path: ../shared/Info.plist
+    dependencies:
+      - package: StreamAgents
+        product: StreamAgentsCore
+      - package: StreamAgents
+        product: StreamAgentsPiccolo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.getstream.bench.sdksize.streamagentspiccolo

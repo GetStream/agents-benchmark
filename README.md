@@ -15,7 +15,7 @@ It focuses on 8 different metrics
 
 | Winner | Benchmark | Stream Agents | LiveKit | Vercel eve | LangChain |
 | --- | --- | --- | --- | --- | --- |
-| **Stream Agents** — 2.3–2.6× smaller on Android/iOS/RN (LiveKit edges Flutter) | **[SDK size](#sdk-size)** (`arm64` install delta) | **+6.08 MB** Android, **+7.38 MB** iOS, **+5.64 MB** RN (`/voice`), +17.89 MB Flutter | +14.96 MB Android, +19.25 MB iOS, +12.71 MB RN, **+17.10 MB** Flutter | — | — |
+| **Stream Agents** — 2.3–4.7× smaller on Android/iOS/RN (LiveKit edges Flutter) | **[SDK size](#sdk-size)** (`arm64` install delta) | **+6.08 MB** Android, **+4.12 MB** iOS Piccolo (**+7.49 MB** WebRTC), **+5.64 MB** RN (`/voice`), +17.89 MB Flutter | +14.96 MB Android, +19.25 MB iOS, +12.71 MB RN, **+17.10 MB** Flutter | — | — |
 | **Stream Agents** — Fastest pass (13.5 min, 1st attempt) | **[Agentic build speed](#build-speed)** (wave 15, `gemini-4-neon-high`) | **13.5 min** (192k in / 51k out, 4.7M cache) | — | 15.4 min (196k in / 57k out, 3.9M cache) | 16.4 min (164k in / 60k out, 3.3M cache) |
 | **Stream Agents** — Fastest TTFT & total p50 in both regions | **[Chat latency](#chat-latency)** (TTFT / Total p50, `gpt-6-luna`) | **857 ms** US-W / **880 ms** EU (**1128** / **1151 ms** total, 0 err) | — | 2249 ms US-W / 1860 ms EU (2546 / 2031 ms total, 0 err) | 1188 ms US-W / 1087 ms EU (1448 / 1345 ms total, 0 err) |
 | **Stream Agents** — Faster TTFA (−201–455 ms), Setup & RTT in all 3 regions | **[Voice latency](#voice-latency)** (3 regions, `gpt-6-luna`) | TTFA **1400–1538 ms** p50; Setup **568–1060 ms**; Audio RTT **2.1–10.3 ms** | TTFA 1739–1855 ms p50; Setup 627–1109 ms; Audio RTT 5.0–11.9 ms | — | — |
@@ -33,7 +33,7 @@ Reproducible benchmarks comparing agent frameworks (Stream Agents, LangChain, Ve
 | [Voice latency](voice-latency/) | RTC setup, audio/video RTT and voice agent TTFA across US East, US West and Europe (Stream vs LiveKit) | [2026-12-21 Stream vs LiveKit](voice-latency/reports/2026-12-21-us-east4/REPORT.md) ([2026-12-17](voice-latency/reports/2026-12-17-us-east4/REPORT.md), [2026-12-15 FastJoin](voice-latency/reports/2026-12-15-rtc-stream-fastjoin/REPORT.md), [2026-12-08](voice-latency/reports/2026-12-08-us-east4/REPORT.md)) |
 | [Voice concurrency](voice-concurrency/) | Mocked voice agents one `n4a-standard-4` node holds, Stream Agents only | [2026-12-21 report](voice-concurrency/reports/2026-12-21-single-node/REPORT.md) ([2026-12-17](voice-concurrency/reports/2026-12-17-single-node/REPORT.md), [2026-12-03](voice-concurrency/reports/2026-12-03-single-node/REPORT.md)) |
 | [Build speed](build-speed/) | Minutes for a coding agent to build the same support agent with each framework until acceptance passes | [2026-12-21 wave 15 and earlier runs](build-speed/REPORT.md) |
-| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-21 full report](sdk-size/reports/2026-12-21/REPORT.md) ([2026-12-18](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md), [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
+| [SDK size](sdk-size/) | Voice-AI SDK binary size delta (`arm64`) on Android, iOS, Flutter and React Native, Stream vs LiveKit | [2026-12-30 iOS 0.9.5 / Piccolo](sdk-size/reports/2026-12-30/REPORT.md) ([2026-12-21 full report](sdk-size/reports/2026-12-21/REPORT.md), [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md), [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)) |
 | [Knowledge / RAG](knowledge/) | Chunking, direct retrieval, end-to-end RAG accuracy, latency and cost on Turbopuffer | [2026-12-21 report](knowledge/reports/2026-12-21/REPORT.md) ([2026-12-17](knowledge/reports/2026-12-17/REPORT.md), [2026-12-09](knowledge/reports/2026-12-09/REPORT.md)) |
 
 ## Chat latency
@@ -135,7 +135,9 @@ Reproduce: run `./setup.sh` once in `build-speed/`, then `MODEL=gemini-4-neon-hi
 
 ## SDK size
 
-Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-21](sdk-size/reports/2026-12-21/REPORT.md) (previous runs: [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md), [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)).
+Delta over an identical minimal release baseline app on `arm64` (R8-minified APK on Android/Flutter/RN, `xcodebuild archive` `arm64` `.app`/`.ipa` on iOS). Full report, SDK versions, and native library breakdowns: [2026-12-21](sdk-size/reports/2026-12-21/REPORT.md) (iOS 0.9.5 / Piccolo: [2026-12-30](sdk-size/reports/2026-12-30/REPORT.md); previous runs: [2026-12-18](sdk-size/reports/2026-12-18/REPORT.md), [2026-12-17](sdk-size/reports/2026-12-17/REPORT.md), [2026-12-08](sdk-size/reports/2026-12-08/REPORT.md)). Install and build times for the iOS 0.9.5 run: [BUILD_TIME.md](sdk-size/reports/2026-12-30/BUILD_TIME.md).
+
+**December 30, 2026 iOS highlight (`stream-agents-swift` 0.9.5):** PiccoloRTC brings Stream Agents to **`+4.12 MB / +1.74 MB`** (**4.67× smaller** install than LiveKit iOS). Audio-only WebRTC is **`+7.49 MB / +3.24 MB`**.
 
 **December 21, 2026 highlight:** Audio-only WebRTC keeps Stream Agents 2.3–2.6× smaller than LiveKit across Android, iOS, and React Native (`/voice`), measured on the latest published releases:
 - **Android (`stream-agents-android` 0.9.4 vs `livekit-android` 2.32.0):** **`+6.08 MB / +3.15 MB`** (**2.46× smaller** install than LiveKit Android).
@@ -145,7 +147,7 @@ Delta over an identical minimal release baseline app on `arm64` (R8-minified APK
 | Platform | LiveKit (install / download) | Stream Video RTC (install / download) | Stream Agents (install / download) |
 | --- | ---: | ---: | ---: |
 | Android (Kotlin, arm64) | +14.96 MB / +7.54 MB | +15.70 MB / +8.24 MB | **+6.08 MB / +3.15 MB** |
-| iOS (Swift, arm64) | +19.25 MB / +8.49 MB | +21.33 MB / +9.05 MB | **+7.38 MB / +3.18 MB** |
+| iOS (Swift, arm64) | +19.25 MB / +8.50 MB | +21.32 MB / +9.04 MB | **+4.12 MB / +1.74 MB** Piccolo (**+7.49 MB / +3.24 MB** WebRTC) |
 | Flutter (Android arm64) | **+17.10 MB / +8.17 MB** | +17.63 MB / +8.21 MB | +17.89 MB / +8.31 MB |
 | React Native (Android arm64 + JS) | +12.71 MB / +6.32 MB | +14.83 MB / +7.05 MB | **+5.64 MB / +2.74 MB** on `/voice` (+14.90 MB / +7.11 MB on `/video`) |
 
