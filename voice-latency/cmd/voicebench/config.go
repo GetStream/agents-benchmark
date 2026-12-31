@@ -5,6 +5,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 )
@@ -65,6 +67,66 @@ func loadConfig(path string) (Config, error) {
 		return Config{}, fmt.Errorf("%s: %w", path, err)
 	}
 	return cfg, nil
+}
+
+// Validate rejects invalid counts, thresholds, warmups, and FPS before starting a run.
+func (c Config) Validate() error {
+	if c.Voice.Calls <= 0 {
+		return fmt.Errorf("voice.calls must be > 0 (got %d)", c.Voice.Calls)
+	}
+	if c.Voice.Warmup < 0 || c.Voice.Warmup >= c.Voice.Calls {
+		return fmt.Errorf("voice.warmup must be in [0, voice.calls) (got %d for calls=%d)", c.Voice.Warmup, c.Voice.Calls)
+	}
+	if c.Voice.SpeechThreshold <= 0 {
+		return fmt.Errorf("voice.speech_threshold must be > 0 (got %v)", c.Voice.SpeechThreshold)
+	}
+	if c.Voice.OnsetFrames < 0 {
+		return fmt.Errorf("voice.onset_frames must be >= 0 (got %d)", c.Voice.OnsetFrames)
+	}
+	if c.RTC.Probes <= 0 {
+		return fmt.Errorf("rtc.probes must be > 0 (got %d)", c.RTC.Probes)
+	}
+	if c.RTC.Warmup < 0 || c.RTC.Warmup >= c.RTC.Probes {
+		return fmt.Errorf("rtc.warmup must be in [0, rtc.probes) (got %d for probes=%d)", c.RTC.Warmup, c.RTC.Probes)
+	}
+	if c.RTC.JoinTrials <= 0 {
+		return fmt.Errorf("rtc.join_trials must be > 0 (got %d)", c.RTC.JoinTrials)
+	}
+	if c.RTC.JoinWarmup < 0 || c.RTC.JoinWarmup >= c.RTC.JoinTrials {
+		return fmt.Errorf("rtc.join_warmup must be in [0, rtc.join_trials) (got %d for join_trials=%d)", c.RTC.JoinWarmup, c.RTC.JoinTrials)
+	}
+	if c.RTC.AudioThreshold <= 0 {
+		return fmt.Errorf("rtc.audio_threshold must be > 0 (got %v)", c.RTC.AudioThreshold)
+	}
+	if c.RTC.VideoFPS <= 0 || c.RTC.VideoFPS > 120 {
+		return fmt.Errorf("rtc.video_fps must be in [1, 120] (got %d)", c.RTC.VideoFPS)
+	}
+	return nil
+}
+
+// resolveFrameworks defaults to the single vendor compiled into this binary and rejects
+// empty selections or vendors not supported by this build.
+func resolveFrameworks(only string) ([]string, error) {
+	if only == "" {
+		return []string{compiledFramework}, nil
+	}
+	var out []string
+	for _, part := range strings.Split(only, ",") {
+		p := strings.TrimSpace(part)
+		if p == "" {
+			continue
+		}
+		if p != compiledFramework {
+			return nil, fmt.Errorf("framework %q is not supported by this binary (built for %q)", p, compiledFramework)
+		}
+		if !slices.Contains(out, p) {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("invalid -only %q: no framework specified", only)
+	}
+	return out, nil
 }
 
 // Question is one held-out question from shared/questions.yaml.
@@ -136,16 +198,58 @@ func (q Question) passed(reply string) bool {
 
 func containsAnswer(haystack, needle string) bool {
 	n := normalizeAnswer(needle)
-	if strings.Contains(haystack, n) {
+	if n == "" {
+		return false
+	}
+	if containsTokenAware(haystack, n) {
 		return true
 	}
 	// Spoken ASR may transcribe "$15" as "15 dollars", "2 GB" as "2 gigabytes", "30 days" as "thirty days".
 	for _, alt := range spokenVariants(n) {
-		if strings.Contains(haystack, alt) {
+		if containsTokenAware(haystack, alt) {
 			return true
 		}
 	}
 	return false
+}
+
+// containsTokenAware prevents "$15" matching "$150", "2 GB" matching "12 GB", and "100"
+// matching "1000", while still allowing natural suffixes such as "canceled" or "conflicts".
+func containsTokenAware(haystack, candidate string) bool {
+	if candidate == "" {
+		return false
+	}
+	first, _ := utf8.DecodeRuneInString(candidate)
+	last, _ := utf8.DecodeLastRuneInString(candidate)
+	checkLeft := unicode.IsLetter(first) || unicode.IsDigit(first) || first == '$'
+	checkRight := unicode.IsDigit(last)
+
+	offset := 0
+	for {
+		rel := strings.Index(haystack[offset:], candidate)
+		if rel < 0 {
+			return false
+		}
+		idx := offset + rel
+		end := idx + len(candidate)
+		ok := true
+		if checkLeft && idx > 0 {
+			prev, _ := utf8.DecodeLastRuneInString(haystack[:idx])
+			if unicode.IsLetter(prev) || unicode.IsDigit(prev) {
+				ok = false
+			}
+		}
+		if ok && checkRight && end < len(haystack) {
+			next, _ := utf8.DecodeRuneInString(haystack[end:])
+			if unicode.IsDigit(next) {
+				ok = false
+			}
+		}
+		if ok {
+			return true
+		}
+		offset = idx + 1
+	}
 }
 
 func spokenVariants(s string) []string {

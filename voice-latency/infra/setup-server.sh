@@ -49,11 +49,11 @@ rsync -a --exclude .venv --exclude bin --exclude audio --exclude reports \
   "$bench/" "$stage/bench/voice-latency/"
 
 if [ -n "${VISION_AGENTS:-}" ] && [ -d "$VISION_AGENTS/acceleration" ]; then
-  if git -C "$VISION_AGENTS" rev-parse --verify "$va_commit^{commit}" >/dev/null 2>&1; then
-    git -C "$VISION_AGENTS" archive "$va_commit" acceleration | tar -x -C "$stage/vision-agents"
-  else
-    rsync -a --exclude '.git' "$VISION_AGENTS/acceleration" "$stage/vision-agents/"
+  if ! git -C "$VISION_AGENTS" rev-parse --verify "$va_commit^{commit}" >/dev/null 2>&1; then
+    echo "commit $va_commit not found in VISION_AGENTS ($VISION_AGENTS)" >&2
+    exit 1
   fi
+  git -C "$VISION_AGENTS" archive "$va_commit" acceleration | tar -x -C "$stage/vision-agents"
 else
   echo "fetching Vision-Agents acceleration/ at $va_commit..."
   git clone --filter=blob:none --no-checkout --depth 1 https://github.com/GetStream/Vision-Agents.git "$stage/va-repo"
@@ -96,7 +96,18 @@ done)
 chmod 600 agents/stream/router.env
 
 (cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose --env-file router.env up -d --build)
-until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
+ready=0
+for _ in \$(seq 1 60); do
+  if curl -fsS -o /dev/null http://127.0.0.1:8080/health; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+if [ "\$ready" -ne 1 ]; then
+  echo "Stream router did not become healthy at http://127.0.0.1:8080/health" >&2
+  exit 1
+fi
 STREAM_API_KEY=$(printf '%q' "$STREAM_API_KEY") \
 STREAM_API_SECRET=$(printf '%q' "$STREAM_API_SECRET") \
 STREAM_ROUTER_AUTH=$(printf '%q' "${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}") \
@@ -154,7 +165,7 @@ VOICEBENCH_AGENT_NAME=kitebase-voice
 ENV
   chmod 600 agents/livekit/.env
 
-  (cd agents/livekit && ~/.local/bin/uv sync)
+  (cd agents/livekit && ~/.local/bin/uv sync --frozen)
 
   sudo tee /etc/systemd/system/voicebench-livekit.service >/dev/null <<UNIT
 [Unit]
@@ -178,6 +189,7 @@ UNIT
   sudo systemctl is-active --quiet voicebench-livekit
   echo "both Stream router and LiveKit worker are up"
 else
-  echo "Stream router is up (ONLY=stream, skipped LiveKit worker)"
+  sudo systemctl stop voicebench-livekit 2>/dev/null || true
+  echo "Stream router is up (ONLY=stream, stopped LiveKit worker if running)"
 fi
 EOF

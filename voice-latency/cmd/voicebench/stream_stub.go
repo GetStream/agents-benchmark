@@ -7,6 +7,8 @@ import (
 	"errors"
 )
 
+const compiledFramework = "livekit"
+
 var errStreamBuildRequired = errors.New("stream support requires building without -tags livekit")
 
 func streamSetup([]string) error {

@@ -28,13 +28,17 @@ type videoFrame struct {
 	Luma       uint8
 }
 
-// vp8Reassembler reassembles VP8 frames from RTP packets and decodes each keyframe's luma.
+// vp8Reassembler reassembles VP8 frames from RTP packets with wrap-aware sequence
+// continuity checks and decodes each keyframe's luma.
 type vp8Reassembler struct {
-	mu     sync.Mutex
-	curTS  uint32
-	hasCur bool
-	buf    []byte
-	dec    *vp8.Decoder
+	mu         sync.Mutex
+	curTS      uint32
+	lastSeq    uint16
+	hasCur     bool
+	lastDoneTS uint32
+	hasDoneTS  bool
+	buf        []byte
+	dec        *vp8.Decoder
 }
 
 func newVP8Reassembler() *vp8Reassembler {
@@ -42,6 +46,7 @@ func newVP8Reassembler() *vp8Reassembler {
 }
 
 // push feeds one RTP packet and returns a decoded videoFrame when a complete frame finishes.
+// Frames with missing, reordered, or duplicate packets, or replayed timestamps, are dropped.
 func (r *vp8Reassembler) push(pkt *rtp.Packet) (videoFrame, bool) {
 	if len(pkt.Payload) == 0 {
 		return videoFrame{}, false
@@ -55,10 +60,25 @@ func (r *vp8Reassembler) push(pkt *rtp.Packet) (videoFrame, bool) {
 	defer r.mu.Unlock()
 
 	if vp8pkt.S == 1 && vp8pkt.PID == 0 {
+		if r.hasDoneTS && pkt.Timestamp == r.lastDoneTS {
+			return videoFrame{}, false
+		}
+		if r.hasCur && pkt.Timestamp == r.curTS {
+			r.hasCur = false
+			r.buf = r.buf[:0]
+			return videoFrame{}, false
+		}
 		r.buf = append(r.buf[:0], payload...)
 		r.curTS = pkt.Timestamp
+		r.lastSeq = pkt.SequenceNumber
 		r.hasCur = true
 	} else if r.hasCur && pkt.Timestamp == r.curTS {
+		if pkt.SequenceNumber != r.lastSeq+1 {
+			r.hasCur = false
+			r.buf = r.buf[:0]
+			return videoFrame{}, false
+		}
+		r.lastSeq = pkt.SequenceNumber
 		r.buf = append(r.buf, payload...)
 	} else {
 		return videoFrame{}, false
@@ -68,6 +88,8 @@ func (r *vp8Reassembler) push(pkt *rtp.Packet) (videoFrame, bool) {
 		return videoFrame{}, false
 	}
 	frameBytes := r.buf
+	r.lastDoneTS = r.curTS
+	r.hasDoneTS = true
 	r.hasCur = false
 	r.buf = r.buf[:0]
 

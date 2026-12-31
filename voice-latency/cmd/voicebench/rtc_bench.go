@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -29,9 +28,10 @@ type RTCRecord struct {
 	NetRTTEstMs     *float64 `json:"net_rtt_est_ms,omitempty"`
 	OneWayNetEstMs  *float64 `json:"one_way_net_est_ms,omitempty"`
 	OneWayEstMs     float64  `json:"one_way_est_ms,omitempty"` // Legacy field (raw RTT/2); omitted on new runs.
-	ICERTTMs        float64 `json:"ice_rtt_ms,omitempty"`
-	SFURemoteIP     string  `json:"sfu_remote_ip,omitempty"`
-	Error           string  `json:"error,omitempty"`
+	ICERTTMs         float64  `json:"ice_rtt_ms,omitempty"`
+	SFURemoteIP      string   `json:"sfu_remote_ip,omitempty"`
+	ICECandidateType string   `json:"ice_candidate_type,omitempty"`
+	Error            string   `json:"error,omitempty"`
 }
 
 func runRTC(args []string) error {
@@ -57,15 +57,12 @@ func runRTC(args []string) error {
 	if *joinTrialsFlag > 0 {
 		cfg.RTC.JoinTrials = *joinTrialsFlag
 	}
-
-	frameworks := []string{"stream", "livekit"}
-	if *only != "" {
-		frameworks = nil
-		for _, part := range strings.Split(*only, ",") {
-			if p := strings.TrimSpace(part); p != "" {
-				frameworks = append(frameworks, p)
-			}
-		}
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
+	frameworks, err := resolveFrameworks(*only)
+	if err != nil {
+		return err
 	}
 
 	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil && filepath.Dir(*outPath) != "." {
@@ -79,14 +76,16 @@ func runRTC(args []string) error {
 	if err != nil {
 		return err
 	}
-	defer outFile.Close()
+	var retErr error
+	defer func() {
+		if cerr := outFile.Close(); cerr != nil && retErr == nil {
+			retErr = cerr
+		}
+	}()
 	enc := json.NewEncoder(outFile)
 
 	if *joinOnly {
 		trials := cfg.RTC.JoinTrials
-		if trials <= 0 {
-			trials = 12
-		}
 		startIdx, endIdx := 0, trials
 		if *indexFlag >= 0 {
 			startIdx, endIdx = *indexFlag, *indexFlag+1
@@ -100,9 +99,13 @@ func runRTC(args []string) error {
 			for _, fw := range order {
 				rec := runOneRTCJoinTrial(fw, *region, i, warmup, cfg)
 				if err := enc.Encode(rec); err != nil {
-					return err
+					retErr = err
+					return retErr
 				}
-				_ = outFile.Sync()
+				if err := outFile.Sync(); err != nil {
+					retErr = err
+					return retErr
+				}
 				tag := ""
 				if warmup {
 					tag = " [warmup]"
@@ -115,7 +118,7 @@ func runRTC(args []string) error {
 				}
 			}
 		}
-		return nil
+		return retErr
 	}
 
 	for _, fw := range frameworks {
@@ -129,18 +132,29 @@ func runRTC(args []string) error {
 				Media:     "setup",
 				Error:     err.Error(),
 			}
-			_ = enc.Encode(rec)
+			if eerr := enc.Encode(rec); eerr != nil {
+				retErr = eerr
+				return retErr
+			}
+			if serr := outFile.Sync(); serr != nil {
+				retErr = serr
+				return retErr
+			}
 			fmt.Printf("[%s] %s RTC ERROR: %v\n", *region, fw, err)
 			continue
 		}
 		for _, r := range recs {
 			if err := enc.Encode(r); err != nil {
-				return err
+				retErr = err
+				return retErr
 			}
 		}
-		_ = outFile.Sync()
+		if err := outFile.Sync(); err != nil {
+			retErr = err
+			return retErr
+		}
 	}
-	return nil
+	return retErr
 }
 
 type rtcProbePair struct {
@@ -183,6 +197,7 @@ func runOneRTCJoinTrial(fw, region string, index int, warmup bool, cfg Config) R
 	rec.JoinSubscribeMs = round1(pair.joinMs + pair.subMs)
 	rec.ICERTTMs = round1(st.ICERTTMs)
 	rec.SFURemoteIP = st.RemoteIP
+	rec.ICECandidateType = combinedCandidateType(st)
 	return rec
 }
 
@@ -268,20 +283,65 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		}
 
 		sentCh := make(chan time.Time, 1)
+		var sendErr error
 		for p := 0; p < pulseFrames; p++ {
 			<-audioTicker.C
 			var hook func(time.Time)
 			if p == 0 {
 				hook = func(t time.Time) { sentCh <- t }
 			}
-			_ = pair.sendAudioHook(pulse, hook)
+			if err := pair.sendAudioHook(pulse, hook); err != nil {
+				sendErr = err
+				break
+			}
+		}
+
+		audioDec := round1(audioDecodeMs)
+		if sendErr != nil {
+			st := pair.stats()
+			records = append(records, RTCRecord{
+				Timestamp:        time.Now().UTC().Format(time.RFC3339Nano),
+				Region:           region,
+				Framework:        fw,
+				Media:            "audio",
+				Index:            i,
+				Warmup:           i < cfg.RTC.Warmup,
+				JoinMs:           round1(pair.joinMs),
+				SubscribeMs:      round1(pair.subMs),
+				JoinSubscribeMs:  round1(pair.joinMs + pair.subMs),
+				LocalDecodeMs:    &audioDec,
+				ICERTTMs:         round1(st.ICERTTMs),
+				SFURemoteIP:      st.RemoteIP,
+				ICECandidateType: combinedCandidateType(st),
+				Error:            fmt.Sprintf("audio pulse send failed: %v", sendErr),
+			})
+			nextPulseAt = time.Now().Add(interval)
+			continue
 		}
 
 		var sentAt time.Time
 		select {
 		case sentAt = <-sentCh:
 		case <-time.After(500 * time.Millisecond):
-			sentAt = time.Now()
+			st := pair.stats()
+			records = append(records, RTCRecord{
+				Timestamp:        time.Now().UTC().Format(time.RFC3339Nano),
+				Region:           region,
+				Framework:        fw,
+				Media:            "audio",
+				Index:            i,
+				Warmup:           i < cfg.RTC.Warmup,
+				JoinMs:           round1(pair.joinMs),
+				SubscribeMs:      round1(pair.subMs),
+				JoinSubscribeMs:  round1(pair.joinMs + pair.subMs),
+				LocalDecodeMs:    &audioDec,
+				ICERTTMs:         round1(st.ICERTTMs),
+				SFURemoteIP:      st.RemoteIP,
+				ICECandidateType: combinedCandidateType(st),
+				Error:            "audio pulse send hook timed out",
+			})
+			nextPulseAt = time.Now().Add(interval)
+			continue
 		}
 
 		nextPulseAt = sentAt.Add(interval)
@@ -303,20 +363,20 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		}
 
 		st := pair.stats()
-		audioDec := round1(audioDecodeMs)
 		rec := RTCRecord{
-			Timestamp:       time.Now().UTC().Format(time.RFC3339Nano),
-			Region:          region,
-			Framework:       fw,
-			Media:           "audio",
-			Index:           i,
-			Warmup:          i < cfg.RTC.Warmup,
-			JoinMs:          round1(pair.joinMs),
-			SubscribeMs:     round1(pair.subMs),
-			JoinSubscribeMs: round1(pair.joinMs + pair.subMs),
-			LocalDecodeMs:   &audioDec,
-			ICERTTMs:        round1(st.ICERTTMs),
-			SFURemoteIP:     st.RemoteIP,
+			Timestamp:        time.Now().UTC().Format(time.RFC3339Nano),
+			Region:           region,
+			Framework:        fw,
+			Media:            "audio",
+			Index:            i,
+			Warmup:           i < cfg.RTC.Warmup,
+			JoinMs:           round1(pair.joinMs),
+			SubscribeMs:      round1(pair.subMs),
+			JoinSubscribeMs:  round1(pair.joinMs + pair.subMs),
+			LocalDecodeMs:    &audioDec,
+			ICERTTMs:         round1(st.ICERTTMs),
+			SFURemoteIP:      st.RemoteIP,
+			ICECandidateType: combinedCandidateType(st),
 		}
 		if recvAt.IsZero() {
 			rec.Error = "audio pulse timed out"
@@ -347,11 +407,31 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			sentCh <- t
 		})
 
+		videoDec := round1(videoDecodeMs)
 		var sentAt time.Time
 		select {
 		case sentAt = <-sentCh:
 		case <-time.After(1 * time.Second):
-			sentAt = time.Now()
+			st := pair.stats()
+			records = append(records, RTCRecord{
+				Timestamp:        time.Now().UTC().Format(time.RFC3339Nano),
+				Region:           region,
+				Framework:        fw,
+				Media:            "video",
+				Index:            i,
+				Warmup:           i < cfg.RTC.Warmup,
+				JoinMs:           round1(pair.joinMs),
+				SubscribeMs:      round1(pair.subMs),
+				JoinSubscribeMs:  round1(pair.joinMs + pair.subMs),
+				LocalDecodeMs:    &videoDec,
+				ICERTTMs:         round1(st.ICERTTMs),
+				SFURemoteIP:      st.RemoteIP,
+				ICECandidateType: combinedCandidateType(st),
+				Error:            "video keyframe send hook timed out",
+			})
+			time.Sleep(interval)
+			drainVideo(pair.recvVideo())
+			continue
 		}
 
 		deadline := time.NewTimer(probeTimeout)
@@ -377,20 +457,20 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		deadline.Stop()
 
 		st := pair.stats()
-		videoDec := round1(videoDecodeMs)
 		rec := RTCRecord{
-			Timestamp:       time.Now().UTC().Format(time.RFC3339Nano),
-			Region:          region,
-			Framework:       fw,
-			Media:           "video",
-			Index:           i,
-			Warmup:          i < cfg.RTC.Warmup,
-			JoinMs:          round1(pair.joinMs),
-			SubscribeMs:     round1(pair.subMs),
-			JoinSubscribeMs: round1(pair.joinMs + pair.subMs),
-			LocalDecodeMs:   &videoDec,
-			ICERTTMs:        round1(st.ICERTTMs),
-			SFURemoteIP:     st.RemoteIP,
+			Timestamp:        time.Now().UTC().Format(time.RFC3339Nano),
+			Region:           region,
+			Framework:        fw,
+			Media:            "video",
+			Index:            i,
+			Warmup:           i < cfg.RTC.Warmup,
+			JoinMs:           round1(pair.joinMs),
+			SubscribeMs:      round1(pair.subMs),
+			JoinSubscribeMs:  round1(pair.joinMs + pair.subMs),
+			LocalDecodeMs:    &videoDec,
+			ICERTTMs:         round1(st.ICERTTMs),
+			SFURemoteIP:      st.RemoteIP,
+			ICECandidateType: combinedCandidateType(st),
 		}
 		if recvAt.IsZero() {
 			rec.Error = "video keyframe flip timed out"

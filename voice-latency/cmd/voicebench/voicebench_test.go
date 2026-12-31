@@ -12,14 +12,17 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/pion/rtp"
+	"github.com/pion/webrtc/v4"
 )
 
 func TestVP8EmbeddedKeyframesDecodeToDistinctLuma(t *testing.T) {
-	if len(vp8DarkFrame) < 12000 {
-		t.Errorf("expected realistic multi-packet dark VP8 frame >= 12000 bytes, got %d", len(vp8DarkFrame))
+	if len(vp8DarkFrame) < 6000 || len(vp8DarkFrame) > 14000 {
+		t.Errorf("expected multi-packet dark VP8 frame in [6000, 14000] bytes, got %d", len(vp8DarkFrame))
 	}
-	if len(vp8BrightFrame) < 12000 {
-		t.Errorf("expected realistic multi-packet bright VP8 frame >= 12000 bytes, got %d", len(vp8BrightFrame))
+	if len(vp8BrightFrame) < 6000 || len(vp8BrightFrame) > 14000 {
+		t.Errorf("expected multi-packet bright VP8 frame in [6000, 14000] bytes, got %d", len(vp8BrightFrame))
 	}
 	r := newVP8Reassembler()
 	dark, err := r.decodeLuma(vp8DarkFrame)
@@ -210,10 +213,12 @@ func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
 		"Setup RTC p50",
 		"Max pause p95",
 		"Voice TTFA Difference (LiveKit − Stream, 95% Paired Bootstrap CI)",
-		"| Scope | Paired N |",
+		"| Scope | Paired N | Diff of medians (95% CI) | Median paired diff (95% CI) | Mean diff (95% CI) |",
+		"Voice Setup Difference (LiveKit − Stream, 95% Paired Bootstrap CI)",
 		"RTC Connection Setup (Independent Interleaved Join + Subscribe Trials)",
+		"RTC Join + Subscribe Difference (LiveKit − Stream, 95% Paired Bootstrap CI)",
 		"Local decode",
-		"Est. 1-way net avg",
+		"Approx. 1-way",
 		"0 ms",   // SetupAPIMs == 0 for LiveKit should render "0 ms", not "n/a"
 		"0.0 ms", // LocalDecodeMs == 0.0 should render "0.0 ms", not "n/a"
 		"1.2 ms", // OneWayNetEstMs retained even when LocalDecodeMs rounded to 0.0
@@ -233,13 +238,27 @@ func TestBootstrapPairedDiffCI(t *testing.T) {
 		{stream: 3100, livekit: 3350},
 	}
 	rng := rand.New(rand.NewSource(42))
-	medDiff, medLo, medHi := bootstrapPairedDiffCI(rng, pairs, func(v []float64) float64 { return percentile(v, 50) })
+	medDiff, medLo, medHi := bootstrapPairedDiffCI(rng, pairs, diffOfMedians)
 	if medDiff != 250 || medLo != 250 || medHi != 250 {
-		t.Errorf("median paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", medDiff, medLo, medHi)
+		t.Errorf("diffOfMedians paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", medDiff, medLo, medHi)
 	}
-	avgDiff, avgLo, avgHi := bootstrapPairedDiffCI(rng, pairs, mean)
+	pmedDiff, pmedLo, pmedHi := bootstrapPairedDiffCI(rng, pairs, medianPairedDiff)
+	if pmedDiff != 250 || pmedLo != 250 || pmedHi != 250 {
+		t.Errorf("medianPairedDiff paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", pmedDiff, pmedLo, pmedHi)
+	}
+	avgDiff, avgLo, avgHi := bootstrapPairedDiffCI(rng, pairs, diffOfMeans)
 	if avgDiff != 250 || avgLo != 250 || avgHi != 250 {
-		t.Errorf("mean paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", avgDiff, avgLo, avgHi)
+		t.Errorf("diffOfMeans paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", avgDiff, avgLo, avgHi)
+	}
+
+	// Verify stratified pooled bootstrap preserves regional pair counts and handles medianPairedDiff.
+	byRegTest := map[string][]ttfaPair{
+		"us-east4":     {{stream: 1000, livekit: 1200}, {stream: 1100, livekit: 1300}},
+		"europe-west4": {{stream: 2000, livekit: 2200}},
+	}
+	sDiff, sLo, sHi := bootstrapStratifiedPairedDiffCI(rng, []string{"us-east4", "europe-west4"}, byRegTest, medianPairedDiff)
+	if sDiff != 200 || sLo != 200 || sHi != 200 {
+		t.Errorf("stratified medianPairedDiff: got %v [%v, %v], want 200 [200, 200]", sDiff, sLo, sHi)
 	}
 
 	recs := []VoiceRecord{
@@ -262,7 +281,7 @@ func TestBootstrapPairedDiffCI(t *testing.T) {
 		{Region: "us-east4", Framework: "stream", Index: 12, QuestionID: "k05", TTFAMs: 1200},
 		{Region: "us-east4", Framework: "livekit", Index: 12, QuestionID: "k06", TTFAMs: 1400},
 	}
-	regions, byRegion, pooled := matchVoicePairs(recs)
+	regions, byRegion, pooled, audit := matchVoicePairs(recs)
 	if len(regions) != 2 || regions[0] != "us-east4" || regions[1] != "europe-west4" {
 		t.Fatalf("unexpected regions order: %v", regions)
 	}
@@ -274,6 +293,9 @@ func TestBootstrapPairedDiffCI(t *testing.T) {
 	}
 	if len(pooled) != 3 {
 		t.Errorf("expected 3 pooled pairs, got %d (%+v)", len(pooled), pooled)
+	}
+	if audit.matched != 3 || audit.streamOnly != 1 || audit.errored != 1 || audit.ambiguous != 2 {
+		t.Errorf("unexpected audit: %+v", audit)
 	}
 }
 
@@ -322,6 +344,321 @@ func TestReportMixedLegacyAndNewSetupSplit(t *testing.T) {
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("mixed setup report missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestOpusSpeakerUnblocksOnUnbindAndCloseAndTracksAudioLevel(t *testing.T) {
+	s := newOpusSpeaker()
+	defer s.Close()
+	silence := make([]int16, frameSamples)
+	tone := toneSamples(frameSamples, 1000, 12000)
+
+	// Silence must report audioLevelSilent, loud frames audioLevelSpeaking.
+	if err := s.WritePCM(silence); err != nil {
+		t.Fatalf("write silence: %v", err)
+	}
+	if _, err := s.NextSample(context.Background()); err != nil {
+		t.Fatalf("pull silence: %v", err)
+	}
+	if got := s.CurrentAudioLevel(); got != audioLevelSilent {
+		t.Errorf("silence audio level: got %d, want %d", got, audioLevelSilent)
+	}
+	if err := s.WritePCM(tone); err != nil {
+		t.Fatalf("write tone: %v", err)
+	}
+	if _, err := s.NextSample(context.Background()); err != nil {
+		t.Fatalf("pull tone: %v", err)
+	}
+	if got := s.CurrentAudioLevel(); got != audioLevelSpeaking {
+		t.Errorf("tone audio level: got %d, want %d", got, audioLevelSpeaking)
+	}
+
+	// Fill > playoutFrames with no consumer; OnUnbind must unblock the writer promptly.
+	done := make(chan error, 1)
+	go func() {
+		for i := 0; i < playoutFrames+5; i++ {
+			if err := s.WritePCM(silence); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	time.Sleep(50 * time.Millisecond)
+	_ = s.OnUnbind()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("expected blocked writer to return error after OnUnbind")
+		}
+	case <-time.After(1 * time.Second):
+		t.Fatal("writer stayed deadlocked after OnUnbind")
+	}
+
+	// Rebind, refill, and confirm Close also unblocks.
+	_ = s.OnBind()
+	done2 := make(chan error, 1)
+	go func() {
+		for i := 0; i < playoutFrames+5; i++ {
+			if err := s.WritePCM(silence); err != nil {
+				done2 <- err
+				return
+			}
+		}
+		done2 <- nil
+	}()
+	time.Sleep(50 * time.Millisecond)
+	_ = s.Close()
+	select {
+	case err := <-done2:
+		if err == nil {
+			t.Fatal("expected blocked writer to return error after Close")
+		}
+	case <-time.After(1 * time.Second):
+		t.Fatal("writer stayed deadlocked after Close")
+	}
+}
+
+func TestVP8ReassemblerSequenceContinuityAndWrap(t *testing.T) {
+	packetize := func(frame []byte, ts uint32, startSeq uint16) []*rtp.Packet {
+		const chunkSize = 1100
+		var pkts []*rtp.Packet
+		seq := startSeq
+		for off := 0; off < len(frame); off += chunkSize {
+			end := min(off+chunkSize, len(frame))
+			desc := byte(0x00)
+			if off == 0 {
+				desc = 0x10 // S=1, PID=0
+			}
+			payload := append([]byte{desc}, frame[off:end]...)
+			pkts = append(pkts, &rtp.Packet{
+				Header: rtp.Header{
+					Marker:         end == len(frame),
+					SequenceNumber: seq,
+					Timestamp:      ts,
+				},
+				Payload: payload,
+			})
+			seq++
+		}
+		return pkts
+	}
+
+	r := newVP8Reassembler()
+	// 1. Sequence wrap across 65535 -> 0 must succeed.
+	pkts := packetize(vp8DarkFrame, 90000, 65534)
+	var got videoFrame
+	var ok bool
+	for _, p := range pkts {
+		if f, done := r.push(p); done {
+			got, ok = f, true
+		}
+	}
+	if !ok || got.Luma >= 64 {
+		t.Fatalf("wrap reassembly failed: ok=%v luma=%d", ok, got.Luma)
+	}
+
+	// 2. Replayed timestamp must be rejected.
+	for _, p := range pkts {
+		if _, done := r.push(p); done {
+			t.Fatal("replayed VP8 timestamp should be rejected")
+		}
+	}
+
+	// 3. Missing middle packet must drop frame.
+	pkts2 := packetize(vp8BrightFrame, 180000, 100)
+	if len(pkts2) < 3 {
+		t.Fatalf("expected multi-packet bright frame, got %d packets", len(pkts2))
+	}
+	for i, p := range pkts2 {
+		if i == 1 {
+			continue // drop middle packet
+		}
+		if _, done := r.push(p); done {
+			t.Fatal("VP8 frame with missing middle packet should be dropped")
+		}
+	}
+
+	// 4. Duplicate packet must drop frame.
+	pkts3 := packetize(vp8BrightFrame, 270000, 200)
+	for i, p := range pkts3 {
+		if _, done := r.push(p); done {
+			t.Fatal("VP8 frame with duplicate packet should be dropped")
+		}
+		if i == 0 {
+			if _, done := r.push(p); done {
+				t.Fatal("duplicate first packet should be rejected")
+			}
+		}
+	}
+}
+
+func TestQuestionPassedTokenBoundaries(t *testing.T) {
+	var q15, q2gb, q100 Question
+	q15.Expect.MustContain = []string{"$15"}
+	q2gb.Expect.MustContain = []string{"2 GB"}
+	q100.Expect.MustContain = []string{"100"}
+
+	if q15.passed("The plan costs $150 per month.") {
+		t.Error("$15 must not match $150")
+	}
+	if !q15.passed("The plan costs $15 per month.") || !q15.passed("It is 15 dollars.") {
+		t.Error("$15 should match valid phrasing")
+	}
+	if q2gb.passed("You can upload up to 12 GB.") {
+		t.Error("2 GB must not match 12 GB")
+	}
+	if !q2gb.passed("Max file size is 2 gigabytes.") {
+		t.Error("2 GB should match spoken variant")
+	}
+	if q100.passed("Up to 1000 requests per minute.") {
+		t.Error("100 must not match 1000")
+	}
+	if !q100.passed("Up to 100 requests per minute.") {
+		t.Error("100 should match exact number")
+	}
+	var qEmpty Question
+	qEmpty.Expect.MustContain = []string{""}
+	if qEmpty.passed("anything") {
+		t.Error("empty expectation must not match")
+	}
+}
+
+func TestRescoreSafetyAndAtomicPreserve(t *testing.T) {
+	dir := t.TempDir()
+	qFile := filepath.Join(dir, "questions.yaml")
+	if err := os.WriteFile(qFile, []byte("questions:\n  - id: k01\n    category: knowledge\n    question: q\n    expect:\n      must_contain: [\"$15\"]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// RTC file must be refused untouched.
+	rtcFile := filepath.Join(dir, "rtc.jsonl")
+	origRTC := "{\"media\":\"audio\",\"round_trip_ms\":2.5}\n"
+	if err := os.WriteFile(rtcFile, []byte(origRTC), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := rescore([]string{"-questions", qFile, rtcFile}); err == nil {
+		t.Fatal("expected rescore to reject RTC JSONL")
+	}
+	if after, _ := os.ReadFile(rtcFile); string(after) != origRTC {
+		t.Fatalf("RTC JSONL was modified: got %q", string(after))
+	}
+
+	// Voice file must preserve unknown fields while updating passed & answer_status.
+	voiceFile := filepath.Join(dir, "voice.jsonl")
+	line := `{"framework":"stream","question_id":"k01","reply":"It costs $150.","passed":true,"custom_keep":"hello"}` + "\n"
+	if err := os.WriteFile(voiceFile, []byte(line), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := rescore([]string{"-questions", qFile, voiceFile}); err != nil {
+		t.Fatalf("rescore voice: %v", err)
+	}
+	gotBytes, err := os.ReadFile(voiceFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(bytes.TrimSpace(gotBytes), &m); err != nil {
+		t.Fatalf("parse rescored voice: %v", err)
+	}
+	if m["custom_keep"] != "hello" {
+		t.Errorf("unknown field lost: %+v", m)
+	}
+	if m["passed"] != false || m["answer_status"] != "failed" {
+		t.Errorf("expected passed=false answer_status=failed, got %+v", m)
+	}
+}
+
+func TestConfigValidateAndExtractICEStats(t *testing.T) {
+	cfg, err := loadConfig("../../config.yaml")
+	if err != nil {
+		t.Fatalf("load config.yaml: %v", err)
+	}
+	if err := cfg.Validate(); err != nil {
+		t.Fatalf("expected repo config.yaml to be valid: %v", err)
+	}
+	bad := cfg
+	bad.RTC.VideoFPS = 0
+	if err := bad.Validate(); err == nil {
+		t.Error("expected VideoFPS=0 to fail validation")
+	}
+	bad = cfg
+	bad.Voice.Warmup = bad.Voice.Calls
+	if err := bad.Validate(); err == nil {
+		t.Error("expected Warmup==Calls to fail validation")
+	}
+
+	rep := webrtc.StatsReport{
+		"loc-1": webrtc.ICECandidateStats{ID: "loc-1", Type: webrtc.StatsTypeLocalCandidate, CandidateType: webrtc.ICECandidateTypeRelay},
+		"rem-1": webrtc.ICECandidateStats{ID: "rem-1", Type: webrtc.StatsTypeRemoteCandidate, IP: "1.2.3.4", CandidateType: webrtc.ICECandidateTypeHost},
+		"rem-2": webrtc.ICECandidateStats{ID: "rem-2", Type: webrtc.StatsTypeRemoteCandidate, IP: "5.6.7.8", CandidateType: webrtc.ICECandidateTypeHost},
+		"p-other": webrtc.ICECandidatePairStats{
+			ID:                   "p-other",
+			State:                webrtc.StatsICECandidatePairStateSucceeded,
+			Nominated:            true,
+			RemoteCandidateID:    "rem-2",
+			CurrentRoundTripTime: 0.099,
+		},
+		"p-selected": webrtc.ICECandidatePairStats{
+			ID:                   "p-selected",
+			State:                webrtc.StatsICECandidatePairStateSucceeded,
+			Nominated:            true,
+			LocalCandidateID:     "loc-1",
+			RemoteCandidateID:    "rem-1",
+			CurrentRoundTripTime: 0.012,
+		},
+		"t-1": webrtc.TransportStats{ID: "t-1", SelectedCandidatePairID: "p-selected"},
+	}
+	st := extractICEStatsFromReport(rep)
+	if st.RemoteIP != "1.2.3.4" || math.Abs(st.ICERTTMs-12.0) > 1e-6 || combinedCandidateType(st) != "relay" {
+		t.Errorf("unexpected selected ICE stats: %+v (combined=%s)", st, combinedCandidateType(st))
+	}
+}
+
+func TestReportShowsRTCSetupErrorsAndSeparatesASRError(t *testing.T) {
+	dir := t.TempDir()
+	writeLines := func(name string, rows []any) {
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		for _, r := range rows {
+			if err := enc.Encode(r); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), buf.Bytes(), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeLines("voice-us-east4.jsonl", []any{
+		VoiceRecord{Region: "us-east4", Framework: "stream", Index: 0, QuestionID: "k01", TTFAMs: 1000, TotalMs: 3000, SetupMs: 400, MaxGapMs: 200, Passed: true, AnswerStatus: "passed"},
+		VoiceRecord{Region: "us-east4", Framework: "stream", Index: 1, QuestionID: "k02", TTFAMs: 1100, TotalMs: 3100, SetupMs: 410, MaxGapMs: 210, Passed: false, AnswerStatus: "asr_error", ASRError: "503"},
+	})
+	writeLines("rtc-us-east4.jsonl", []any{
+		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "setup", Error: "join deadline exceeded"},
+	})
+
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	err = report([]string{"-dir", dir})
+	w.Close()
+	os.Stdout = old
+	if err != nil {
+		t.Fatalf("report: %v", err)
+	}
+	raw, _ := io.ReadAll(r)
+	out := string(raw)
+	for _, want := range []string{
+		"1/1 (1 asr err)",
+		"### RTC Setup Errors",
+		"join deadline exceeded",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("report missing %q:\n%s", want, out)
 		}
 	}
 }

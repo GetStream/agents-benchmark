@@ -23,8 +23,9 @@ ports:
 
 voice:
   # Per vendor per region: the first `warmup` calls are recorded but excluded from stats.
-  # 42 calls = 2 warmup + 40 measured (5 full passes over the 8 knowledge questions).
-  calls: 42
+  # 50 calls = 2 warmup + 48 measured (6 full passes over the 8 knowledge questions;
+  # even pass count gives exact 50/50 AB/BA crossover ordering per question).
+  calls: 50
   warmup: 2
   categories: [knowledge]
   # Timeouts and acoustic detection thresholds (16-bit PCM @ 48 kHz mono).
@@ -52,6 +53,6 @@ rtc:
   # Audio pulse: 40 ms 1000 Hz tone burst above silence.
   audio_pulse_ms: 40
   audio_threshold: 1500
-  # Video: 640x360 VP8 @ 30 fps flipping dark/bright keyframes on each probe.
-  video_fps: 30
+  # Video: 640x360 VP8 @ 15 fps (~1.1 Mbps multi-packet keyframes) flipping dark/bright on each probe.
+  video_fps: 15
   video_luma_threshold: 128

@@ -34,52 +34,123 @@ type audioFrame struct {
 
 // rtcStats summarizes the WebRTC transport stats for a peer connection.
 type rtcStats struct {
-	ICERTTMs      float64
-	RemoteIP      string
-	CandidateType string
+	ICERTTMs           float64
+	RemoteIP           string
+	CandidateType      string
+	LocalCandidateType string
 }
 
-// extractICEStats reads the nominated/succeeded ICE candidate pair RTT and remote IP
-// from one or more Pion PeerConnections.
+// extractICEStats reads the selected ICE candidate pair RTT and candidate metadata
+// from one or more Pion PeerConnections (falling back deterministically to nominated
+// succeeded pairs when TransportStats.SelectedCandidatePairID is absent).
 func extractICEStats(pcs ...*webrtc.PeerConnection) rtcStats {
+	for _, pc := range pcs {
+		if pc == nil {
+			continue
+		}
+		if s := extractICEStatsFromReport(pc.GetStats()); s.ICERTTMs > 0 {
+			return s
+		}
+	}
 	var best rtcStats
 	for _, pc := range pcs {
 		if pc == nil {
 			continue
 		}
-		report := pc.GetStats()
-		remotes := map[string]webrtc.ICECandidateStats{}
-		for _, stat := range report {
-			if c, ok := stat.(webrtc.ICECandidateStats); ok && c.Type == webrtc.StatsTypeRemoteCandidate {
-				remotes[c.ID] = c
-			}
-		}
-		for _, stat := range report {
-			pair, ok := stat.(webrtc.ICECandidatePairStats)
-			if !ok {
-				continue
-			}
-			if pair.State != webrtc.StatsICECandidatePairStateSucceeded && !pair.Nominated {
-				continue
-			}
-			if pair.CurrentRoundTripTime > 0 || best.RemoteIP == "" {
-				s := rtcStats{ICERTTMs: pair.CurrentRoundTripTime * 1000}
-				if rem, ok := remotes[pair.RemoteCandidateID]; ok {
-					s.RemoteIP = rem.IP
-					s.CandidateType = rem.CandidateType.String()
-				}
-				if s.ICERTTMs > 0 {
-					return s
-				}
-				best = s
-			}
+		s := extractICEStatsFromReport(pc.GetStats())
+		if s.RemoteIP != "" && best.RemoteIP == "" {
+			best = s
 		}
 	}
 	return best
 }
 
+func extractICEStatsFromReport(report webrtc.StatsReport) rtcStats {
+	locals := map[string]webrtc.ICECandidateStats{}
+	remotes := map[string]webrtc.ICECandidateStats{}
+	pairs := map[string]webrtc.ICECandidatePairStats{}
+	var selectedIDs []string
+	for _, stat := range report {
+		switch st := stat.(type) {
+		case webrtc.ICECandidateStats:
+			switch st.Type {
+			case webrtc.StatsTypeLocalCandidate:
+				locals[st.ID] = st
+			case webrtc.StatsTypeRemoteCandidate:
+				remotes[st.ID] = st
+			}
+		case webrtc.ICECandidatePairStats:
+			pairs[st.ID] = st
+		case webrtc.TransportStats:
+			if st.SelectedCandidatePairID != "" && !slices.Contains(selectedIDs, st.SelectedCandidatePairID) {
+				selectedIDs = append(selectedIDs, st.SelectedCandidatePairID)
+			}
+		}
+	}
+
+	build := func(pair webrtc.ICECandidatePairStats) rtcStats {
+		s := rtcStats{ICERTTMs: pair.CurrentRoundTripTime * 1000}
+		if rem, ok := remotes[pair.RemoteCandidateID]; ok {
+			s.RemoteIP = rem.IP
+			s.CandidateType = rem.CandidateType.String()
+		}
+		if loc, ok := locals[pair.LocalCandidateID]; ok {
+			s.LocalCandidateType = loc.CandidateType.String()
+		}
+		return s
+	}
+
+	slices.Sort(selectedIDs)
+	var best rtcStats
+	for _, id := range selectedIDs {
+		pair, ok := pairs[id]
+		if !ok {
+			continue
+		}
+		s := build(pair)
+		if s.ICERTTMs > 0 {
+			return s
+		}
+		if best.RemoteIP == "" {
+			best = s
+		}
+	}
+	if best.RemoteIP != "" {
+		return best
+	}
+
+	var fallbackIDs []string
+	for id, pair := range pairs {
+		if pair.State == webrtc.StatsICECandidatePairStateSucceeded && pair.Nominated {
+			fallbackIDs = append(fallbackIDs, id)
+		}
+	}
+	slices.Sort(fallbackIDs)
+	for _, id := range fallbackIDs {
+		s := build(pairs[id])
+		if s.ICERTTMs > 0 {
+			return s
+		}
+		if best.RemoteIP == "" {
+			best = s
+		}
+	}
+	return best
+}
+
+func combinedCandidateType(st rtcStats) string {
+	if st.LocalCandidateType == "relay" || st.CandidateType == "relay" {
+		return "relay"
+	}
+	if st.CandidateType != "" {
+		return st.CandidateType
+	}
+	return st.LocalCandidateType
+}
+
 type queuedOpusFrame struct {
 	data   []byte
+	loud   bool
 	onSend func(time.Time)
 }
 
@@ -87,17 +158,25 @@ type queuedOpusFrame struct {
 // getstream-go-webrtc/track.AudioSampleProvider as well as pull-based encoding for LiveKit.
 type opusSpeaker struct {
 	mu       sync.Mutex
-	drained  *sync.Cond
+	wake     chan struct{}
 	frames   []queuedOpusFrame
 	encoder  *opus.Encoder
 	speaking bool
+	unbound  bool
 	closed   bool
 }
 
 func newOpusSpeaker() *opusSpeaker {
-	s := &opusSpeaker{}
-	s.drained = sync.NewCond(&s.mu)
-	return s
+	return &opusSpeaker{
+		wake: make(chan struct{}, 1),
+	}
+}
+
+func (s *opusSpeaker) signalWake() {
+	select {
+	case s.wake <- struct{}{}:
+	default:
+	}
 }
 
 func (s *opusSpeaker) EncodePackets(pcm []int16) ([][]byte, error) {
@@ -130,22 +209,37 @@ func (s *opusSpeaker) WritePCMWithHook(pcm []int16, onFirstSend func(time.Time))
 	if err != nil {
 		return err
 	}
+	loud := frameRMS(pcm) >= 100
+	const backpressureTimeout = 2 * time.Second
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.closed {
-		return errors.New("speaker closed")
+	if s.closed || s.unbound {
+		s.mu.Unlock()
+		return errors.New("speaker closed or unbound")
 	}
 	for idx, pkt := range pkts {
 		var cb func(time.Time)
 		if idx == 0 {
 			cb = onFirstSend
 		}
-		s.frames = append(s.frames, queuedOpusFrame{data: pkt, onSend: cb})
+		s.frames = append(s.frames, queuedOpusFrame{data: pkt, loud: loud, onSend: cb})
 	}
-	for len(s.frames) > playoutFrames && !s.closed {
-		s.drained.Wait()
+	for len(s.frames) > playoutFrames && !s.closed && !s.unbound {
+		s.mu.Unlock()
+		timer := time.NewTimer(backpressureTimeout)
+		select {
+		case <-s.wake:
+			timer.Stop()
+		case <-timer.C:
+			return errors.New("speaker backpressure timeout")
+		}
+		s.mu.Lock()
 	}
-	return nil
+	err = nil
+	if s.closed || s.unbound {
+		err = errors.New("speaker closed or unbound")
+	}
+	s.mu.Unlock()
+	return err
 }
 
 func (s *opusSpeaker) NextSample(ctx context.Context) (webrtcmedia.Sample, error) {
@@ -160,8 +254,8 @@ func (s *opusSpeaker) NextSample(ctx context.Context) (webrtcmedia.Sample, error
 	}
 	qf := s.frames[0]
 	s.frames = s.frames[1:]
-	s.speaking = true
-	s.drained.Signal()
+	s.speaking = qf.loud
+	s.signalWake()
 	s.mu.Unlock()
 	if qf.onSend != nil {
 		qf.onSend(time.Now())
@@ -178,8 +272,22 @@ func (s *opusSpeaker) CurrentAudioLevel() uint8 {
 	return audioLevelSilent
 }
 
-func (s *opusSpeaker) OnBind() error   { return nil }
-func (s *opusSpeaker) OnUnbind() error { return nil }
+func (s *opusSpeaker) OnBind() error {
+	s.mu.Lock()
+	s.unbound = false
+	s.mu.Unlock()
+	return nil
+}
+
+func (s *opusSpeaker) OnUnbind() error {
+	s.mu.Lock()
+	s.unbound = true
+	s.frames = nil
+	s.speaking = false
+	s.signalWake()
+	s.mu.Unlock()
+	return nil
+}
 
 func (s *opusSpeaker) Close() error {
 	s.mu.Lock()
@@ -190,7 +298,8 @@ func (s *opusSpeaker) Close() error {
 	s.closed = true
 	s.frames = nil
 	s.encoder = nil
-	s.drained.Broadcast()
+	s.speaking = false
+	s.signalWake()
 	return nil
 }
 
@@ -441,6 +550,7 @@ func (v *videoSource) Close() error {
 // voicePeer is the minimal audio transport a voice TTFA call needs from either vendor.
 type voicePeer interface {
 	WaitForAgent(ctx context.Context) error
+	ReadinessFallback() bool
 	SendPCM(pcm []int16) error
 	SendPCMWithHook(pcm []int16, onSend func(time.Time)) error
 	RecvAudio() <-chan audioFrame

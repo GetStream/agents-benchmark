@@ -30,11 +30,17 @@ type VoiceRecord struct {
 	TotalMs         float64 `json:"total_ms"`
 	MaxGapMs        float64 `json:"max_gap_ms"`
 	DroppedFrames   int     `json:"dropped_frames"`
-	ICERTTMs        float64 `json:"ice_rtt_ms,omitempty"`
-	SFURemoteIP     string  `json:"sfu_remote_ip,omitempty"`
-	Reply           string  `json:"reply"`
-	Passed          bool    `json:"passed"`
-	Error           string  `json:"error,omitempty"`
+	ICERTTMs          float64 `json:"ice_rtt_ms,omitempty"`
+	SFURemoteIP       string  `json:"sfu_remote_ip,omitempty"`
+	ICECandidateType  string  `json:"ice_candidate_type,omitempty"`
+	ReadinessFallback bool    `json:"readiness_fallback,omitempty"`
+	EarlyReply        bool    `json:"early_reply,omitempty"`
+	Truncated         bool    `json:"truncated,omitempty"`
+	Reply             string  `json:"reply"`
+	Passed            bool    `json:"passed"`
+	AnswerStatus      string  `json:"answer_status,omitempty"` // "passed", "failed", "asr_error", "not_scored"
+	ASRError          string  `json:"asr_error,omitempty"`
+	Error             string  `json:"error,omitempty"`
 }
 
 func runVoice(args []string) error {
@@ -63,6 +69,13 @@ func runVoice(args []string) error {
 	if *warmupFlag >= 0 {
 		cfg.Voice.Warmup = *warmupFlag
 	}
+	if err := cfg.Validate(); err != nil {
+		return err
+	}
+	frameworks, err := resolveFrameworks(*only)
+	if err != nil {
+		return err
+	}
 	questions, err := loadQuestions(*qPath, cfg.Voice.Categories)
 	if err != nil {
 		return err
@@ -75,16 +88,6 @@ func runVoice(args []string) error {
 			return fmt.Errorf("load clip %s: %w", q.ID, err)
 		}
 		clips[q.ID] = pcm
-	}
-
-	frameworks := []string{"stream", "livekit"}
-	if *only != "" {
-		frameworks = nil
-		for _, part := range strings.Split(*only, ",") {
-			if p := strings.TrimSpace(part); p != "" {
-				frameworks = append(frameworks, p)
-			}
-		}
 	}
 
 	routerURL := *routerURLFlag
@@ -104,10 +107,16 @@ func runVoice(args []string) error {
 	if err != nil {
 		return err
 	}
-	defer outFile.Close()
+	var retErr error
+	defer func() {
+		if cerr := outFile.Close(); cerr != nil && retErr == nil {
+			retErr = cerr
+		}
+	}()
 	enc := json.NewEncoder(outFile)
 
-	// Interleave frameworks in alternating order so both share any provider latency drift.
+	// Interleave frameworks with balanced AB/BA crossover so each question reverses vendor
+	// order on successive passes and both vendors share any provider latency drift.
 	startIdx, endIdx := 0, cfg.Voice.Calls
 	if *indexFlag >= 0 {
 		startIdx, endIdx = *indexFlag, *indexFlag+1
@@ -116,18 +125,26 @@ func runVoice(args []string) error {
 		q := questions[i%len(questions)]
 		clip := clips[q.ID]
 		warmup := i < cfg.Voice.Warmup
+		pass := 0
+		if !warmup {
+			pass = (i - cfg.Voice.Warmup) / len(questions)
+		}
 
 		order := make([]string, len(frameworks))
 		for j := range frameworks {
-			order[j] = frameworks[(i+j)%len(frameworks)]
+			order[j] = frameworks[(i+pass+j)%len(frameworks)]
 		}
 
 		for _, fw := range order {
 			rec := runOneVoiceCall(fw, routerURL, *region, i, warmup, q, clip, cfg, deepgramKey)
 			if err := enc.Encode(rec); err != nil {
-				return err
+				retErr = err
+				return retErr
 			}
-			_ = outFile.Sync()
+			if err := outFile.Sync(); err != nil {
+				retErr = err
+				return retErr
+			}
 			tag := ""
 			if warmup {
 				tag = " [warmup]"
@@ -135,12 +152,12 @@ func runVoice(args []string) error {
 			if rec.Error != "" {
 				fmt.Printf("[%s #%02d%s] %-7s %s ERROR: %s\n", *region, i, tag, fw, q.ID, rec.Error)
 			} else {
-				fmt.Printf("[%s #%02d%s] %-7s %s setup=%.0fms ttfa=%.0fms total=%.0fms gap=%.0fms pass=%v reply=%q\n",
-					*region, i, tag, fw, q.ID, rec.SetupMs, rec.TTFAMs, rec.TotalMs, rec.MaxGapMs, rec.Passed, truncate(rec.Reply, 70))
+				fmt.Printf("[%s #%02d%s] %-7s %s setup=%.0fms ttfa=%.0fms total=%.0fms gap=%.0fms status=%s reply=%q\n",
+					*region, i, tag, fw, q.ID, rec.SetupMs, rec.TTFAMs, rec.TotalMs, rec.MaxGapMs, rec.AnswerStatus, truncate(rec.Reply, 70))
 			}
 		}
 	}
-	return nil
+	return retErr
 }
 
 func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Question, clip []int16, cfg Config, deepgramKey string) VoiceRecord {
@@ -184,7 +201,12 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 		rec.Error = err.Error()
 		return rec
 	}
-	defer peer.Close()
+	peerClosed := false
+	defer func() {
+		if !peerClosed {
+			_ = peer.Close()
+		}
+	}()
 
 	silence := make([]int16, frameSamples)
 	ticker := time.NewTicker(opusFrameDuration)
@@ -201,46 +223,6 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 		drainAudio(peer.RecvAudio())
 	}
 
-	// 2. Stream the pre-recorded caller question clip at real-time 20 ms pacing.
-	// Timestamp the final frame with SendPCMWithHook so both vendors measure speechEndedAt
-	// right after Opus encoding when the frame leaves for WebRTC (zero queue skew).
-	speechEndCh := make(chan time.Time, 1)
-	for off := 0; off < len(clip); off += frameSamples {
-		<-ticker.C
-		end := min(off+frameSamples, len(clip))
-		isLast := end >= len(clip)
-		chunk := make([]int16, frameSamples)
-		copy(chunk, clip[off:end])
-		if isLast {
-			if err := peer.SendPCMWithHook(chunk, func(t time.Time) {
-				select {
-				case speechEndCh <- t:
-				default:
-				}
-			}); err != nil {
-				rec.Error = fmt.Sprintf("speech send: %v", err)
-				return rec
-			}
-		} else {
-			if err := peer.SendPCM(chunk); err != nil {
-				rec.Error = fmt.Sprintf("speech send: %v", err)
-				return rec
-			}
-		}
-		drainAudio(peer.RecvAudio())
-	}
-
-	// Exact moment the last spoken frame was encoded and pulled for WebRTC transmission.
-	var speechEndedAt time.Time
-	select {
-	case speechEndedAt = <-speechEndCh:
-	case <-time.After(500 * time.Millisecond):
-		rec.Error = "final speech frame send hook timed out"
-		rec.DroppedFrames = peer.Dropped()
-		return rec
-	}
-
-	// 3. Keep sending silence while listening for agent's spoken reply.
 	onsetNeeded := max(cfg.Voice.OnsetFrames, 1)
 	quietEnd := time.Duration(cfg.Voice.QuietEndMs) * time.Millisecond
 	if quietEnd <= 0 {
@@ -256,18 +238,9 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 		maxGapMs        float64
 		recorded        []int16
 	)
-
-	deadline := speechEndedAt.Add(replyTimeout)
-	for {
-		<-ticker.C
-		if err := peer.SendPCM(silence); err != nil {
-			rec.Error = fmt.Sprintf("listen silence send: %v", err)
-			return rec
-		}
-
-		frames := drainAudioSlice(peer.RecvAudio())
+	processInbound := func(frames []audioFrame, minTime time.Time) {
 		for _, fr := range frames {
-			if fr.ReceivedAt.Before(speechEndedAt) {
+			if fr.ReceivedAt.Before(minTime) {
 				continue
 			}
 			loud := frameRMS(fr.PCM) >= cfg.Voice.SpeechThreshold
@@ -301,6 +274,57 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 				onsetFrames = onsetFrames[:0]
 			}
 		}
+	}
+
+	// 2. Stream the pre-recorded caller question clip at real-time 20 ms pacing, while
+	// retaining inbound frames so early/overlapping replies are captured rather than dropped.
+	clipStartedAt := time.Now()
+	speechEndCh := make(chan time.Time, 1)
+	for off := 0; off < len(clip); off += frameSamples {
+		<-ticker.C
+		end := min(off+frameSamples, len(clip))
+		isLast := end >= len(clip)
+		chunk := make([]int16, frameSamples)
+		copy(chunk, clip[off:end])
+		if isLast {
+			if err := peer.SendPCMWithHook(chunk, func(t time.Time) {
+				select {
+				case speechEndCh <- t:
+				default:
+				}
+			}); err != nil {
+				rec.Error = fmt.Sprintf("speech send: %v", err)
+				return rec
+			}
+		} else {
+			if err := peer.SendPCM(chunk); err != nil {
+				rec.Error = fmt.Sprintf("speech send: %v", err)
+				return rec
+			}
+		}
+		processInbound(drainAudioSlice(peer.RecvAudio()), clipStartedAt)
+	}
+
+	// Exact moment the last spoken frame was encoded and pulled for WebRTC transmission.
+	var speechEndedAt time.Time
+	select {
+	case speechEndedAt = <-speechEndCh:
+	case <-time.After(500 * time.Millisecond):
+		rec.Error = "final speech frame send hook timed out"
+		rec.DroppedFrames = peer.Dropped()
+		return rec
+	}
+
+	// 3. Keep sending silence while listening for agent's spoken reply.
+	deadline := speechEndedAt.Add(replyTimeout)
+	for {
+		<-ticker.C
+		if err := peer.SendPCM(silence); err != nil {
+			rec.Error = fmt.Sprintf("listen silence send: %v", err)
+			return rec
+		}
+
+		processInbound(drainAudioSlice(peer.RecvAudio()), clipStartedAt)
 
 		now := time.Now()
 		if startedAt.IsZero() && now.After(deadline) {
@@ -312,35 +336,51 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 			break
 		}
 		if !startedAt.IsZero() && now.Sub(startedAt) > 30*time.Second {
+			rec.Truncated = true
 			break
 		}
 	}
 
+	rec.EarlyReply = !startedAt.IsZero() && startedAt.Before(speechEndedAt)
 	rec.TTFAMs = round1(msBetween(speechEndedAt, startedAt))
 	rec.ReplyDurationMs = round1(msBetween(startedAt, lastAudibleAt))
 	rec.TotalMs = round1(msBetween(speechEndedAt, lastAudibleAt))
 	rec.MaxGapMs = round1(maxGapMs)
 	rec.DroppedFrames = peer.Dropped()
+	rec.ReadinessFallback = peer.ReadinessFallback()
 	stats := peer.Stats()
 	rec.ICERTTMs = round1(stats.ICERTTMs)
 	rec.SFURemoteIP = stats.RemoteIP
+	rec.ICECandidateType = combinedCandidateType(stats)
 
-	// Brief trailing silence before closing.
+	// Brief trailing silence before closing media session prior to offline STT verification.
 	postFrames := cfg.Voice.PostReplySilenceMs / frameMs
 	for f := 0; f < postFrames; f++ {
 		<-ticker.C
 		_ = peer.SendPCM(silence)
 	}
+	_ = peer.Close()
+	peerClosed = true
 
 	// Offline ASR verification (outside the latency timer) to check answer correctness.
-	if deepgramKey != "" && len(recorded) > 0 {
-		tctx, tcancel := context.WithTimeout(context.Background(), 20*time.Second)
-		transcript, terr := transcribeWAV(tctx, recorded, deepgramKey)
-		tcancel()
-		if terr == nil {
-			rec.Reply = strings.TrimSpace(transcript)
-			rec.Passed = q.passed(rec.Reply)
-		}
+	if deepgramKey == "" || len(recorded) == 0 {
+		rec.AnswerStatus = "not_scored"
+		return rec
+	}
+	tctx, tcancel := context.WithTimeout(context.Background(), 20*time.Second)
+	transcript, terr := transcribeWAV(tctx, recorded, deepgramKey)
+	tcancel()
+	if terr != nil {
+		rec.AnswerStatus = "asr_error"
+		rec.ASRError = terr.Error()
+		return rec
+	}
+	rec.Reply = strings.TrimSpace(transcript)
+	rec.Passed = q.passed(rec.Reply)
+	if rec.Passed {
+		rec.AnswerStatus = "passed"
+	} else {
+		rec.AnswerStatus = "failed"
 	}
 	return rec
 }

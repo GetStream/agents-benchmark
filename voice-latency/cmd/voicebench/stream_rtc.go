@@ -177,7 +177,7 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 	if opts.PublishVideo {
 		fps := opts.VideoFPS
 		if fps <= 0 {
-			fps = 30
+			fps = 15
 		}
 		info := &sfu_models.TrackInfo{
 			TrackId:   uuid.NewString(),
@@ -186,7 +186,7 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 				{
 					Rid:            "f",
 					Fps:            uint32(fps),
-					Bitrate:        500_000,
+					Bitrate:        1_500_000,
 					VideoDimension: &sfu_models.VideoDimension{Width: 640, Height: 360},
 				},
 			},
@@ -210,7 +210,9 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 
 	p.watchTracks()
 	p.mu.Lock()
-	p.subscribed = streamVideoSubs(joined.GetCallState(), opts.UserID)
+	for _, sub := range streamVideoSubs(joined.GetCallState(), opts.UserID) {
+		p.subscribed = appendUniqueSub(p.subscribed, sub)
+	}
 	initialSubs := slices.Clone(p.subscribed)
 	p.mu.Unlock()
 	if os.Getenv("VOICEBENCH_DEBUG") != "" {
@@ -269,7 +271,7 @@ func (p *streamCallPeer) watchTracks() {
 			p.mu.Unlock()
 			return
 		}
-		p.subscribed = append(p.subscribed, &signal_rpc.TrackSubscriptionDetails{
+		p.subscribed = appendUniqueSub(p.subscribed, &signal_rpc.TrackSubscriptionDetails{
 			UserId:    pub.GetUserId(),
 			SessionId: pub.GetSessionId(),
 			TrackType: pub.GetType(),
@@ -286,6 +288,17 @@ func (p *streamCallPeer) watchTracks() {
 	p.mu.Lock()
 	p.unregister = unreg
 	p.mu.Unlock()
+}
+
+func appendUniqueSub(subs []*signal_rpc.TrackSubscriptionDetails, next *signal_rpc.TrackSubscriptionDetails) []*signal_rpc.TrackSubscriptionDetails {
+	for _, existing := range subs {
+		if existing.GetUserId() == next.GetUserId() &&
+			existing.GetSessionId() == next.GetSessionId() &&
+			existing.GetTrackType() == next.GetTrackType() {
+			return subs
+		}
+	}
+	return append(subs, next)
 }
 
 func streamDefaultDimension(tt sfu_models.TrackType) *sfu_models.VideoDimension {
@@ -333,6 +346,8 @@ func (p *streamCallPeer) WaitForVideo(ctx context.Context) error {
 		return fmt.Errorf("streamrtc: timed out waiting for remote video track: %w", ctx.Err())
 	}
 }
+
+func (p *streamCallPeer) ReadinessFallback() bool { return false }
 
 func (p *streamCallPeer) SendPCM(pcm []int16) error { return p.speaker.WritePCM(pcm) }
 func (p *streamCallPeer) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
@@ -413,6 +428,12 @@ func streamModelOverwrites(cfg Config) *acceleration.ModelOverwrites {
 	return &over
 }
 
+func closeStreamSession(session *agents.Session) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return session.Close(ctx)
+}
+
 func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, index int) (*streamVoiceSession, float64, float64, float64, error) {
 	began := time.Now()
 	agentID := fmt.Sprintf("voicebench-agent-%s", uuid.NewString()[:8])
@@ -457,12 +478,12 @@ func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, i
 		PublishAudio: true,
 	})
 	if err != nil {
-		_ = session.Close(context.WithoutCancel(ctx))
+		_ = closeStreamSession(session)
 		return nil, msSince(began), apiMs, msSince(rtcBegan), err
 	}
 	if err := peer.WaitForAgent(ctx); err != nil {
 		_ = peer.Close()
-		_ = session.Close(context.WithoutCancel(ctx))
+		_ = closeStreamSession(session)
 		return nil, msSince(began), apiMs, msSince(rtcBegan), err
 	}
 	rtcMs := msSince(rtcBegan)
@@ -470,16 +491,17 @@ func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, i
 }
 
 func (s *streamVoiceSession) WaitForAgent(ctx context.Context) error { return s.peer.WaitForAgent(ctx) }
+func (s *streamVoiceSession) ReadinessFallback() bool                { return false }
 func (s *streamVoiceSession) SendPCM(pcm []int16) error              { return s.peer.SendPCM(pcm) }
 func (s *streamVoiceSession) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
 	return s.peer.SendPCMWithHook(pcm, onSend)
 }
-func (s *streamVoiceSession) RecvAudio() <-chan audioFrame           { return s.peer.RecvAudio() }
-func (s *streamVoiceSession) Dropped() int                           { return s.peer.Dropped() }
-func (s *streamVoiceSession) Stats() rtcStats                        { return s.peer.Stats() }
+func (s *streamVoiceSession) RecvAudio() <-chan audioFrame { return s.peer.RecvAudio() }
+func (s *streamVoiceSession) Dropped() int                 { return s.peer.Dropped() }
+func (s *streamVoiceSession) Stats() rtcStats              { return s.peer.Stats() }
 func (s *streamVoiceSession) Close() error {
 	err1 := s.peer.Close()
-	err2 := s.session.Close(context.Background())
+	err2 := closeStreamSession(s.session)
 	return errors.Join(err1, err2)
 }
 

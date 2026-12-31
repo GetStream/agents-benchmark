@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -16,7 +17,6 @@ import (
 	"github.com/livekit/protocol/livekit"
 	lksdk "github.com/livekit/server-sdk-go/v2"
 	"github.com/pion/webrtc/v4"
-	webrtcmedia "github.com/pion/webrtc/v4/pkg/media"
 )
 
 const livekitAgentName = "kitebase-voice"
@@ -33,7 +33,9 @@ type livekitPeer struct {
 
 	mu              sync.Mutex
 	closed          bool
+	stopAudio       chan struct{}
 	stopVideo       chan struct{}
+	usedFallback    atomic.Bool
 	remoteAudio     chan struct{}
 	remoteAudioOnce sync.Once
 	remoteVideo     chan struct{}
@@ -84,6 +86,7 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 		speaker:     newOpusSpeaker(),
 		inbound:     newOpusInbound(),
 		videoIn:     newVideoInbound(),
+		stopAudio:   make(chan struct{}),
 		stopVideo:   make(chan struct{}),
 		remoteAudio: make(chan struct{}),
 		remoteVideo: make(chan struct{}),
@@ -132,8 +135,8 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 		return nil, fmt.Errorf("livekit sign token %s: %w", opts.RoomName, err)
 	}
 
-	room, err := lksdk.ConnectToRoomWithToken(opts.URL, token, cb, lksdk.WithAutoSubscribe(true))
-	if err != nil {
+	room := lksdk.NewRoom(cb)
+	if err := room.JoinWithContextAndToken(ctx, opts.URL, token, lksdk.WithAutoSubscribe(true)); err != nil {
 		return nil, fmt.Errorf("livekit connect %s: %w", opts.RoomName, err)
 	}
 	p.room = room
@@ -179,6 +182,9 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 			pubMu.Lock()
 			p.audioTrack = at
 			pubMu.Unlock()
+			// Pump continuous 20 ms silence/encoded audio immediately so Pion delivers
+			// OnTrack on the receiver without waiting for the first probe packet.
+			go p.pumpAudio()
 		}()
 	}
 
@@ -210,13 +216,40 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 		}()
 	}
 
-	pubWG.Wait()
+	pubDone := make(chan struct{})
+	go func() {
+		pubWG.Wait()
+		close(pubDone)
+	}()
+	select {
+	case <-pubDone:
+	case <-ctx.Done():
+		_ = p.Close()
+		return nil, fmt.Errorf("livekit publish %s: %w", opts.RoomName, ctx.Err())
+	}
 	if len(pubErrs) > 0 {
 		_ = p.Close()
 		return nil, errors.Join(pubErrs...)
 	}
 
 	return p, nil
+}
+
+func (p *livekitPeer) pumpAudio() {
+	ticker := time.NewTicker(opusFrameDuration)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-p.stopAudio:
+			return
+		case <-ticker.C:
+			sample, err := p.speaker.NextSample(context.Background())
+			if err != nil {
+				return
+			}
+			_ = p.audioTrack.WriteSample(sample, nil)
+		}
+	}
 }
 
 func (p *livekitPeer) pumpVideo(fps int) {
@@ -243,30 +276,21 @@ func (p *livekitPeer) SendPCM(pcm []int16) error {
 	return p.SendPCMWithHook(pcm, nil)
 }
 
-// SendPCMWithHook encodes PCM to Opus first, then invokes onSend immediately before
-// writing the first encoded RTP sample so timing matches Stream's post-encode onSend hook.
+// SendPCMWithHook queues encoded Opus frames for the continuous audio pump, invoking
+// onSend at the exact moment the first packet is pulled — matching Stream's boundary.
 func (p *livekitPeer) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
-	if p.audioTrack == nil {
+	p.mu.Lock()
+	hasTrack := p.audioTrack != nil
+	p.mu.Unlock()
+	if !hasTrack {
 		return errors.New("livekit: audio track not published")
 	}
-	pkts, err := p.speaker.EncodePackets(pcm)
-	if err != nil {
-		return err
-	}
-	if onSend != nil {
-		onSend(time.Now())
-	}
-	for _, pkt := range pkts {
-		if err := p.audioTrack.WriteSample(webrtcmedia.Sample{Data: pkt, Duration: opusFrameDuration}, nil); err != nil {
-			return err
-		}
-	}
-	return nil
+	return p.speaker.WritePCMWithHook(pcm, onSend)
 }
 
 func (p *livekitPeer) WaitForAgent(ctx context.Context) error {
-	// Wait for the agent participant to join AND publish its audio track (or join if LiveKit
-	// publishes audio lazily on first speech — wait up to 5s for audio track after agent joins).
+	// Wait for the agent participant to join AND publish its audio track (or fall back
+	// after 3s if LiveKit publishes audio lazily on first speech).
 	select {
 	case <-p.remoteAudio:
 		return nil
@@ -275,7 +299,7 @@ func (p *livekitPeer) WaitForAgent(ctx context.Context) error {
 		case <-p.remoteAudio:
 			return nil
 		case <-time.After(3 * time.Second):
-			// Agent is connected in room; LiveKit may publish its audio track on first reply.
+			p.usedFallback.Store(true)
 			return nil
 		case <-ctx.Done():
 			return ctx.Err()
@@ -284,6 +308,8 @@ func (p *livekitPeer) WaitForAgent(ctx context.Context) error {
 		return fmt.Errorf("livekit: timed out waiting for agent: %w", ctx.Err())
 	}
 }
+
+func (p *livekitPeer) ReadinessFallback() bool { return p.usedFallback.Load() }
 
 func (p *livekitPeer) WaitForAudio(ctx context.Context) error {
 	select {
@@ -325,6 +351,7 @@ func (p *livekitPeer) Close() error {
 		return nil
 	}
 	p.closed = true
+	close(p.stopAudio)
 	close(p.stopVideo)
 	p.mu.Unlock()
 
@@ -353,6 +380,15 @@ type livekitVoiceSession struct {
 	roomSvc  *lksdk.RoomServiceClient
 }
 
+func deleteLiveKitRoom(roomSvc *lksdk.RoomServiceClient, roomName string) {
+	if roomSvc == nil || roomName == "" {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_, _ = roomSvc.DeleteRoom(ctx, &livekit.DeleteRoomRequest{Room: roomName})
+}
+
 func openLiveKitVoiceSession(ctx context.Context, index int) (*livekitVoiceSession, float64, float64, float64, error) {
 	began := time.Now()
 	opts := livekitJoinOpts{}
@@ -377,12 +413,12 @@ func openLiveKitVoiceSession(ctx context.Context, index int) (*livekitVoiceSessi
 	rtcBegan := time.Now()
 	peer, err := joinLiveKitRoom(ctx, opts)
 	if err != nil {
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, msSince(began), 0, msSince(rtcBegan), err
 	}
 	if err := peer.WaitForAgent(ctx); err != nil {
 		_ = peer.Close()
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, msSince(began), 0, msSince(rtcBegan), err
 	}
 	rtcMs := msSince(rtcBegan)
@@ -390,18 +426,17 @@ func openLiveKitVoiceSession(ctx context.Context, index int) (*livekitVoiceSessi
 }
 
 func (s *livekitVoiceSession) WaitForAgent(ctx context.Context) error { return s.peer.WaitForAgent(ctx) }
+func (s *livekitVoiceSession) ReadinessFallback() bool                { return s.peer.ReadinessFallback() }
 func (s *livekitVoiceSession) SendPCM(pcm []int16) error              { return s.peer.SendPCM(pcm) }
 func (s *livekitVoiceSession) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
 	return s.peer.SendPCMWithHook(pcm, onSend)
 }
-func (s *livekitVoiceSession) RecvAudio() <-chan audioFrame           { return s.peer.RecvAudio() }
-func (s *livekitVoiceSession) Dropped() int                           { return s.peer.Dropped() }
-func (s *livekitVoiceSession) Stats() rtcStats                        { return s.peer.Stats() }
+func (s *livekitVoiceSession) RecvAudio() <-chan audioFrame { return s.peer.RecvAudio() }
+func (s *livekitVoiceSession) Dropped() int                 { return s.peer.Dropped() }
+func (s *livekitVoiceSession) Stats() rtcStats              { return s.peer.Stats() }
 func (s *livekitVoiceSession) Close() error {
 	err := s.peer.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	_, _ = s.roomSvc.DeleteRoom(ctx, &livekit.DeleteRoomRequest{Room: s.roomName})
+	deleteLiveKitRoom(s.roomSvc, s.roomName)
 	return err
 }
 
@@ -427,7 +462,7 @@ func openLiveKitRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, er
 	}
 	sender, err := joinLiveKitRoom(ctx, senderOpts)
 	if err != nil {
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, fmt.Errorf("livekit sender join: %w", err)
 	}
 	recvOpts := opts
@@ -436,7 +471,7 @@ func openLiveKitRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, er
 	receiver, err := joinLiveKitRoom(ctx, recvOpts)
 	if err != nil {
 		_ = sender.Close()
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, fmt.Errorf("livekit receiver join: %w", err)
 	}
 	joinMs := msSince(began)
@@ -444,13 +479,13 @@ func openLiveKitRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, er
 	if err := receiver.WaitForAudio(ctx); err != nil {
 		_ = receiver.Close()
 		_ = sender.Close()
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, fmt.Errorf("livekit wait audio track: %w", err)
 	}
 	if err := receiver.WaitForVideo(ctx); err != nil {
 		_ = receiver.Close()
 		_ = sender.Close()
-		_, _ = roomSvc.DeleteRoom(context.Background(), &livekit.DeleteRoomRequest{Room: roomName})
+		deleteLiveKitRoom(roomSvc, roomName)
 		return nil, fmt.Errorf("livekit wait video track: %w", err)
 	}
 	subMs := msSince(subBegan)
@@ -466,9 +501,7 @@ func openLiveKitRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, er
 		closeFn: func() {
 			_ = receiver.Close()
 			_ = sender.Close()
-			dctx, dcancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer dcancel()
-			_, _ = roomSvc.DeleteRoom(dctx, &livekit.DeleteRoomRequest{Room: roomName})
+			deleteLiveKitRoom(roomSvc, roomName)
 		},
 	}, nil
 }

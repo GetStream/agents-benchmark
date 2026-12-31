@@ -5,6 +5,7 @@ same STT, LLM, TTS, voice, model settings, and instructions as the Stream Agents
 the same host, configured with LiveKit's recommended low-latency Deepgram Flux settings.
 """
 import logging
+import math
 import os
 from pathlib import Path
 
@@ -20,14 +21,28 @@ def _env_bool(name: str, default: bool) -> bool:
     raw = os.environ.get(name)
     if raw is None or raw.strip() == "":
         return default
-    return raw.strip().lower() in ("1", "true", "yes", "on")
+    val = raw.strip().lower()
+    if val in ("1", "true", "yes", "on"):
+        return True
+    if val in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"invalid boolean for {name}: {raw!r}")
 
 
 def _env_optional_float(name: str, default: float | None = None) -> float | None:
     raw = os.environ.get(name)
     if raw is None or raw.strip() == "":
         return default
-    return float(raw.strip())
+    val = float(raw.strip())
+    if not math.isfinite(val):
+        raise ValueError(f"non-finite float for {name}: {raw!r}")
+    return val
+
+
+def _env_float(name: str, default: float) -> float:
+    val = _env_optional_float(name, default)
+    assert val is not None
+    return val
 
 
 INSTRUCTIONS = (Path(__file__).parent / "instructions.md").read_text(encoding="utf-8").strip()
@@ -39,8 +54,10 @@ TEMPERATURE = _env_optional_float("VOICEBENCH_TEMPERATURE", 0.0)
 MAX_TOKENS = int(os.environ.get("VOICEBENCH_MAX_TOKENS", "256"))
 REASONING_EFFORT = os.environ.get("VOICEBENCH_REASONING_EFFORT", "none").strip()
 OPENAI_API = os.environ.get("VOICEBENCH_OPENAI_API", "responses").strip().lower()
+if OPENAI_API not in ("responses", "chat_completions"):
+    raise ValueError(f"unsupported VOICEBENCH_OPENAI_API: {OPENAI_API!r} (expected 'responses' or 'chat_completions')")
 EAGER_EOT_THRESHOLD = _env_optional_float("VOICEBENCH_EAGER_EOT_THRESHOLD", 0.4)
-MIN_ENDPOINTING_DELAY = float(os.environ.get("VOICEBENCH_MIN_ENDPOINTING_DELAY", "0.0"))
+MIN_ENDPOINTING_DELAY = _env_float("VOICEBENCH_MIN_ENDPOINTING_DELAY", 0.0)
 PREEMPTIVE_GENERATION = _env_bool("VOICEBENCH_PREEMPTIVE_GENERATION", True)
 TTS_BUFFER_CHARS = int(os.environ.get("VOICEBENCH_TTS_BUFFER_CHARS", "60"))
 TTS_MAX_DELAY_MS = int(os.environ.get("VOICEBENCH_TTS_MAX_DELAY_MS", "500"))
