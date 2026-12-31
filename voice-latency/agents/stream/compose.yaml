@@ -35,9 +35,9 @@ services:
       ROUTER_USAGE_URL: http://usage:8070
       ROUTER_USAGE_TOKEN: local-usage-token
       ROUTER_USAGE_REDIS_URL: redis://redis:6379
-      ROUTER_AUTH_MODE: noauth
-      DEVELOPMENT: "true"
-      ROUTER_LIMITS_MODE: "off"
+      ROUTER_AUTH_MODE: ${ROUTER_AUTH_MODE:-noauth}
+      DEVELOPMENT: "${ROUTER_DEVELOPMENT:-true}"
+      ROUTER_LIMITS_MODE: "${ROUTER_LIMITS_MODE:-off}"
     ports:
       - "${ROUTER_PUBLISH_PORT:-8080}:8080"
     depends_on:

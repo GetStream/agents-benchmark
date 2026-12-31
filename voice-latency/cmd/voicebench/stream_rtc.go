@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/GetStream/Vision-Agents/sdks/go/acceleration"
 	"github.com/GetStream/Vision-Agents/sdks/go/agents"
 	"github.com/GetStream/Vision-Agents/sdks/go/stream"
 	rtc "github.com/GetStream/getstream-go-webrtc"
@@ -30,6 +31,29 @@ const (
 	streamCustomer  = "voicebench"
 )
 
+// streamBackend configures auth for the Stream router: API-key JWT auth when credentials
+// or STREAM_ROUTER_AUTH=api_key are supplied, otherwise local noauth CustomerID.
+func streamBackend(routerURL string) stream.Backend {
+	b := stream.Backend{URL: routerURL}
+	apiKey := os.Getenv("STREAM_ROUTER_API_KEY")
+	apiSecret := os.Getenv("STREAM_ROUTER_API_SECRET")
+	authMode := os.Getenv("STREAM_ROUTER_AUTH")
+	if authMode == "api_key" || (apiKey != "" && apiSecret != "") {
+		b.Authenticate = true
+		if apiKey == "" {
+			apiKey = os.Getenv("STREAM_API_KEY")
+		}
+		if apiSecret == "" {
+			apiSecret = os.Getenv("STREAM_API_SECRET")
+		}
+		b.APIKey = apiKey
+		b.APISecret = apiSecret
+		return b
+	}
+	b.CustomerID = streamCustomer
+	return b
+}
+
 // streamSetup syncs agents/stream/agent to the Stream router so sessions can reference kitebase-voice.
 func streamSetup(args []string) error {
 	flags := flag.NewFlagSet("stream-setup", flag.ExitOnError)
@@ -40,7 +64,7 @@ func streamSetup(args []string) error {
 	agent, err := agents.New(agents.Options{
 		Name: streamAgentName,
 		Dir:  *dir,
-		LLM:  stream.Accelerated(stream.Config{Agent: streamAgentName, Backend: stream.Backend{URL: *router, CustomerID: streamCustomer}}),
+		LLM:  stream.Accelerated(stream.Config{Agent: streamAgentName, Backend: streamBackend(*router)}),
 	})
 	if err != nil {
 		return err
@@ -162,8 +186,8 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 				{
 					Rid:            "f",
 					Fps:            uint32(fps),
-					Bitrate:        500_000,
-					VideoDimension: &sfu_models.VideoDimension{Width: 640, Height: 360},
+					Bitrate:        2_000_000,
+					VideoDimension: &sfu_models.VideoDimension{Width: 1280, Height: 720},
 				},
 			},
 		}
@@ -186,7 +210,9 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 
 	p.watchTracks()
 	p.mu.Lock()
-	p.subscribed = streamVideoSubs(joined.GetCallState(), opts.UserID)
+	for _, sub := range streamVideoSubs(joined.GetCallState(), opts.UserID) {
+		p.subscribed = appendUniqueSub(p.subscribed, sub)
+	}
 	initialSubs := slices.Clone(p.subscribed)
 	p.mu.Unlock()
 	if os.Getenv("VOICEBENCH_DEBUG") != "" {
@@ -245,7 +271,7 @@ func (p *streamCallPeer) watchTracks() {
 			p.mu.Unlock()
 			return
 		}
-		p.subscribed = append(p.subscribed, &signal_rpc.TrackSubscriptionDetails{
+		p.subscribed = appendUniqueSub(p.subscribed, &signal_rpc.TrackSubscriptionDetails{
 			UserId:    pub.GetUserId(),
 			SessionId: pub.GetSessionId(),
 			TrackType: pub.GetType(),
@@ -264,9 +290,20 @@ func (p *streamCallPeer) watchTracks() {
 	p.mu.Unlock()
 }
 
+func appendUniqueSub(subs []*signal_rpc.TrackSubscriptionDetails, next *signal_rpc.TrackSubscriptionDetails) []*signal_rpc.TrackSubscriptionDetails {
+	for _, existing := range subs {
+		if existing.GetUserId() == next.GetUserId() &&
+			existing.GetSessionId() == next.GetSessionId() &&
+			existing.GetTrackType() == next.GetTrackType() {
+			return subs
+		}
+	}
+	return append(subs, next)
+}
+
 func streamDefaultDimension(tt sfu_models.TrackType) *sfu_models.VideoDimension {
 	if tt == sfu_models.TrackType_TRACK_TYPE_VIDEO || tt == sfu_models.TrackType_TRACK_TYPE_SCREEN_SHARE {
-		return &sfu_models.VideoDimension{Width: 640, Height: 360}
+		return &sfu_models.VideoDimension{Width: 1280, Height: 720}
 	}
 	return nil
 }
@@ -310,8 +347,13 @@ func (p *streamCallPeer) WaitForVideo(ctx context.Context) error {
 	}
 }
 
-func (p *streamCallPeer) SendPCM(pcm []int16) error      { return p.speaker.WritePCM(pcm) }
-func (p *streamCallPeer) RecvAudio() <-chan audioFrame   { return p.inbound.Recv() }
+func (p *streamCallPeer) ReadinessFallback() bool { return false }
+
+func (p *streamCallPeer) SendPCM(pcm []int16) error { return p.speaker.WritePCM(pcm) }
+func (p *streamCallPeer) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
+	return p.speaker.WritePCMWithHook(pcm, onSend)
+}
+func (p *streamCallPeer) RecvAudio() <-chan audioFrame { return p.inbound.Recv() }
 func (p *streamCallPeer) RecvVideo() <-chan videoFrame   { return p.videoIn.Recv() }
 func (p *streamCallPeer) Dropped() int                   { return p.inbound.Dropped() }
 func (p *streamCallPeer) VideoSource() *videoSource      { return p.videoSrc }
@@ -360,7 +402,39 @@ type streamVoiceSession struct {
 	session *agents.Session
 }
 
-func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, index int) (*streamVoiceSession, float64, error) {
+func streamModelOverwrites(cfg Config) *acceleration.ModelOverwrites {
+	var over acceleration.ModelOverwrites
+	hasAny := false
+	if cfg.Pipeline.Temperature != nil {
+		t := *cfg.Pipeline.Temperature
+		over.Temperature = &t
+		hasAny = true
+	}
+	if cfg.Pipeline.MaxTokens > 0 {
+		m := cfg.Pipeline.MaxTokens
+		over.MaxOutputTokens = &m
+		hasAny = true
+	}
+	if cfg.Pipeline.ReasoningEffort != "" {
+		th := acceleration.ModelOverwritesThinking(cfg.Pipeline.ReasoningEffort)
+		if th.Valid() {
+			over.Thinking = &th
+			hasAny = true
+		}
+	}
+	if !hasAny {
+		return nil
+	}
+	return &over
+}
+
+func closeStreamSession(session *agents.Session) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return session.Close(ctx)
+}
+
+func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, index int) (*streamVoiceSession, float64, float64, float64, error) {
 	began := time.Now()
 	agentID := fmt.Sprintf("voicebench-agent-%s", uuid.NewString()[:8])
 	agent, err := agents.New(agents.Options{
@@ -374,15 +448,20 @@ func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, i
 			Voice:     cfg.Pipeline.Voice,
 			Greeting:  "",
 			MaxTokens: cfg.Pipeline.MaxTokens,
-			Backend:   stream.Backend{URL: routerURL, CustomerID: streamCustomer},
+			Backend:   streamBackend(routerURL),
 		}),
 	})
 	if err != nil {
-		return nil, 0, fmt.Errorf("stream agent build: %w", err)
+		return nil, 0, 0, 0, fmt.Errorf("stream agent build: %w", err)
 	}
-	session, err := agent.Join(ctx, agents.SessionOptions{AgentID: agentID})
+	apiBegan := time.Now()
+	session, err := agent.Join(ctx, agents.SessionOptions{
+		AgentID:         agentID,
+		ModelOverwrites: streamModelOverwrites(cfg),
+	})
+	apiMs := msSince(apiBegan)
 	if err != nil {
-		return nil, msSince(began), fmt.Errorf("stream session join: %w", err)
+		return nil, msSince(began), apiMs, 0, fmt.Errorf("stream session join: %w", err)
 	}
 	// Drain session events so the router's event socket never back-pressures.
 	go func() {
@@ -390,6 +469,7 @@ func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, i
 		}
 	}()
 
+	rtcBegan := time.Now()
 	call := session.Call()
 	peer, err := joinStreamCall(ctx, streamJoinOpts{
 		CallType:     call.Type,
@@ -398,25 +478,30 @@ func openStreamVoiceSession(ctx context.Context, routerURL string, cfg Config, i
 		PublishAudio: true,
 	})
 	if err != nil {
-		_ = session.Close(context.WithoutCancel(ctx))
-		return nil, msSince(began), err
+		_ = closeStreamSession(session)
+		return nil, msSince(began), apiMs, msSince(rtcBegan), err
 	}
 	if err := peer.WaitForAgent(ctx); err != nil {
 		_ = peer.Close()
-		_ = session.Close(context.WithoutCancel(ctx))
-		return nil, msSince(began), err
+		_ = closeStreamSession(session)
+		return nil, msSince(began), apiMs, msSince(rtcBegan), err
 	}
-	return &streamVoiceSession{peer: peer, session: session}, msSince(began), nil
+	rtcMs := msSince(rtcBegan)
+	return &streamVoiceSession{peer: peer, session: session}, msSince(began), apiMs, rtcMs, nil
 }
 
 func (s *streamVoiceSession) WaitForAgent(ctx context.Context) error { return s.peer.WaitForAgent(ctx) }
+func (s *streamVoiceSession) ReadinessFallback() bool                { return false }
 func (s *streamVoiceSession) SendPCM(pcm []int16) error              { return s.peer.SendPCM(pcm) }
-func (s *streamVoiceSession) RecvAudio() <-chan audioFrame           { return s.peer.RecvAudio() }
-func (s *streamVoiceSession) Dropped() int                           { return s.peer.Dropped() }
-func (s *streamVoiceSession) Stats() rtcStats                        { return s.peer.Stats() }
+func (s *streamVoiceSession) SendPCMWithHook(pcm []int16, onSend func(time.Time)) error {
+	return s.peer.SendPCMWithHook(pcm, onSend)
+}
+func (s *streamVoiceSession) RecvAudio() <-chan audioFrame { return s.peer.RecvAudio() }
+func (s *streamVoiceSession) Dropped() int                 { return s.peer.Dropped() }
+func (s *streamVoiceSession) Stats() rtcStats              { return s.peer.Stats() }
 func (s *streamVoiceSession) Close() error {
 	err1 := s.peer.Close()
-	err2 := s.session.Close(context.Background())
+	err2 := closeStreamSession(s.session)
 	return errors.Join(err1, err2)
 }
 
@@ -460,12 +545,13 @@ func openStreamRTCProbePair(ctx context.Context, cfg Config) (*rtcProbePair, err
 		sendAudioHook: func(pcm []int16, onSend func(time.Time)) error {
 			return sender.speaker.WritePCMWithHook(pcm, onSend)
 		},
-		recvAudio: receiver.RecvAudio,
-		videoSrc:  sender.VideoSource(),
-		recvVideo: receiver.RecvVideo,
-		stats:     sender.Stats,
-		joinMs:    joinMs,
-		subMs:     subMs,
+		recvAudio:      receiver.RecvAudio,
+		videoSrc:       sender.VideoSource(),
+		recvVideo:      receiver.RecvVideo,
+		setVideoDecode: receiver.videoIn.SetDecodeEnabled,
+		stats:          sender.Stats,
+		joinMs:         joinMs,
+		subMs:          subMs,
 		closeFn: func() {
 			_ = receiver.Close()
 			_ = sender.Close()
