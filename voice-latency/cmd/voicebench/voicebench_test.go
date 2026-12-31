@@ -269,3 +269,52 @@ func TestBootstrapPairedDiffCI(t *testing.T) {
 		t.Errorf("expected 3 pooled pairs, got %d (%+v)", len(pooled), pooled)
 	}
 }
+
+func TestReportMixedLegacyAndNewSetupSplit(t *testing.T) {
+	dir := t.TempDir()
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	rows := []VoiceRecord{
+		{Region: "us-east4", Framework: "stream", Index: 0, SetupMs: 500, SetupAPIMs: 200, SetupRTCMs: 300, TTFAMs: 1200, TotalMs: 4000, MaxGapMs: 200, Passed: true},
+		{Region: "us-east4", Framework: "stream", Index: 1, SetupMs: 540, SetupAPIMs: 220, SetupRTCMs: 320, TTFAMs: 1300, TotalMs: 4100, MaxGapMs: 220, Passed: true},
+		// Legacy record (both split fields 0) must be excluded from Setup API/RTC medians.
+		{Region: "us-east4", Framework: "stream", Index: 2, SetupMs: 500, TTFAMs: 1250, TotalMs: 4050, MaxGapMs: 210, Passed: true},
+		// LiveKit's intentional SetupAPIMs == 0 must be preserved because SetupRTCMs > 0.
+		{Region: "us-east4", Framework: "livekit", Index: 0, SetupMs: 450, SetupAPIMs: 0, SetupRTCMs: 450, TTFAMs: 1400, TotalMs: 4200, MaxGapMs: 230, Passed: true},
+		// Region with only legacy records must render n/a for both split columns.
+		{Region: "us-west2", Framework: "stream", Index: 0, SetupMs: 700, TTFAMs: 1500, TotalMs: 4500, MaxGapMs: 250, Passed: true},
+	}
+	for _, r := range rows {
+		if err := enc.Encode(r); err != nil {
+			t.Fatalf("encode: %v", err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "voice-mixed.jsonl"), buf.Bytes(), 0o644); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+
+	old := os.Stdout
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = w
+	err = report([]string{"-dir", dir})
+	w.Close()
+	os.Stdout = old
+	if err != nil {
+		t.Fatalf("report: %v", err)
+	}
+	raw, _ := io.ReadAll(r)
+	out := string(raw)
+
+	for _, want := range []string{
+		"| us-east4 | stream | 3 | 0 | 3/3 | 1250 ms | 1250 ms | 1295 ms | 4050 ms | 500 ms | 210 ms | 310 ms | 219 ms |",
+		"| us-east4 | livekit | 1 | 0 | 1/1 | 1400 ms | 1400 ms | 1400 ms | 4200 ms | 450 ms | 0 ms | 450 ms | 230 ms |",
+		"| us-west2 | stream | 1 | 0 | 1/1 | 1500 ms | 1500 ms | 1500 ms | 4500 ms | 700 ms | n/a | n/a | 250 ms |",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("mixed setup report missing %q:\n%s", want, out)
+		}
+	}
+}

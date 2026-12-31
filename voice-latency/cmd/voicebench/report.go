@@ -89,8 +89,10 @@ func report(args []string) error {
 				ttfa = append(ttfa, r.TTFAMs)
 				total = append(total, r.TotalMs)
 				setup = append(setup, r.SetupMs)
-				setupAPI = append(setupAPI, r.SetupAPIMs)
-				setupRTC = append(setupRTC, r.SetupRTCMs)
+				if r.SetupAPIMs > 0 || r.SetupRTCMs > 0 {
+					setupAPI = append(setupAPI, r.SetupAPIMs)
+					setupRTC = append(setupRTC, r.SetupRTCMs)
+				}
 				maxGap = append(maxGap, r.MaxGapMs)
 			}
 			ok := measured - failed

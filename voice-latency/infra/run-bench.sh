@@ -61,7 +61,7 @@ chmod 600 "$client_env"
 cat > "$client_env" <<ENV
 STREAM_API_KEY=$STREAM_API_KEY
 STREAM_API_SECRET=$STREAM_API_SECRET
-STREAM_ROUTER_URL=${STREAM_ROUTER_URL:-}
+STREAM_ROUTER_URL=$(printf '%q' "${STREAM_ROUTER_URL:-}")
 STREAM_ROUTER_API_KEY=${STREAM_ROUTER_API_KEY:-}
 STREAM_ROUTER_API_SECRET=${STREAM_ROUTER_API_SECRET:-}
 STREAM_ROUTER_AUTH=${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}
@@ -94,10 +94,6 @@ PY
 }
 voice_calls="${VOICE_CALLS:-$(yaml_int voice calls 42)}"
 rtc_join_trials="${RTC_JOIN_TRIALS:-$(yaml_int rtc join_trials 12)}"
-router_url_arg=""
-if [ -n "${STREAM_ROUTER_URL:-}" ]; then
-  router_url_arg="-router-url $STREAM_ROUTER_URL"
-fi
 
 regions="${REGIONS:-us-east4 us-west2 europe-west4}"
 region_idx=0
@@ -143,10 +139,14 @@ for region in $regions; do
       done
 
       # 3. Truly interleaved call-by-call voice TTFA across both binaries.
+      router_args=()
+      if [ -n \"\${STREAM_ROUTER_URL:-}\" ]; then
+        router_args=(-router-url \"\$STREAM_ROUTER_URL\")
+      fi
       for ((i=0; i<$voice_calls; i++)); do
         for ((j=0; j<n; j++)); do
           v=\${vendor_list[((i + j) % n)]}
-          ./voicebench-\$v voice -config config.yaml -questions questions.yaml -audio audio -only \$v -region $region -host $SERVER_IP $router_url_arg -index \$i -append -out voice-$region.jsonl || exit 1
+          ./voicebench-\$v voice -config config.yaml -questions questions.yaml -audio audio -only \$v -region $region -host $SERVER_IP \"\${router_args[@]}\" -index \$i -append -out voice-$region.jsonl || exit 1
         done
       done' > run.log 2>&1 &"
 

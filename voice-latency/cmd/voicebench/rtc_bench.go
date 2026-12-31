@@ -244,15 +244,27 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 	}
 
 	// --- 1. Audio RTC latency probes ---
-	audioSilenceFrames := max(10, int(interval/opusFrameDuration)-pulseFrames-1)
+	const (
+		initialSilenceFrames     = 10
+		minTrailingSilenceFrames = 5 // 100 ms so the 40 ms pulse tail clears before the next probe.
+	)
+	var nextPulseAt time.Time
 	audioTicker := time.NewTicker(opusFrameDuration)
 	defer audioTicker.Stop()
 	for i := 0; i < cfg.RTC.Probes; i++ {
-		// Ensure silence before injecting the pulse, honoring rtc.probe_interval_ms.
-		for s := 0; s < audioSilenceFrames; s++ {
-			<-audioTicker.C
-			_ = pair.sendAudioHook(silence, nil)
-			drainAudio(pair.recvAudio())
+		// Schedule successive pulses relative to the prior sentAt so cadence does not depend on RTT.
+		if nextPulseAt.IsZero() {
+			for s := 0; s < initialSilenceFrames; s++ {
+				<-audioTicker.C
+				_ = pair.sendAudioHook(silence, nil)
+				drainAudio(pair.recvAudio())
+			}
+		} else {
+			for s := 0; s < minTrailingSilenceFrames || time.Now().Before(nextPulseAt.Add(-opusFrameDuration)); s++ {
+				<-audioTicker.C
+				_ = pair.sendAudioHook(silence, nil)
+				drainAudio(pair.recvAudio())
+			}
 		}
 
 		sentCh := make(chan time.Time, 1)
@@ -272,6 +284,7 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			sentAt = time.Now()
 		}
 
+		nextPulseAt = sentAt.Add(interval)
 		deadline := sentAt.Add(probeTimeout)
 		var recvAt time.Time
 		for time.Now().Before(deadline) {
