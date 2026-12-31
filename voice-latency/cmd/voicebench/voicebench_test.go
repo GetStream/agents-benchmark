@@ -24,6 +24,15 @@ func TestVP8EmbeddedKeyframesDecodeToDistinctLuma(t *testing.T) {
 	if len(vp8BrightFrame) < 6000 || len(vp8BrightFrame) > 14000 {
 		t.Errorf("expected multi-packet bright VP8 frame in [6000, 14000] bytes, got %d", len(vp8BrightFrame))
 	}
+	if len(vp8DarkDelta) == 0 || vp8DarkDelta[0]&1 != 1 {
+		t.Errorf("expected valid dark VP8 P-frame (interframe bit set), got len=%d", len(vp8DarkDelta))
+	}
+	if len(vp8BrightDelta) == 0 || vp8BrightDelta[0]&1 != 1 {
+		t.Errorf("expected valid bright VP8 P-frame (interframe bit set), got len=%d", len(vp8BrightDelta))
+	}
+	if vp8DarkFrame[0]&1 != 0 || vp8BrightFrame[0]&1 != 0 {
+		t.Errorf("expected VP8 keyframes with bit 0 == 0")
+	}
 	r := newVP8Reassembler()
 	dark, err := r.decodeLuma(vp8DarkFrame)
 	if err != nil {
@@ -491,6 +500,66 @@ func TestVP8ReassemblerSequenceContinuityAndWrap(t *testing.T) {
 				t.Fatal("duplicate first packet should be rejected")
 			}
 		}
+	}
+
+	// 5. Packetized P-frame must be skipped without emitting a luma event, and following keyframe still decodes.
+	for _, p := range packetize(vp8DarkDelta, 360000, 300) {
+		if _, done := r.push(p); done {
+			t.Fatal("VP8 P-frame must not emit a decoded keyframe luma event")
+		}
+	}
+	gotKey := false
+	for _, p := range packetize(vp8BrightFrame, 363000, 310) {
+		if f, done := r.push(p); done {
+			gotKey = f.Luma > 192
+		}
+	}
+	if !gotKey {
+		t.Fatal("expected bright keyframe following P-frame to decode")
+	}
+}
+
+func TestVideoSourceGOPAndForceKeyFrame(t *testing.T) {
+	src := newVideoSource(30)
+	ctx := context.Background()
+
+	// Frame 0 must be a dark keyframe.
+	s0, err := src.NextSample(ctx)
+	if err != nil || s0.Data[0]&1 != 0 || len(s0.Data) != len(vp8DarkFrame) {
+		t.Fatalf("frame 0: expected dark keyframe, got err=%v len=%d", err, len(s0.Data))
+	}
+	// Frames 1..29 must be dark P-frames.
+	for i := 1; i < 30; i++ {
+		si, err := src.NextSample(ctx)
+		if err != nil || si.Data[0]&1 != 1 || len(si.Data) != len(vp8DarkDelta) {
+			t.Fatalf("frame %d: expected dark P-frame, got err=%v len=%d", i, err, len(si.Data))
+		}
+	}
+	// ForceKeyFrame must trigger a keyframe on the very next sample.
+	_ = src.ForceKeyFrame()
+	sf, err := src.NextSample(ctx)
+	if err != nil || sf.Data[0]&1 != 0 || len(sf.Data) != len(vp8DarkFrame) {
+		t.Fatalf("forced keyframe: got err=%v len=%d", err, len(sf.Data))
+	}
+	// SetBright must emit a bright keyframe and fire callback.
+	called := false
+	src.SetBright(true, func(bright bool, _ time.Time) {
+		called = bright
+	})
+	sb, err := src.NextSample(ctx)
+	if err != nil || !called || sb.Data[0]&1 != 0 || len(sb.Data) != len(vp8BrightFrame) {
+		t.Fatalf("SetBright keyframe: err=%v called=%v len=%d", err, called, len(sb.Data))
+	}
+	// 30 P-frames followed by a periodic bright keyframe.
+	for i := 0; i < 30; i++ {
+		si, err := src.NextSample(ctx)
+		if err != nil || si.Data[0]&1 != 1 {
+			t.Fatalf("gop delta %d: expected P-frame, got err=%v tag0=0x%x", i, err, si.Data[0])
+		}
+	}
+	sp, err := src.NextSample(ctx)
+	if err != nil || sp.Data[0]&1 != 0 || len(sp.Data) != len(vp8BrightFrame) {
+		t.Fatalf("periodic keyframe: expected bright keyframe, got err=%v len=%d", err, len(sp.Data))
 	}
 }
 

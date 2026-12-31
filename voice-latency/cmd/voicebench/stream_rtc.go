@@ -177,7 +177,7 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 	if opts.PublishVideo {
 		fps := opts.VideoFPS
 		if fps <= 0 {
-			fps = 15
+			fps = 30
 		}
 		info := &sfu_models.TrackInfo{
 			TrackId:   uuid.NewString(),
@@ -186,7 +186,7 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 				{
 					Rid:            "f",
 					Fps:            uint32(fps),
-					Bitrate:        1_500_000,
+					Bitrate:        800_000,
 					VideoDimension: &sfu_models.VideoDimension{Width: 640, Height: 360},
 				},
 			},

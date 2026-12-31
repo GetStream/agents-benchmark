@@ -480,26 +480,34 @@ func (v *videoInbound) Close() {
 	close(v.recv)
 }
 
-// videoSource implements getstream-go-webrtc/track.SampleProvider and sends 640x360 VP8
-// keyframes at the configured FPS, recording exact send timestamps when flipped.
+// videoSource implements getstream-go-webrtc/track.SampleProvider and sends a realistic
+// 640x360 @ 30 fps VP8 GOP: multi-packet keyframes on start, probe flips, PLI/FIR, and
+// every 1-second GOP interval, with libvpx P-frames in between.
 type videoSource struct {
-	mu       sync.Mutex
-	bright   bool
-	onFlip   func(bright bool, at time.Time)
-	flipped  bool
-	duration time.Duration
-	closed   bool
+	mu         sync.Mutex
+	bright     bool
+	onFlip     func(bright bool, at time.Time)
+	flipped    bool
+	forceKey   bool
+	gopFrames  int
+	frameCount int
+	sinceKey   int
+	duration   time.Duration
+	closed     bool
 }
 
 func newVideoSource(fps int) *videoSource {
 	if fps <= 0 {
 		fps = 30
 	}
-	return &videoSource{duration: time.Second / time.Duration(fps)}
+	return &videoSource{
+		gopFrames: fps, // 1-second periodic keyframe interval
+		duration:  time.Second / time.Duration(fps),
+	}
 }
 
-// SetBright switches the next emitted frame to dark or bright; onFlip is called right
-// when that switched frame is handed to the RTP writer so t_send has zero pacing skew!
+// SetBright switches the next emitted frame to dark or bright (always as a keyframe);
+// onFlip is called right when that switched frame is handed to the RTP writer.
 func (v *videoSource) SetBright(bright bool, onFlip func(bright bool, at time.Time)) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
@@ -518,6 +526,14 @@ func (v *videoSource) NextSample(ctx context.Context) (webrtcmedia.Sample, error
 		return webrtcmedia.Sample{}, io.EOF
 	}
 	bright := v.bright
+	sendKey := v.frameCount == 0 || v.flipped || v.forceKey || v.sinceKey >= v.gopFrames
+	v.frameCount++
+	if sendKey {
+		v.sinceKey = 0
+		v.forceKey = false
+	} else {
+		v.sinceKey++
+	}
 	var cb func(bool, time.Time)
 	if v.flipped {
 		cb = v.onFlip
@@ -530,14 +546,26 @@ func (v *videoSource) NextSample(ctx context.Context) (webrtcmedia.Sample, error
 	if cb != nil {
 		cb(bright, time.Now())
 	}
-	data := vp8DarkFrame
-	if bright {
+	var data []byte
+	switch {
+	case sendKey && bright:
 		data = vp8BrightFrame
+	case sendKey:
+		data = vp8DarkFrame
+	case bright:
+		data = vp8BrightDelta
+	default:
+		data = vp8DarkDelta
 	}
 	return webrtcmedia.Sample{Data: data, Duration: dur}, nil
 }
 
-func (v *videoSource) ForceKeyFrame() error { return nil }
+func (v *videoSource) ForceKeyFrame() error {
+	v.mu.Lock()
+	v.forceKey = true
+	v.mu.Unlock()
+	return nil
+}
 func (v *videoSource) OnBind() error        { return nil }
 func (v *videoSource) OnUnbind() error      { return nil }
 func (v *videoSource) Close() error {

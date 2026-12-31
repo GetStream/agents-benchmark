@@ -12,15 +12,23 @@ import (
 	"golang.org/x/image/vp8"
 )
 
-// Pre-encoded 640x360 VP8 keyframes: dark (avg Y=20) and bright (avg Y=235), generated
-// with ffmpeg libvpx. Every frame is a self-contained VP8 keyframe so any SFU subscriber
-// decodes it immediately upon arrival without waiting for a PLI round trip.
+// Pre-encoded 640x360 VP8 frames: dark (avg Y=20) and bright (avg Y=235), generated
+// with ffmpeg libvpx at 30 fps. Each color has a multi-packet keyframe (~9 KB) and a
+// matching interframe P-frame (~1.3 KB) so the sender publishes a realistic 30 fps GOP
+// (~450-500 kbps) instead of all-keyframes, while still flipping immediately with a
+// keyframe on each probe and on PLI/FIR requests.
 //
 //go:embed frames/dark.vp8
 var vp8DarkFrame []byte
 
 //go:embed frames/bright.vp8
 var vp8BrightFrame []byte
+
+//go:embed frames/dark_delta.vp8
+var vp8DarkDelta []byte
+
+//go:embed frames/bright_delta.vp8
+var vp8BrightDelta []byte
 
 // videoFrame is a decoded video frame's luma and wall-clock arrival time.
 type videoFrame struct {
@@ -93,6 +101,11 @@ func (r *vp8Reassembler) push(pkt *rtp.Packet) (videoFrame, bool) {
 	r.hasCur = false
 	r.buf = r.buf[:0]
 
+	// RFC 6386 bit 0 == 0 indicates a keyframe; P-frames are sequence-checked above
+	// and skipped for pixel luma decoding (probe flips always emit keyframes).
+	if len(frameBytes) == 0 || frameBytes[0]&1 != 0 {
+		return videoFrame{}, false
+	}
 	luma, err := r.decodeLuma(frameBytes)
 	if err != nil {
 		return videoFrame{}, false

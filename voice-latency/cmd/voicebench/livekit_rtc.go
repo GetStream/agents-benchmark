@@ -16,6 +16,7 @@ import (
 	"github.com/livekit/protocol/auth"
 	"github.com/livekit/protocol/livekit"
 	lksdk "github.com/livekit/server-sdk-go/v2"
+	"github.com/pion/rtcp"
 	"github.com/pion/webrtc/v4"
 )
 
@@ -195,7 +196,12 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 			vt, err := lksdk.NewLocalSampleTrack(webrtc.RTPCodecCapability{
 				MimeType:  webrtc.MimeTypeVP8,
 				ClockRate: 90_000,
-			})
+			}, lksdk.WithRTCPHandler(func(pkt rtcp.Packet) {
+				switch pkt.(type) {
+				case *rtcp.PictureLossIndication, *rtcp.FullIntraRequest:
+					_ = p.videoSrc.ForceKeyFrame()
+				}
+			}))
 			if err != nil {
 				recordPubErr(fmt.Errorf("livekit video track: %w", err))
 				return
