@@ -95,7 +95,7 @@ $(for var in GEMMA_BASE_URL GEMMA_API_KEY BASETEN_API_KEY ROUTER_SPECULATIVE_REP
 done)
 chmod 600 agents/stream/router.env
 
-(cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
+(cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose --env-file router.env up -d --build)
 until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
 STREAM_ROUTER_AUTH="${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}" \
 STREAM_ROUTER_API_KEY="${STREAM_ROUTER_API_KEY:-}" \
@@ -105,17 +105,23 @@ STREAM_ROUTER_API_SECRET="${STREAM_ROUTER_API_SECRET:-}" \
 if [ "$only" != "stream" ]; then
   # Read shared pipeline settings and low-latency tuning directly from config.yaml.
   lk_pipeline_env="\$(python3 - <<'PY'
-import re, pathlib
-text = pathlib.Path("config.yaml").read_text(encoding="utf-8")
-m = re.search(r"(?ms)^pipeline:\n((?:  .*\n|\s*#.*\n|\s*\n)*)", text)
+import pathlib
 vals = {}
-if m:
-    for line in m.group(1).splitlines():
-        line = line.split("#", 1)[0].strip()
-        if ":" not in line:
-            continue
-        k, v = line.split(":", 1)
-        vals[k.strip()] = v.strip().strip("'\"")
+in_pipeline = False
+for raw in pathlib.Path("config.yaml").read_text(encoding="utf-8").splitlines():
+    stripped = raw.split("#", 1)[0].rstrip()
+    if not stripped.strip():
+        continue
+    if not raw[:1].isspace():
+        in_pipeline = stripped.strip() == "pipeline:"
+        continue
+    if not in_pipeline:
+        continue
+    line = stripped.strip()
+    if ":" not in line:
+        continue
+    k, v = line.split(":", 1)
+    vals[k.strip()] = v.strip().strip("'\"")
 def get(k, d=""):
     return vals.get(k, d)
 min_delay_s = float(get("min_endpointing_delay_ms", "0")) / 1000.0

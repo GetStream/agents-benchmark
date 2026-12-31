@@ -235,7 +235,9 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 	select {
 	case speechEndedAt = <-speechEndCh:
 	case <-time.After(500 * time.Millisecond):
-		speechEndedAt = time.Now()
+		rec.Error = "final speech frame send hook timed out"
+		rec.DroppedFrames = peer.Dropped()
+		return rec
 	}
 
 	// 3. Keep sending silence while listening for agent's spoken reply.

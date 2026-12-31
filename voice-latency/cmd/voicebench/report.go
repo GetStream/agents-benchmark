@@ -181,7 +181,7 @@ func report(args []string) error {
 				joinGroups[jk] = append(joinGroups[jk], r)
 				continue
 			}
-			if r.LocalDecodeMs > 0 {
+			if r.LocalDecodeMs != nil || r.OneWayNetEstMs != nil || r.NetRTTEstMs != nil {
 				hasLocalDecode = true
 			}
 			k := key{r.Region, r.Media, r.Framework}
@@ -269,9 +269,11 @@ func report(args []string) error {
 						continue
 					}
 					rtt = append(rtt, r.RoundTripMs)
-					if r.LocalDecodeMs > 0 {
-						localDec = append(localDec, r.LocalDecodeMs)
-						oneWayNet = append(oneWayNet, r.OneWayNetEstMs)
+					if r.LocalDecodeMs != nil {
+						localDec = append(localDec, *r.LocalDecodeMs)
+					}
+					if r.OneWayNetEstMs != nil {
+						oneWayNet = append(oneWayNet, *r.OneWayNetEstMs)
 					}
 					if r.OneWayEstMs > 0 {
 						oneWay = append(oneWay, r.OneWayEstMs)

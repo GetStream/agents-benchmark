@@ -176,11 +176,13 @@ func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
 		VoiceRecord{Region: "us-east4", Framework: "livekit", Index: 0, QuestionID: "k01", SetupMs: 450, SetupAPIMs: 0, SetupRTCMs: 450, TTFAMs: 1500, TotalMs: 5500, MaxGapMs: 320, Passed: true},
 		VoiceRecord{Region: "us-east4", Framework: "livekit", Index: 1, QuestionID: "k02", SetupMs: 470, SetupAPIMs: 0, SetupRTCMs: 470, TTFAMs: 1600, TotalMs: 5600, MaxGapMs: 340, Passed: true},
 	})
+	fPtr := func(v float64) *float64 { return &v }
 	writeLines("rtc-us-east4.jsonl", []any{
 		RTCRecord{Region: "us-east4", Framework: "stream", Media: "join", Index: 0, JoinMs: 220, SubscribeMs: 50, JoinSubscribeMs: 270, ICERTTMs: 1.5},
 		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "join", Index: 0, JoinMs: 300, SubscribeMs: 60, JoinSubscribeMs: 360, ICERTTMs: 2.0},
-		RTCRecord{Region: "us-east4", Framework: "stream", Media: "audio", Index: 0, RoundTripMs: 2.5, LocalDecodeMs: 0.4, NetRTTEstMs: 2.1, OneWayNetEstMs: 1.0, ICERTTMs: 1.5},
-		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "audio", Index: 0, RoundTripMs: 2.8, LocalDecodeMs: 0.4, NetRTTEstMs: 2.4, OneWayNetEstMs: 1.2, ICERTTMs: 2.0},
+		// local_decode_ms == 0.0 (fast Opus decode rounded to 0.0) must still keep one_way_net_est_ms.
+		RTCRecord{Region: "us-east4", Framework: "stream", Media: "audio", Index: 0, RoundTripMs: 2.4, LocalDecodeMs: fPtr(0.0), NetRTTEstMs: fPtr(2.4), OneWayNetEstMs: fPtr(1.2), ICERTTMs: 1.5},
+		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "audio", Index: 0, RoundTripMs: 2.8, LocalDecodeMs: fPtr(0.4), NetRTTEstMs: fPtr(2.4), OneWayNetEstMs: fPtr(1.2), ICERTTMs: 2.0},
 	})
 
 	capture := func() string {
@@ -210,7 +212,9 @@ func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
 		"RTC Connection Setup (Independent Interleaved Join + Subscribe Trials)",
 		"Local decode",
 		"Est. 1-way net avg",
-		"0 ms", // SetupAPIMs == 0 for LiveKit should render "0 ms", not "n/a"
+		"0 ms",   // SetupAPIMs == 0 for LiveKit should render "0 ms", not "n/a"
+		"0.0 ms", // LocalDecodeMs == 0.0 should render "0.0 ms", not "n/a"
+		"1.2 ms", // OneWayNetEstMs retained even when LocalDecodeMs rounded to 0.0
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("report output missing %q:\n%s", want, out)

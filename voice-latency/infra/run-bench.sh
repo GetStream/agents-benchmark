@@ -73,16 +73,22 @@ ENV
 
 yaml_int() {
   python3 - "$bench/config.yaml" "$1" "$2" "$3" <<'PY'
-import re, sys, pathlib
-text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+import sys, pathlib
 section, key, default = sys.argv[2], sys.argv[3], sys.argv[4]
-m = re.search(rf"(?ms)^{re.escape(section)}:\n((?:  .*\n|\s*#.*\n|\s*\n)*)", text)
-if m:
-    for line in m.group(1).splitlines():
-        line = line.split("#", 1)[0].strip()
-        if line.startswith(key + ":"):
-            print(line.split(":", 1)[1].strip())
-            sys.exit(0)
+in_section = False
+for raw in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
+    stripped = raw.split("#", 1)[0].rstrip()
+    if not stripped.strip():
+        continue
+    if not raw[:1].isspace():
+        in_section = stripped.strip() == f"{section}:"
+        continue
+    if not in_section:
+        continue
+    line = stripped.strip()
+    if line.startswith(key + ":"):
+        print(line.split(":", 1)[1].strip())
+        sys.exit(0)
 print(default)
 PY
 }
@@ -117,7 +123,8 @@ for region in $regions; do
   gc scp "$bench"/audio/*.wav "$name:~/audio/"
 
   gc ssh "$name" --command "chmod 600 ~/.voicebench.env && chmod +x ~/voicebench-stream ~/voicebench-livekit && rm -f rtc-$region.jsonl voice-$region.jsonl run.log done
-    nohup bash -c 'set -a; source ~/.voicebench.env; set +a
+    nohup bash -c 'trap \"rc=\\\$?; rm -f ~/.voicebench.env; echo \\\$rc > done\" EXIT
+      set -a; source ~/.voicebench.env; set +a
       vendor_list=($vendors)
       n=\${#vendor_list[@]}
 
@@ -141,8 +148,7 @@ for region in $regions; do
           v=\${vendor_list[((i + j) % n)]}
           ./voicebench-\$v voice -config config.yaml -questions questions.yaml -audio audio -only \$v -region $region -host $SERVER_IP $router_url_arg -index \$i -append -out voice-$region.jsonl || exit 1
         done
-      done
-      rc=\$?; rm -f ~/.voicebench.env; echo \$rc > done' > run.log 2>&1 &"
+      done' > run.log 2>&1 &"
 
   until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 20; done
   gc ssh "$name" --command "tail -20 run.log; exit \$(cat done)"

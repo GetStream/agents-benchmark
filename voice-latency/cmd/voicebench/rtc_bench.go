@@ -24,11 +24,11 @@ type RTCRecord struct {
 	JoinMs          float64 `json:"join_ms,omitempty"`
 	SubscribeMs     float64 `json:"subscribe_ms,omitempty"`
 	JoinSubscribeMs float64 `json:"join_subscribe_ms,omitempty"`
-	RoundTripMs     float64 `json:"round_trip_ms"`
-	LocalDecodeMs   float64 `json:"local_decode_ms,omitempty"`
-	NetRTTEstMs     float64 `json:"net_rtt_est_ms,omitempty"`
-	OneWayNetEstMs  float64 `json:"one_way_net_est_ms,omitempty"`
-	OneWayEstMs     float64 `json:"one_way_est_ms,omitempty"` // Legacy field (raw RTT/2); omitted on new runs.
+	RoundTripMs     float64  `json:"round_trip_ms"`
+	LocalDecodeMs   *float64 `json:"local_decode_ms,omitempty"`
+	NetRTTEstMs     *float64 `json:"net_rtt_est_ms,omitempty"`
+	OneWayNetEstMs  *float64 `json:"one_way_net_est_ms,omitempty"`
+	OneWayEstMs     float64  `json:"one_way_est_ms,omitempty"` // Legacy field (raw RTT/2); omitted on new runs.
 	ICERTTMs        float64 `json:"ice_rtt_ms,omitempty"`
 	SFURemoteIP     string  `json:"sfu_remote_ip,omitempty"`
 	Error           string  `json:"error,omitempty"`
@@ -290,6 +290,7 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		}
 
 		st := pair.stats()
+		audioDec := round1(audioDecodeMs)
 		rec := RTCRecord{
 			Timestamp:       time.Now().UTC().Format(time.RFC3339Nano),
 			Region:          region,
@@ -300,7 +301,7 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			JoinMs:          round1(pair.joinMs),
 			SubscribeMs:     round1(pair.subMs),
 			JoinSubscribeMs: round1(pair.joinMs + pair.subMs),
-			LocalDecodeMs:   round1(audioDecodeMs),
+			LocalDecodeMs:   &audioDec,
 			ICERTTMs:        round1(st.ICERTTMs),
 			SFURemoteIP:     st.RemoteIP,
 		}
@@ -308,10 +309,11 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			rec.Error = "audio pulse timed out"
 		} else {
 			rtt := msBetween(sentAt, recvAt)
-			netRTT := max(0.0, rtt-audioDecodeMs)
+			netRTT := round1(max(0.0, rtt-audioDecodeMs))
+			oneWayNet := round1(netRTT / 2.0)
 			rec.RoundTripMs = round1(rtt)
-			rec.NetRTTEstMs = round1(netRTT)
-			rec.OneWayNetEstMs = round1(netRTT / 2.0)
+			rec.NetRTTEstMs = &netRTT
+			rec.OneWayNetEstMs = &oneWayNet
 		}
 		records = append(records, rec)
 	}
@@ -362,6 +364,7 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		deadline.Stop()
 
 		st := pair.stats()
+		videoDec := round1(videoDecodeMs)
 		rec := RTCRecord{
 			Timestamp:       time.Now().UTC().Format(time.RFC3339Nano),
 			Region:          region,
@@ -372,7 +375,7 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			JoinMs:          round1(pair.joinMs),
 			SubscribeMs:     round1(pair.subMs),
 			JoinSubscribeMs: round1(pair.joinMs + pair.subMs),
-			LocalDecodeMs:   round1(videoDecodeMs),
+			LocalDecodeMs:   &videoDec,
 			ICERTTMs:        round1(st.ICERTTMs),
 			SFURemoteIP:     st.RemoteIP,
 		}
@@ -380,10 +383,11 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 			rec.Error = "video keyframe flip timed out"
 		} else {
 			rtt := msBetween(sentAt, recvAt)
-			netRTT := max(0.0, rtt-videoDecodeMs)
+			netRTT := round1(max(0.0, rtt-videoDecodeMs))
+			oneWayNet := round1(netRTT / 2.0)
 			rec.RoundTripMs = round1(rtt)
-			rec.NetRTTEstMs = round1(netRTT)
-			rec.OneWayNetEstMs = round1(netRTT / 2.0)
+			rec.NetRTTEstMs = &netRTT
+			rec.OneWayNetEstMs = &oneWayNet
 		}
 		records = append(records, rec)
 		time.Sleep(interval)
