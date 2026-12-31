@@ -481,7 +481,7 @@ func (v *videoInbound) Close() {
 }
 
 // videoSource implements getstream-go-webrtc/track.SampleProvider and sends a realistic
-// 640x360 @ 30 fps VP8 GOP: multi-packet keyframes on start, probe flips, PLI/FIR, and
+// 1280x720 @ 30 fps VP8 GOP: multi-packet keyframes on start, probe flips, PLI/FIR, and
 // every 1-second GOP interval, with libvpx P-frames in between.
 type videoSource struct {
 	mu         sync.Mutex

@@ -209,8 +209,8 @@ func joinLiveKitRoom(ctx context.Context, opts livekitJoinOpts) (*livekitPeer, e
 			if _, err := room.LocalParticipant.PublishTrack(vt, &lksdk.TrackPublicationOptions{
 				Name:        "camera",
 				Source:      livekit.TrackSource_CAMERA,
-				VideoWidth:  640,
-				VideoHeight: 360,
+				VideoWidth:  1280,
+				VideoHeight: 720,
 			}); err != nil {
 				recordPubErr(fmt.Errorf("livekit publish video: %w", err))
 				return

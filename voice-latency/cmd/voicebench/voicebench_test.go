@@ -18,11 +18,11 @@ import (
 )
 
 func TestVP8EmbeddedKeyframesDecodeToDistinctLuma(t *testing.T) {
-	if len(vp8DarkFrame) < 6000 || len(vp8DarkFrame) > 14000 {
-		t.Errorf("expected multi-packet dark VP8 frame in [6000, 14000] bytes, got %d", len(vp8DarkFrame))
+	if len(vp8DarkFrame) < 15000 || len(vp8DarkFrame) > 30000 {
+		t.Errorf("expected 720p multi-packet dark VP8 keyframe in [15000, 30000] bytes, got %d", len(vp8DarkFrame))
 	}
-	if len(vp8BrightFrame) < 6000 || len(vp8BrightFrame) > 14000 {
-		t.Errorf("expected multi-packet bright VP8 frame in [6000, 14000] bytes, got %d", len(vp8BrightFrame))
+	if len(vp8BrightFrame) < 15000 || len(vp8BrightFrame) > 30000 {
+		t.Errorf("expected 720p multi-packet bright VP8 keyframe in [15000, 30000] bytes, got %d", len(vp8BrightFrame))
 	}
 	if len(vp8DarkDelta) == 0 || vp8DarkDelta[0]&1 != 1 {
 		t.Errorf("expected valid dark VP8 P-frame (interframe bit set), got len=%d", len(vp8DarkDelta))

@@ -186,8 +186,8 @@ func joinStreamCall(ctx context.Context, opts streamJoinOpts) (*streamCallPeer, 
 				{
 					Rid:            "f",
 					Fps:            uint32(fps),
-					Bitrate:        800_000,
-					VideoDimension: &sfu_models.VideoDimension{Width: 640, Height: 360},
+					Bitrate:        2_000_000,
+					VideoDimension: &sfu_models.VideoDimension{Width: 1280, Height: 720},
 				},
 			},
 		}
@@ -303,7 +303,7 @@ func appendUniqueSub(subs []*signal_rpc.TrackSubscriptionDetails, next *signal_r
 
 func streamDefaultDimension(tt sfu_models.TrackType) *sfu_models.VideoDimension {
 	if tt == sfu_models.TrackType_TRACK_TYPE_VIDEO || tt == sfu_models.TrackType_TRACK_TYPE_SCREEN_SHARE {
-		return &sfu_models.VideoDimension{Width: 640, Height: 360}
+		return &sfu_models.VideoDimension{Width: 1280, Height: 720}
 	}
 	return nil
 }
