@@ -109,53 +109,32 @@ func report(args []string) error {
 			}
 		}
 
-		// Deterministic bootstrap 95% CIs for LiveKit - Stream TTFA (positive = Stream faster).
-		regionSet := map[string]bool{}
-		var regions []string
-		byRegFW := map[string]map[string][]float64{}
-		pooled := map[string][]float64{}
-		for _, r := range voiceRecs {
-			if r.Warmup || r.Error != "" {
-				continue
-			}
-			if !regionSet[r.Region] {
-				regionSet[r.Region] = true
-				regions = append(regions, r.Region)
-			}
-			if byRegFW[r.Region] == nil {
-				byRegFW[r.Region] = map[string][]float64{}
-			}
-			byRegFW[r.Region][r.Framework] = append(byRegFW[r.Region][r.Framework], r.TTFAMs)
-			pooled[r.Framework] = append(pooled[r.Framework], r.TTFAMs)
-		}
-		slices.SortFunc(regions, func(a, b string) int {
-			return strings.Compare(regionRank(a), regionRank(b))
-		})
-		if len(pooled["stream"]) > 0 && len(pooled["livekit"]) > 0 {
+		// Deterministic paired bootstrap 95% CIs for LiveKit - Stream TTFA (positive = Stream faster).
+		regions, byRegion, pooledPairs := matchVoicePairs(voiceRecs)
+		if len(pooledPairs) > 0 {
 			fmt.Println()
-			fmt.Println("### Voice TTFA Difference (LiveKit − Stream, 95% Bootstrap CI)")
+			fmt.Println("### Voice TTFA Difference (LiveKit − Stream, 95% Paired Bootstrap CI)")
 			fmt.Println()
-			fmt.Println("Positive values mean Stream is faster; negative values mean LiveKit is faster.")
+			fmt.Println("Matched by region and call index. Positive values mean Stream is faster; negative values mean LiveKit is faster.")
 			fmt.Println()
-			fmt.Println("| Scope | N (Stream / LiveKit) | Median diff (95% CI) | Mean diff (95% CI) |")
+			fmt.Println("| Scope | Paired N | Median diff (95% CI) | Mean diff (95% CI) |")
 			fmt.Println("| --- | ---: | ---: | ---: |")
 			rng := rand.New(rand.NewSource(42))
 			for _, reg := range regions {
-				s, lk := byRegFW[reg]["stream"], byRegFW[reg]["livekit"]
-				if len(s) == 0 || len(lk) == 0 {
+				pairs := byRegion[reg]
+				if len(pairs) == 0 {
 					continue
 				}
-				medDiff, medLo, medHi := bootstrapDiffCI(rng, s, lk, func(v []float64) float64 { return percentile(v, 50) })
-				avgDiff, avgLo, avgHi := bootstrapDiffCI(rng, s, lk, mean)
-				fmt.Printf("| %s | %d / %d | %+.0f ms ([%+.0f, %+.0f]) | %+.0f ms ([%+.0f, %+.0f]) |\n",
-					reg, len(s), len(lk), medDiff, medLo, medHi, avgDiff, avgLo, avgHi)
+				medDiff, medLo, medHi := bootstrapPairedDiffCI(rng, pairs, func(v []float64) float64 { return percentile(v, 50) })
+				avgDiff, avgLo, avgHi := bootstrapPairedDiffCI(rng, pairs, mean)
+				fmt.Printf("| %s | %d | %+.0f ms ([%+.0f, %+.0f]) | %+.0f ms ([%+.0f, %+.0f]) |\n",
+					reg, len(pairs), medDiff, medLo, medHi, avgDiff, avgLo, avgHi)
 			}
 			if len(regions) > 1 {
-				s, lk := pooled["stream"], pooled["livekit"]
-				medDiff, medLo, medHi := bootstrapDiffCI(rng, s, lk, func(v []float64) float64 { return percentile(v, 50) })
-				avgDiff, avgLo, avgHi := bootstrapDiffCI(rng, s, lk, mean)
-				fmt.Printf("| **pooled** | %d / %d | %+.0f ms ([%+.0f, %+.0f]) | %+.0f ms ([%+.0f, %+.0f]) |\n",
-					len(s), len(lk), medDiff, medLo, medHi, avgDiff, avgLo, avgHi)
+				medDiff, medLo, medHi := bootstrapPairedDiffCI(rng, pooledPairs, func(v []float64) float64 { return percentile(v, 50) })
+				avgDiff, avgLo, avgHi := bootstrapPairedDiffCI(rng, pooledPairs, mean)
+				fmt.Printf("| **pooled** | %d | %+.0f ms ([%+.0f, %+.0f]) | %+.0f ms ([%+.0f, %+.0f]) |\n",
+					len(pooledPairs), medDiff, medLo, medHi, avgDiff, avgLo, avgHi)
 			}
 		}
 	}
@@ -377,20 +356,93 @@ func mean(values []float64) float64 {
 	return sum / float64(len(values))
 }
 
-// bootstrapDiffCI returns the point estimate and 95% bootstrap percentile CI for stat(b) - stat(a).
-func bootstrapDiffCI(rng *rand.Rand, a, b []float64, stat func([]float64) float64) (diff, lo, hi float64) {
-	diff = stat(b) - stat(a)
+type ttfaPair struct {
+	stream  float64
+	livekit float64
+}
+
+// matchVoicePairs pairs successful non-warmup Stream and LiveKit voice calls by (region, index)
+// in deterministic sorted order.
+func matchVoicePairs(recs []VoiceRecord) ([]string, map[string][]ttfaPair, []ttfaPair) {
+	type pairKey struct {
+		region string
+		index  int
+	}
+	type slot struct {
+		hasStream  bool
+		hasLiveKit bool
+		pair       ttfaPair
+	}
+	slots := map[pairKey]*slot{}
+	for _, r := range recs {
+		if r.Warmup || r.Error != "" {
+			continue
+		}
+		k := pairKey{region: r.Region, index: r.Index}
+		s := slots[k]
+		if s == nil {
+			s = &slot{}
+			slots[k] = s
+		}
+		switch r.Framework {
+		case "stream":
+			s.hasStream = true
+			s.pair.stream = r.TTFAMs
+		case "livekit":
+			s.hasLiveKit = true
+			s.pair.livekit = r.TTFAMs
+		}
+	}
+
+	var keys []pairKey
+	for k, s := range slots {
+		if s.hasStream && s.hasLiveKit {
+			keys = append(keys, k)
+		}
+	}
+	slices.SortFunc(keys, func(a, b pairKey) int {
+		if c := strings.Compare(regionRank(a.region), regionRank(b.region)); c != 0 {
+			return c
+		}
+		return a.index - b.index
+	})
+
+	regionSet := map[string]bool{}
+	var regions []string
+	byRegion := map[string][]ttfaPair{}
+	var pooled []ttfaPair
+	for _, k := range keys {
+		p := slots[k].pair
+		if !regionSet[k.region] {
+			regionSet[k.region] = true
+			regions = append(regions, k.region)
+		}
+		byRegion[k.region] = append(byRegion[k.region], p)
+		pooled = append(pooled, p)
+	}
+	return regions, byRegion, pooled
+}
+
+// bootstrapPairedDiffCI returns the point estimate and 95% paired bootstrap percentile CI
+// for stat(livekit) - stat(stream), resampling matched pairs together.
+func bootstrapPairedDiffCI(rng *rand.Rand, pairs []ttfaPair, stat func([]float64) float64) (diff, lo, hi float64) {
+	n := len(pairs)
+	origA := make([]float64, n)
+	origB := make([]float64, n)
+	for i, p := range pairs {
+		origA[i] = p.stream
+		origB[i] = p.livekit
+	}
+	diff = stat(origB) - stat(origA)
 	const iters = 2000
-	na, nb := len(a), len(b)
-	sa := make([]float64, na)
-	sb := make([]float64, nb)
+	sa := make([]float64, n)
+	sb := make([]float64, n)
 	diffs := make([]float64, iters)
 	for i := 0; i < iters; i++ {
-		for j := 0; j < na; j++ {
-			sa[j] = a[rng.Intn(na)]
-		}
-		for j := 0; j < nb; j++ {
-			sb[j] = b[rng.Intn(nb)]
+		for j := 0; j < n; j++ {
+			idx := rng.Intn(n)
+			sa[j] = pairs[idx].stream
+			sb[j] = pairs[idx].livekit
 		}
 		diffs[i] = stat(sb) - stat(sa)
 	}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"math"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -208,7 +209,8 @@ func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
 		"Setup API p50",
 		"Setup RTC p50",
 		"Max pause p95",
-		"Voice TTFA Difference (LiveKit − Stream, 95% Bootstrap CI)",
+		"Voice TTFA Difference (LiveKit − Stream, 95% Paired Bootstrap CI)",
+		"| Scope | Paired N |",
 		"RTC Connection Setup (Independent Interleaved Join + Subscribe Trials)",
 		"Local decode",
 		"Est. 1-way net avg",
@@ -219,5 +221,51 @@ func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("report output missing %q:\n%s", want, out)
 		}
+	}
+}
+
+func TestBootstrapPairedDiffCI(t *testing.T) {
+	// Constant per-call offset (+250 ms) must produce zero CI width when pairs are resampled together.
+	pairs := []ttfaPair{
+		{stream: 1000, livekit: 1250},
+		{stream: 1500, livekit: 1750},
+		{stream: 2200, livekit: 2450},
+		{stream: 3100, livekit: 3350},
+	}
+	rng := rand.New(rand.NewSource(42))
+	medDiff, medLo, medHi := bootstrapPairedDiffCI(rng, pairs, func(v []float64) float64 { return percentile(v, 50) })
+	if medDiff != 250 || medLo != 250 || medHi != 250 {
+		t.Errorf("median paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", medDiff, medLo, medHi)
+	}
+	avgDiff, avgLo, avgHi := bootstrapPairedDiffCI(rng, pairs, mean)
+	if avgDiff != 250 || avgLo != 250 || avgHi != 250 {
+		t.Errorf("mean paired bootstrap: got diff=%v [%v, %v], want 250 [250, 250]", avgDiff, avgLo, avgHi)
+	}
+
+	recs := []VoiceRecord{
+		{Region: "europe-west4", Framework: "stream", Index: 2, TTFAMs: 1400},
+		{Region: "europe-west4", Framework: "livekit", Index: 2, TTFAMs: 1600},
+		{Region: "us-east4", Framework: "stream", Index: 0, Warmup: true, TTFAMs: 900},
+		{Region: "us-east4", Framework: "livekit", Index: 0, Warmup: true, TTFAMs: 950},
+		{Region: "us-east4", Framework: "stream", Index: 1, TTFAMs: 1100},
+		{Region: "us-east4", Framework: "livekit", Index: 1, Error: "timeout", TTFAMs: 0},
+		{Region: "us-east4", Framework: "stream", Index: 3, TTFAMs: 1300},
+		{Region: "us-east4", Framework: "stream", Index: 2, TTFAMs: 1200},
+		{Region: "us-east4", Framework: "livekit", Index: 2, TTFAMs: 1500},
+		{Region: "us-east4", Framework: "stream", Index: 10, TTFAMs: 1050},
+		{Region: "us-east4", Framework: "livekit", Index: 10, TTFAMs: 1250},
+	}
+	regions, byRegion, pooled := matchVoicePairs(recs)
+	if len(regions) != 2 || regions[0] != "us-east4" || regions[1] != "europe-west4" {
+		t.Fatalf("unexpected regions order: %v", regions)
+	}
+	if len(byRegion["us-east4"]) != 2 || byRegion["us-east4"][0].stream != 1200 || byRegion["us-east4"][1].stream != 1050 {
+		t.Errorf("unexpected us-east4 pairs: %+v", byRegion["us-east4"])
+	}
+	if len(byRegion["europe-west4"]) != 1 || byRegion["europe-west4"][0] != (ttfaPair{stream: 1400, livekit: 1600}) {
+		t.Errorf("unexpected europe-west4 pairs: %+v", byRegion["europe-west4"])
+	}
+	if len(pooled) != 3 {
+		t.Errorf("expected 3 pooled pairs, got %d (%+v)", len(pooled), pooled)
 	}
 }

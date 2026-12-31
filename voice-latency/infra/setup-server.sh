@@ -97,9 +97,11 @@ chmod 600 agents/stream/router.env
 
 (cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose --env-file router.env up -d --build)
 until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
-STREAM_ROUTER_AUTH="${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}" \
-STREAM_ROUTER_API_KEY="${STREAM_ROUTER_API_KEY:-}" \
-STREAM_ROUTER_API_SECRET="${STREAM_ROUTER_API_SECRET:-}" \
+STREAM_API_KEY=$(printf '%q' "$STREAM_API_KEY") \
+STREAM_API_SECRET=$(printf '%q' "$STREAM_API_SECRET") \
+STREAM_ROUTER_AUTH=$(printf '%q' "${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}") \
+STREAM_ROUTER_API_KEY=$(printf '%q' "${STREAM_ROUTER_API_KEY:-}") \
+STREAM_ROUTER_API_SECRET=$(printf '%q' "${STREAM_ROUTER_API_SECRET:-}") \
 ./bin/voicebench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
 
 if [ "$only" != "stream" ]; then
