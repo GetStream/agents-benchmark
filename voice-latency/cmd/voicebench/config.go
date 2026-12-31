@@ -12,13 +12,19 @@ import (
 // Config mirrors config.yaml: one shared spec for both vendors.
 type Config struct {
 	Pipeline struct {
-		STT             string  `yaml:"stt"`
-		LLM             string  `yaml:"llm"`
-		TTS             string  `yaml:"tts"`
-		Voice           string  `yaml:"voice"`
-		Temperature     float64 `yaml:"temperature"`
-		MaxTokens       int     `yaml:"max_tokens"`
-		ReasoningEffort string  `yaml:"reasoning_effort"`
+		STT                    string   `yaml:"stt"`
+		LLM                    string   `yaml:"llm"`
+		TTS                    string   `yaml:"tts"`
+		Voice                  string   `yaml:"voice"`
+		Temperature            *float64 `yaml:"temperature"`
+		MaxTokens              int      `yaml:"max_tokens"`
+		ReasoningEffort        string   `yaml:"reasoning_effort"`
+		EagerEOTThreshold      float64  `yaml:"eager_eot_threshold"`
+		MinEndpointingDelayMs  int      `yaml:"min_endpointing_delay_ms"`
+		PreemptiveGeneration   bool     `yaml:"preemptive_generation"`
+		TTSBufferCharThreshold int      `yaml:"tts_buffer_char_threshold"`
+		TTSMaxBufferDelayMs    int      `yaml:"tts_max_buffer_delay_ms"`
+		OpenAIAPI              string   `yaml:"openai_api"`
 	} `yaml:"pipeline"`
 	Ports struct {
 		Stream int `yaml:"stream"`
@@ -40,6 +46,8 @@ type Config struct {
 		Warmup             int     `yaml:"warmup"`
 		ProbeIntervalMs    int     `yaml:"probe_interval_ms"`
 		ProbeTimeoutMs     int     `yaml:"probe_timeout_ms"`
+		JoinTrials         int     `yaml:"join_trials"`
+		JoinWarmup         int     `yaml:"join_warmup"`
 		AudioPulseMs       int     `yaml:"audio_pulse_ms"`
 		AudioThreshold     float64 `yaml:"audio_threshold"`
 		VideoFPS           int     `yaml:"video_fps"`

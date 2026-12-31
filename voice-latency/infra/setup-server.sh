@@ -32,7 +32,7 @@ for var in "${req_vars[@]}"; do
   fi
 done
 
-va_commit="${VA_COMMIT:-a310684db72da714c86b7274db781df03d410ed4}"
+va_commit="${VA_COMMIT:-f6ffe36cfedd0ad7605ae70166e26459ea2b5315}"
 ssh-keygen -R "$SERVER_IP" >/dev/null 2>&1 || true
 ssh_opts=(-o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30)
 remote() { ssh "${ssh_opts[@]}" "bench@$SERVER_IP" "$@"; }
@@ -87,13 +87,53 @@ ROUTER_DEV_KEK=\$kek
 ROUTER_PUBLIC_URL=http://$SERVER_IP:8080
 ROUTER_LOG_LEVEL=info
 ENV
+# Forward optional production flow-control and auth env vars when provided.
+$(for var in GEMMA_BASE_URL GEMMA_API_KEY BASETEN_API_KEY ROUTER_SPECULATIVE_REPLIES ROUTER_UNIFIED_REPLIES ROUTER_FLOW_JUDGE ROUTER_CHORUS_ASR_URL ROUTER_CHORUS_ASR_API_KEY ROUTER_FLOOR_CONTROL_DEFAULT ROUTER_AUTH_MODE ROUTER_DEVELOPMENT ROUTER_LIMITS_MODE; do
+  if [ -n "${!var:-}" ]; then
+    printf 'echo %q >> agents/stream/router.env\n' "$var=${!var}"
+  fi
+done)
 chmod 600 agents/stream/router.env
 
 (cd agents/stream && ROUTER_SRC=/home/bench/vision-agents/acceleration docker compose up -d --build)
 until curl -s -o /dev/null http://127.0.0.1:8080/health; do sleep 2; done
+STREAM_ROUTER_AUTH="${STREAM_ROUTER_AUTH:-${ROUTER_AUTH_MODE:-}}" \
+STREAM_ROUTER_API_KEY="${STREAM_ROUTER_API_KEY:-}" \
+STREAM_ROUTER_API_SECRET="${STREAM_ROUTER_API_SECRET:-}" \
 ./bin/voicebench stream-setup -router http://127.0.0.1:8080 -agent agents/stream/agent
 
 if [ "$only" != "stream" ]; then
+  # Read shared pipeline settings and low-latency tuning directly from config.yaml.
+  lk_pipeline_env="\$(python3 - <<'PY'
+import re, pathlib
+text = pathlib.Path("config.yaml").read_text(encoding="utf-8")
+m = re.search(r"(?ms)^pipeline:\n((?:  .*\n|\s*#.*\n|\s*\n)*)", text)
+vals = {}
+if m:
+    for line in m.group(1).splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        vals[k.strip()] = v.strip().strip("'\"")
+def get(k, d=""):
+    return vals.get(k, d)
+min_delay_s = float(get("min_endpointing_delay_ms", "0")) / 1000.0
+print(f"VOICEBENCH_STT={get('stt', 'deepgram/flux-general-en')}")
+print(f"VOICEBENCH_LLM={get('llm', 'openai/gpt-6-luna')}")
+print(f"VOICEBENCH_TTS={get('tts', 'inworld/inworld-tts-2-flash')}")
+print(f"VOICEBENCH_VOICE={get('voice', 'Ashley')}")
+print(f"VOICEBENCH_TEMPERATURE={get('temperature', '0')}")
+print(f"VOICEBENCH_MAX_TOKENS={get('max_tokens', '256')}")
+print(f"VOICEBENCH_REASONING_EFFORT={get('reasoning_effort', 'none')}")
+print(f"VOICEBENCH_OPENAI_API={get('openai_api', 'responses')}")
+print(f"VOICEBENCH_EAGER_EOT_THRESHOLD={get('eager_eot_threshold', '0.4')}")
+print(f"VOICEBENCH_MIN_ENDPOINTING_DELAY={min_delay_s}")
+print(f"VOICEBENCH_PREEMPTIVE_GENERATION={get('preemptive_generation', 'true')}")
+print(f"VOICEBENCH_TTS_BUFFER_CHARS={get('tts_buffer_char_threshold', '60')}")
+print(f"VOICEBENCH_TTS_MAX_DELAY_MS={get('tts_max_buffer_delay_ms', '500')}")
+PY
+)"
   cat > agents/livekit/.env <<ENV
 LIVEKIT_URL=${LIVEKIT_URL:-}
 LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
@@ -101,11 +141,7 @@ LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
 OPENAI_API_KEY=$OPENAI_API_KEY
 DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
 INWORLD_API_KEY=$INWORLD_API_KEY
-VOICEBENCH_STT=deepgram/flux-general-en
-VOICEBENCH_LLM=openai/gpt-6-luna
-VOICEBENCH_TTS=inworld/inworld-tts-2-flash
-VOICEBENCH_VOICE=Ashley
-VOICEBENCH_MAX_TOKENS=256
+\$lk_pipeline_env
 VOICEBENCH_AGENT_NAME=kitebase-voice
 ENV
   chmod 600 agents/livekit/.env

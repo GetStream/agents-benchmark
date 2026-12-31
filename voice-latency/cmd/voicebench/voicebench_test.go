@@ -1,10 +1,25 @@
 package main
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestVP8EmbeddedKeyframesDecodeToDistinctLuma(t *testing.T) {
+	if len(vp8DarkFrame) < 12000 {
+		t.Errorf("expected realistic multi-packet dark VP8 frame >= 12000 bytes, got %d", len(vp8DarkFrame))
+	}
+	if len(vp8BrightFrame) < 12000 {
+		t.Errorf("expected realistic multi-packet bright VP8 frame >= 12000 bytes, got %d", len(vp8BrightFrame))
+	}
 	r := newVP8Reassembler()
 	dark, err := r.decodeLuma(vp8DarkFrame)
 	if err != nil {
@@ -14,11 +29,11 @@ func TestVP8EmbeddedKeyframesDecodeToDistinctLuma(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode bright keyframe: %v", err)
 	}
-	if dark >= 128 {
-		t.Errorf("expected dark luma < 128, got %d", dark)
+	if dark >= 64 {
+		t.Errorf("expected dark mean luma < 64, got %d", dark)
 	}
-	if bright < 128 {
-		t.Errorf("expected bright luma >= 128, got %d", bright)
+	if bright <= 192 {
+		t.Errorf("expected bright mean luma > 192, got %d", bright)
 	}
 }
 
@@ -55,5 +70,150 @@ func TestQuestionPassedSpokenVariants(t *testing.T) {
 	q4.Expect.MustContain = []string{"2 GB"}
 	if !q4.passed("On the business plan, the maximum file upload size is two gigabytes.") {
 		t.Error("expected spoken 'two gigabytes' to match '2 GB'")
+	}
+}
+
+func TestPercentileLinearInterpolation(t *testing.T) {
+	// Even N=16 matches the europe-west4 Stream distribution where sorted[7]=1518.9 and sorted[8]=1897.9.
+	vals := []float64{
+		1237, 1357, 1359, 1398, 1418, 1437, 1498, 1518.9,
+		1897.9, 2138, 2738, 3078, 3439, 3618, 3677, 4598,
+	}
+	gotP50 := percentile(vals, 50)
+	wantP50 := (1518.9 + 1897.9) / 2.0
+	if math.Abs(gotP50-wantP50) > 1e-6 {
+		t.Errorf("p50 = %.4f, want %.4f", gotP50, wantP50)
+	}
+	gotP95 := percentile(vals, 95)
+	// pos = 0.95 * 15 = 14.25 -> 3677 + 0.25*(4598 - 3677) = 3907.25
+	wantP95 := 3677 + 0.25*(4598-3677)
+	if math.Abs(gotP95-wantP95) > 1e-6 {
+		t.Errorf("p95 = %.4f, want %.4f", gotP95, wantP95)
+	}
+	if !math.IsNaN(percentile(nil, 50)) {
+		t.Errorf("expected NaN for empty input")
+	}
+	if got := percentile([]float64{42}, 95); got != 42 {
+		t.Errorf("singleton p95 = %v, want 42", got)
+	}
+}
+
+func TestRound1(t *testing.T) {
+	cases := []struct{ in, want float64 }{
+		{0, 0},
+		{1.24, 1.2},
+		{1.26, 1.3},
+		{-1.26, -1.3},
+		{-0.04, 0},
+	}
+	for _, tc := range cases {
+		if got := round1(tc.in); got != tc.want {
+			t.Errorf("round1(%v) = %v, want %v", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestVideoInboundSetDecodeEnabled(t *testing.T) {
+	v := newVideoInbound()
+	defer v.Close()
+	if !v.decodeEnabled.Load() {
+		t.Fatal("expected decodeEnabled to default to true")
+	}
+	v.SetDecodeEnabled(false)
+	if v.decodeEnabled.Load() {
+		t.Fatal("expected decodeEnabled to be false after SetDecodeEnabled(false)")
+	}
+	v.SetDecodeEnabled(true)
+	if !v.decodeEnabled.Load() {
+		t.Fatal("expected decodeEnabled to be true after SetDecodeEnabled(true)")
+	}
+}
+
+func TestOpusSpeakerWritePCMWithHookFiresAfterEncodeOnPull(t *testing.T) {
+	s := newOpusSpeaker()
+	defer s.Close()
+	pulse := toneSamples(frameSamples, 1000, 14000)
+
+	var hookedAt time.Time
+	beforeWrite := time.Now()
+	if err := s.WritePCMWithHook(pulse, func(at time.Time) { hookedAt = at }); err != nil {
+		t.Fatalf("WritePCMWithHook: %v", err)
+	}
+	if !hookedAt.IsZero() {
+		t.Fatalf("hook fired during enqueue before NextSample pulled the packet")
+	}
+	afterWrite := time.Now()
+	if _, err := s.NextSample(context.Background()); err != nil {
+		t.Fatalf("NextSample: %v", err)
+	}
+	if hookedAt.IsZero() {
+		t.Fatal("expected hook to fire when NextSample pulled the packet")
+	}
+	if hookedAt.Before(beforeWrite) || hookedAt.Before(afterWrite) {
+		t.Errorf("expected hook timestamp >= enqueue completion (%v), got %v", afterWrite, hookedAt)
+	}
+}
+
+func TestReportRendersNewSchemaAndLegacySchema(t *testing.T) {
+	dir := t.TempDir()
+	// Write a minimal synthetic report directory with new schema (setup split, join trials, local_decode_ms, both vendors).
+	writeLines := func(name string, rows []any) {
+		t.Helper()
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		for _, r := range rows {
+			if err := enc.Encode(r); err != nil {
+				t.Fatalf("encode %s: %v", name, err)
+			}
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), buf.Bytes(), 0o644); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+	writeLines("voice-us-east4.jsonl", []any{
+		VoiceRecord{Region: "us-east4", Framework: "stream", Index: 0, QuestionID: "k01", SetupMs: 500, SetupAPIMs: 200, SetupRTCMs: 300, TTFAMs: 1200, TotalMs: 5000, MaxGapMs: 300, Passed: true},
+		VoiceRecord{Region: "us-east4", Framework: "stream", Index: 1, QuestionID: "k02", SetupMs: 520, SetupAPIMs: 210, SetupRTCMs: 310, TTFAMs: 1400, TotalMs: 5200, MaxGapMs: 350, Passed: true},
+		VoiceRecord{Region: "us-east4", Framework: "livekit", Index: 0, QuestionID: "k01", SetupMs: 450, SetupAPIMs: 0, SetupRTCMs: 450, TTFAMs: 1500, TotalMs: 5500, MaxGapMs: 320, Passed: true},
+		VoiceRecord{Region: "us-east4", Framework: "livekit", Index: 1, QuestionID: "k02", SetupMs: 470, SetupAPIMs: 0, SetupRTCMs: 470, TTFAMs: 1600, TotalMs: 5600, MaxGapMs: 340, Passed: true},
+	})
+	writeLines("rtc-us-east4.jsonl", []any{
+		RTCRecord{Region: "us-east4", Framework: "stream", Media: "join", Index: 0, JoinMs: 220, SubscribeMs: 50, JoinSubscribeMs: 270, ICERTTMs: 1.5},
+		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "join", Index: 0, JoinMs: 300, SubscribeMs: 60, JoinSubscribeMs: 360, ICERTTMs: 2.0},
+		RTCRecord{Region: "us-east4", Framework: "stream", Media: "audio", Index: 0, RoundTripMs: 2.5, LocalDecodeMs: 0.4, NetRTTEstMs: 2.1, OneWayNetEstMs: 1.0, ICERTTMs: 1.5},
+		RTCRecord{Region: "us-east4", Framework: "livekit", Media: "audio", Index: 0, RoundTripMs: 2.8, LocalDecodeMs: 0.4, NetRTTEstMs: 2.4, OneWayNetEstMs: 1.2, ICERTTMs: 2.0},
+	})
+
+	capture := func() string {
+		t.Helper()
+		old := os.Stdout
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.Stdout = w
+		err = report([]string{"-dir", dir})
+		w.Close()
+		os.Stdout = old
+		if err != nil {
+			t.Fatalf("report: %v", err)
+		}
+		out, _ := io.ReadAll(r)
+		return string(out)
+	}
+
+	out := capture()
+	for _, want := range []string{
+		"Setup API p50",
+		"Setup RTC p50",
+		"Max pause p95",
+		"Voice TTFA Difference (LiveKit − Stream, 95% Bootstrap CI)",
+		"RTC Connection Setup (Independent Interleaved Join + Subscribe Trials)",
+		"Local decode",
+		"Est. 1-way net avg",
+		"0 ms", // SetupAPIMs == 0 for LiveKit should render "0 ms", not "n/a"
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("report output missing %q:\n%s", want, out)
+		}
 	}
 }

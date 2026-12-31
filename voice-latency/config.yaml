@@ -10,14 +10,21 @@ pipeline:
   temperature: 0
   max_tokens: 256
   reasoning_effort: none
+  # Production low-latency tuning knobs (LiveKit worker reads these via setup-server.sh).
+  eager_eot_threshold: 0.4
+  min_endpointing_delay_ms: 0
+  preemptive_generation: true
+  tts_buffer_char_threshold: 60
+  tts_max_buffer_delay_ms: 500
+  openai_api: responses
 
 ports:
   stream: 8080
 
 voice:
   # Per vendor per region: the first `warmup` calls are recorded but excluded from stats.
-  # 18 calls = 2 warmup + 16 measured (2 full passes over the 8 knowledge questions).
-  calls: 18
+  # 42 calls = 2 warmup + 40 measured (5 full passes over the 8 knowledge questions).
+  calls: 42
   warmup: 2
   categories: [knowledge]
   # Timeouts and acoustic detection thresholds (16-bit PCM @ 48 kHz mono).
@@ -39,6 +46,9 @@ rtc:
   warmup: 5
   probe_interval_ms: 500
   probe_timeout_ms: 3000
+  # Independent interleaved RTC join+subscribe trials per vendor per region.
+  join_trials: 12
+  join_warmup: 2
   # Audio pulse: 40 ms 1000 Hz tone burst above silence.
   audio_pulse_ms: 40
   audio_threshold: 1500

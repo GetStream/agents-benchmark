@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	webrtcaudio "github.com/GetStream/getstream-go-webrtc/audio"
@@ -290,7 +292,8 @@ func (i *opusInbound) Close() error {
 
 // videoInbound reads RTP packets from a remote VP8 track and emits decoded videoFrames.
 type videoInbound struct {
-	recv chan videoFrame
+	recv          chan videoFrame
+	decodeEnabled atomic.Bool
 
 	mu     sync.Mutex
 	stops  []chan struct{}
@@ -298,7 +301,15 @@ type videoInbound struct {
 }
 
 func newVideoInbound() *videoInbound {
-	return &videoInbound{recv: make(chan videoFrame, 64)}
+	v := &videoInbound{recv: make(chan videoFrame, 64)}
+	v.decodeEnabled.Store(true)
+	return v
+}
+
+// SetDecodeEnabled toggles VP8 frame reassembly/decoding while continuing to drain RTP
+// packets so audio probes do not contend with pure-Go VP8 decoding on the receiver.
+func (v *videoInbound) SetDecodeEnabled(enabled bool) {
+	v.decodeEnabled.Store(enabled)
 }
 
 func (v *videoInbound) Attach(track *webrtc.TrackRemote) {
@@ -325,6 +336,9 @@ func (v *videoInbound) Attach(track *webrtc.TrackRemote) {
 					return
 				}
 				return
+			}
+			if !v.decodeEnabled.Load() {
+				continue
 			}
 			if frame, ok := reasm.push(pkt); ok {
 				v.mu.Lock()
@@ -428,8 +442,74 @@ func (v *videoSource) Close() error {
 type voicePeer interface {
 	WaitForAgent(ctx context.Context) error
 	SendPCM(pcm []int16) error
+	SendPCMWithHook(pcm []int16, onSend func(time.Time)) error
 	RecvAudio() <-chan audioFrame
 	Dropped() int
 	Stats() rtcStats
 	Close() error
+}
+
+// measureLocalOpusDecodeMs calibrates the median local Opus decode time for one 20 ms frame
+// on the current host so one-way network latency estimates can subtract receiver decode time.
+func measureLocalOpusDecodeMs(pulse []int16) float64 {
+	if len(pulse) == 0 {
+		return 0
+	}
+	speaker := newOpusSpeaker()
+	defer speaker.Close()
+	pkts, err := speaker.EncodePackets(pulse)
+	if err != nil || len(pkts) == 0 {
+		return 0
+	}
+	dec, err := opus.NewDecoder(opus.Config{SampleRate: sampleRate, FrameDuration: opusFrameDuration})
+	if err != nil {
+		return 0
+	}
+	const warmup, trials = 5, 20
+	samples := make([]float64, 0, trials)
+	for i := 0; i < warmup+trials; i++ {
+		t0 := time.Now()
+		if _, err := dec.Decode(pkts[0]); err != nil {
+			return 0
+		}
+		if i >= warmup {
+			samples = append(samples, msSince(t0))
+		}
+	}
+	slices.Sort(samples)
+	return medianSorted(samples)
+}
+
+// measureLocalVP8DecodeMs calibrates the median local VP8 keyframe decode time on the current
+// host using the exact embedded dark/bright frames sent during RTC video probes.
+func measureLocalVP8DecodeMs() float64 {
+	r := newVP8Reassembler()
+	const warmup, trials = 5, 20
+	samples := make([]float64, 0, trials)
+	for i := 0; i < warmup+trials; i++ {
+		frame := vp8DarkFrame
+		if i%2 == 1 {
+			frame = vp8BrightFrame
+		}
+		t0 := time.Now()
+		if _, err := r.decodeLuma(frame); err != nil {
+			return 0
+		}
+		if i >= warmup {
+			samples = append(samples, msSince(t0))
+		}
+	}
+	slices.Sort(samples)
+	return medianSorted(samples)
+}
+
+func medianSorted(sorted []float64) float64 {
+	n := len(sorted)
+	if n == 0 {
+		return 0
+	}
+	if n%2 == 1 {
+		return sorted[n/2]
+	}
+	return (sorted[n/2-1] + sorted[n/2]) / 2.0
 }

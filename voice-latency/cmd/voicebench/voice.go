@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,6 +23,8 @@ type VoiceRecord struct {
 	Category        string  `json:"category"`
 	ClipMs          float64 `json:"clip_ms"`
 	SetupMs         float64 `json:"setup_ms"`
+	SetupAPIMs      float64 `json:"setup_api_ms,omitempty"`
+	SetupRTCMs      float64 `json:"setup_rtc_ms,omitempty"`
 	TTFAMs          float64 `json:"ttfa_ms"`
 	ReplyDurationMs float64 `json:"reply_duration_ms"`
 	TotalMs         float64 `json:"total_ms"`
@@ -40,10 +43,12 @@ func runVoice(args []string) error {
 	qPath := flags.String("questions", "../shared/questions.yaml", "shared/questions.yaml")
 	audioDir := flags.String("audio", "audio", "directory of pre-synthesized 48 kHz WAV clips")
 	host := flags.String("host", "127.0.0.1", "server VM IP hosting Stream router")
+	routerURLFlag := flags.String("router-url", "", "optional full Stream router URL (overrides -host and config port)")
 	region := flags.String("region", "local", "client region label")
 	only := flags.String("only", "", "comma-separated subset of frameworks: stream,livekit")
 	callsFlag := flags.Int("calls", 0, "override voice.calls from config.yaml")
 	warmupFlag := flags.Int("warmup", -1, "override voice.warmup from config.yaml")
+	indexFlag := flags.Int("index", -1, "run a single call index for cross-binary interleaving")
 	outPath := flags.String("out", "voice.jsonl", "output JSONL file")
 	appendOut := flags.Bool("append", false, "append to output JSONL file instead of truncating")
 	_ = flags.Parse(args)
@@ -82,7 +87,10 @@ func runVoice(args []string) error {
 		}
 	}
 
-	routerURL := fmt.Sprintf("http://%s:%d", *host, cfg.Ports.Stream)
+	routerURL := *routerURLFlag
+	if routerURL == "" {
+		routerURL = fmt.Sprintf("http://%s:%d", *host, cfg.Ports.Stream)
+	}
 	deepgramKey := os.Getenv("DEEPGRAM_API_KEY")
 
 	if err := os.MkdirAll(filepath.Dir(*outPath), 0o755); err != nil && filepath.Dir(*outPath) != "." {
@@ -100,7 +108,11 @@ func runVoice(args []string) error {
 	enc := json.NewEncoder(outFile)
 
 	// Interleave frameworks in alternating order so both share any provider latency drift.
-	for i := 0; i < cfg.Voice.Calls; i++ {
+	startIdx, endIdx := 0, cfg.Voice.Calls
+	if *indexFlag >= 0 {
+		startIdx, endIdx = *indexFlag, *indexFlag+1
+	}
+	for i := startIdx; i < endIdx; i++ {
 		q := questions[i%len(questions)]
 		clip := clips[q.ID]
 		warmup := i < cfg.Voice.Warmup
@@ -154,18 +166,20 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 
 	joinCtx, joinCancel := context.WithTimeout(context.Background(), joinTimeout)
 	var peer voicePeer
-	var setupMs float64
+	var setupMs, setupAPIMs, setupRTCMs float64
 	var err error
 	switch fw {
 	case "stream":
-		peer, setupMs, err = openStreamVoiceSession(joinCtx, routerURL, cfg, index)
+		peer, setupMs, setupAPIMs, setupRTCMs, err = openStreamVoiceSession(joinCtx, routerURL, cfg, index)
 	case "livekit":
-		peer, setupMs, err = openLiveKitVoiceSession(joinCtx, index)
+		peer, setupMs, setupAPIMs, setupRTCMs, err = openLiveKitVoiceSession(joinCtx, index)
 	default:
 		err = fmt.Errorf("unknown framework %q", fw)
 	}
 	joinCancel()
 	rec.SetupMs = round1(setupMs)
+	rec.SetupAPIMs = round1(setupAPIMs)
+	rec.SetupRTCMs = round1(setupRTCMs)
 	if err != nil {
 		rec.Error = err.Error()
 		return rec
@@ -188,20 +202,41 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 	}
 
 	// 2. Stream the pre-recorded caller question clip at real-time 20 ms pacing.
+	// Timestamp the final frame with SendPCMWithHook so both vendors measure speechEndedAt
+	// right after Opus encoding when the frame leaves for WebRTC (zero queue skew).
+	speechEndCh := make(chan time.Time, 1)
 	for off := 0; off < len(clip); off += frameSamples {
 		<-ticker.C
 		end := min(off+frameSamples, len(clip))
+		isLast := end >= len(clip)
 		chunk := make([]int16, frameSamples)
 		copy(chunk, clip[off:end])
-		if err := peer.SendPCM(chunk); err != nil {
-			rec.Error = fmt.Sprintf("speech send: %v", err)
-			return rec
+		if isLast {
+			if err := peer.SendPCMWithHook(chunk, func(t time.Time) {
+				select {
+				case speechEndCh <- t:
+				default:
+				}
+			}); err != nil {
+				rec.Error = fmt.Sprintf("speech send: %v", err)
+				return rec
+			}
+		} else {
+			if err := peer.SendPCM(chunk); err != nil {
+				rec.Error = fmt.Sprintf("speech send: %v", err)
+				return rec
+			}
 		}
 		drainAudio(peer.RecvAudio())
 	}
 
-	// Exact moment user finished speaking (last frame of spoken clip handed to WebRTC).
-	speechEndedAt := time.Now()
+	// Exact moment the last spoken frame was encoded and pulled for WebRTC transmission.
+	var speechEndedAt time.Time
+	select {
+	case speechEndedAt = <-speechEndCh:
+	case <-time.After(500 * time.Millisecond):
+		speechEndedAt = time.Now()
+	}
 
 	// 3. Keep sending silence while listening for agent's spoken reply.
 	onsetNeeded := max(cfg.Voice.OnsetFrames, 1)
@@ -213,6 +248,7 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 	var (
 		consecutiveLoud int
 		firstCandidate  time.Time
+		onsetFrames     [][]int16
 		startedAt       time.Time
 		lastAudibleAt   time.Time
 		maxGapMs        float64
@@ -237,12 +273,17 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 				if startedAt.IsZero() {
 					if consecutiveLoud == 0 {
 						firstCandidate = fr.ReceivedAt
+						onsetFrames = onsetFrames[:0]
 					}
 					consecutiveLoud++
+					onsetFrames = append(onsetFrames, fr.PCM)
 					if consecutiveLoud >= onsetNeeded {
 						startedAt = firstCandidate
 						lastAudibleAt = fr.ReceivedAt
-						recorded = append(recorded, fr.PCM...)
+						for _, op := range onsetFrames {
+							recorded = append(recorded, op...)
+						}
+						onsetFrames = nil
 					}
 				} else {
 					if gap := msBetween(lastAudibleAt, fr.ReceivedAt); gap > maxGapMs {
@@ -252,6 +293,7 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 				}
 			} else if startedAt.IsZero() {
 				consecutiveLoud = 0
+				onsetFrames = onsetFrames[:0]
 			}
 		}
 
@@ -326,9 +368,9 @@ func drainAudioSlice(ch <-chan audioFrame) []audioFrame {
 	}
 }
 
-func msSince(from time.Time) float64          { return msBetween(from, time.Now()) }
-func msBetween(from, to time.Time) float64    { return float64(to.Sub(from).Microseconds()) / 1000.0 }
-func round1(v float64) float64                { return float64(int64(v*10+0.5)) / 10.0 }
+func msSince(from time.Time) float64       { return msBetween(from, time.Now()) }
+func msBetween(from, to time.Time) float64 { return float64(to.Sub(from).Microseconds()) / 1000.0 }
+func round1(v float64) float64             { return math.Round(v*10) / 10.0 }
 
 func truncate(s string, n int) string {
 	if len(s) <= n {

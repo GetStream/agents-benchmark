@@ -90,11 +90,21 @@ func (r *vp8Reassembler) decodeLuma(frame []byte) (uint8, error) {
 	if len(img.Y) == 0 {
 		return 0, fmt.Errorf("empty Y plane")
 	}
-	cx := img.Rect.Dx() / 2
-	cy := img.Rect.Dy() / 2
-	idx := cy*img.YStride + cx
-	if idx >= len(img.Y) {
-		idx = 0
+	w, h := img.Rect.Dx(), img.Rect.Dy()
+	var sum uint64
+	var count uint64
+	for y := 0; y < h; y += 16 {
+		row := y * img.YStride
+		for x := 0; x < w; x += 16 {
+			idx := row + x
+			if idx < len(img.Y) {
+				sum += uint64(img.Y[idx])
+				count++
+			}
+		}
 	}
-	return img.Y[idx], nil
+	if count == 0 {
+		return 0, fmt.Errorf("empty Y sample grid")
+	}
+	return uint8(sum / count), nil
 }

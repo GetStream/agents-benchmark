@@ -61,13 +61,40 @@ chmod 600 "$client_env"
 cat > "$client_env" <<ENV
 STREAM_API_KEY=$STREAM_API_KEY
 STREAM_API_SECRET=$STREAM_API_SECRET
+STREAM_ROUTER_URL=${STREAM_ROUTER_URL:-}
+STREAM_ROUTER_API_KEY=${STREAM_ROUTER_API_KEY:-}
+STREAM_ROUTER_API_SECRET=${STREAM_ROUTER_API_SECRET:-}
+STREAM_ROUTER_AUTH=${STREAM_ROUTER_AUTH:-}
 LIVEKIT_URL=${LIVEKIT_URL:-}
 LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-}
 LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-}
 DEEPGRAM_API_KEY=$DEEPGRAM_API_KEY
 ENV
 
+yaml_int() {
+  python3 - "$bench/config.yaml" "$1" "$2" "$3" <<'PY'
+import re, sys, pathlib
+text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+section, key, default = sys.argv[2], sys.argv[3], sys.argv[4]
+m = re.search(rf"(?ms)^{re.escape(section)}:\n((?:  .*\n|\s*#.*\n|\s*\n)*)", text)
+if m:
+    for line in m.group(1).splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line.startswith(key + ":"):
+            print(line.split(":", 1)[1].strip())
+            sys.exit(0)
+print(default)
+PY
+}
+voice_calls="${VOICE_CALLS:-$(yaml_int voice calls 42)}"
+rtc_join_trials="${RTC_JOIN_TRIALS:-$(yaml_int rtc join_trials 12)}"
+router_url_arg=""
+if [ -n "${STREAM_ROUTER_URL:-}" ]; then
+  router_url_arg="-router-url $STREAM_ROUTER_URL"
+fi
+
 regions="${REGIONS:-us-east4 us-west2 europe-west4}"
+region_idx=0
 for region in $regions; do
   key="$(tr '-' '_' <<<"$region" | tr '[:lower:]' '[:upper:]')"
   name_var="${key}_NAME" zone_var="${key}_ZONE"
@@ -91,15 +118,30 @@ for region in $regions; do
 
   gc ssh "$name" --command "chmod 600 ~/.voicebench.env && chmod +x ~/voicebench-stream ~/voicebench-livekit && rm -f rtc-$region.jsonl voice-$region.jsonl run.log done
     nohup bash -c 'set -a; source ~/.voicebench.env; set +a
-      run_vendors() {
-        local mode=\$1 vendor append=
-        shift
-        for vendor in $vendors; do
-          ./voicebench-\$vendor \$mode -config config.yaml -only \$vendor -region $region \$append -out \$mode-$region.jsonl \"\$@\" || return 1
-          append=-append
+      vendor_list=($vendors)
+      n=\${#vendor_list[@]}
+
+      # 1. RTC media probes (rotate starting vendor per region).
+      for ((j=0; j<n; j++)); do
+        v=\${vendor_list[(($region_idx + j) % n)]}
+        ./voicebench-\$v rtc -config config.yaml -only \$v -region $region -append -out rtc-$region.jsonl || exit 1
+      done
+
+      # 2. Independent interleaved RTC join+subscribe trials across both binaries.
+      for ((i=0; i<$rtc_join_trials; i++)); do
+        for ((j=0; j<n; j++)); do
+          v=\${vendor_list[((i + j) % n)]}
+          ./voicebench-\$v rtc -config config.yaml -only \$v -region $region -join-only -index \$i -append -out rtc-$region.jsonl || exit 1
         done
-      }
-      run_vendors rtc && run_vendors voice -questions questions.yaml -audio audio -host $SERVER_IP
+      done
+
+      # 3. Truly interleaved call-by-call voice TTFA across both binaries.
+      for ((i=0; i<$voice_calls; i++)); do
+        for ((j=0; j<n; j++)); do
+          v=\${vendor_list[((i + j) % n)]}
+          ./voicebench-\$v voice -config config.yaml -questions questions.yaml -audio audio -only \$v -region $region -host $SERVER_IP $router_url_arg -index \$i -append -out voice-$region.jsonl || exit 1
+        done
+      done
       rc=\$?; rm -f ~/.voicebench.env; echo \$rc > done' > run.log 2>&1 &"
 
   until gc ssh "$name" --command "test -f done" 2>/dev/null; do sleep 20; done
@@ -107,6 +149,7 @@ for region in $regions; do
   gc scp "$name:~/run.log" "$out/run-$region.log"
   gc scp "$name:~/rtc-$region.jsonl" "$out/rtc-$region.jsonl"
   gc scp "$name:~/voice-$region.jsonl" "$out/voice-$region.jsonl"
+  region_idx=$((region_idx + 1))
 done
 
 (cd "$bench" && go run ./cmd/voicebench report -dir "$out") > "$out/tables.md"
