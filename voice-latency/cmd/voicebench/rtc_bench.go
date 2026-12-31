@@ -249,14 +249,15 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		interval = 500 * time.Millisecond
 	}
 
-	audioDecodeMs := measureLocalOpusDecodeMs(pulse)
-	videoDecodeMs := measureLocalVP8DecodeMs()
-
-	// Disable receiver VP8 decode during audio probes so pure-Go VP8 decoding cannot
-	// contend with audio timing/codec work (RTP packets continue to be drained).
+	// Disable receiver VP8 decode before calibrating local decode times and running audio
+	// probes so pure-Go VP8 decoding cannot skew calibration or contend with audio timing
+	// (RTP packets continue to be drained).
 	if pair.setVideoDecode != nil {
 		pair.setVideoDecode(false)
 	}
+
+	audioDecodeMs := measureLocalOpusDecodeMs(pulse)
+	videoDecodeMs := measureLocalVP8DecodeMs()
 
 	// --- 1. Audio RTC latency probes ---
 	const (
