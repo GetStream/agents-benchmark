@@ -243,17 +243,24 @@ func TestBootstrapPairedDiffCI(t *testing.T) {
 	}
 
 	recs := []VoiceRecord{
-		{Region: "europe-west4", Framework: "stream", Index: 2, TTFAMs: 1400},
-		{Region: "europe-west4", Framework: "livekit", Index: 2, TTFAMs: 1600},
-		{Region: "us-east4", Framework: "stream", Index: 0, Warmup: true, TTFAMs: 900},
-		{Region: "us-east4", Framework: "livekit", Index: 0, Warmup: true, TTFAMs: 950},
-		{Region: "us-east4", Framework: "stream", Index: 1, TTFAMs: 1100},
-		{Region: "us-east4", Framework: "livekit", Index: 1, Error: "timeout", TTFAMs: 0},
-		{Region: "us-east4", Framework: "stream", Index: 3, TTFAMs: 1300},
-		{Region: "us-east4", Framework: "stream", Index: 2, TTFAMs: 1200},
-		{Region: "us-east4", Framework: "livekit", Index: 2, TTFAMs: 1500},
-		{Region: "us-east4", Framework: "stream", Index: 10, TTFAMs: 1050},
-		{Region: "us-east4", Framework: "livekit", Index: 10, TTFAMs: 1250},
+		{Region: "europe-west4", Framework: "stream", Index: 2, QuestionID: "k03", TTFAMs: 1400},
+		{Region: "europe-west4", Framework: "livekit", Index: 2, QuestionID: "k03", TTFAMs: 1600},
+		{Region: "us-east4", Framework: "stream", Index: 0, QuestionID: "k01", Warmup: true, TTFAMs: 900},
+		{Region: "us-east4", Framework: "livekit", Index: 0, QuestionID: "k01", Warmup: true, TTFAMs: 950},
+		{Region: "us-east4", Framework: "stream", Index: 1, QuestionID: "k02", TTFAMs: 1100},
+		{Region: "us-east4", Framework: "livekit", Index: 1, QuestionID: "k02", Error: "timeout", TTFAMs: 0},
+		{Region: "us-east4", Framework: "stream", Index: 3, QuestionID: "k04", TTFAMs: 1300},
+		{Region: "us-east4", Framework: "stream", Index: 2, QuestionID: "k03", TTFAMs: 1200},
+		{Region: "us-east4", Framework: "livekit", Index: 2, QuestionID: "k03", TTFAMs: 1500},
+		{Region: "us-east4", Framework: "stream", Index: 10, QuestionID: "k03", TTFAMs: 1050},
+		{Region: "us-east4", Framework: "livekit", Index: 10, QuestionID: "k03", TTFAMs: 1250},
+		// Duplicate successful record for the same (region, index, framework) must exclude the slot.
+		{Region: "us-east4", Framework: "stream", Index: 11, QuestionID: "k04", TTFAMs: 1100},
+		{Region: "us-east4", Framework: "stream", Index: 11, QuestionID: "k04", TTFAMs: 1150},
+		{Region: "us-east4", Framework: "livekit", Index: 11, QuestionID: "k04", TTFAMs: 1300},
+		// Mismatched QuestionID at the same (region, index) must exclude the slot.
+		{Region: "us-east4", Framework: "stream", Index: 12, QuestionID: "k05", TTFAMs: 1200},
+		{Region: "us-east4", Framework: "livekit", Index: 12, QuestionID: "k06", TTFAMs: 1400},
 	}
 	regions, byRegion, pooled := matchVoicePairs(recs)
 	if len(regions) != 2 || regions[0] != "us-east4" || regions[1] != "europe-west4" {

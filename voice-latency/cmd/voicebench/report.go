@@ -371,9 +371,11 @@ func matchVoicePairs(recs []VoiceRecord) ([]string, map[string][]ttfaPair, []ttf
 		index  int
 	}
 	type slot struct {
-		hasStream  bool
-		hasLiveKit bool
-		pair       ttfaPair
+		streamCount  int
+		livekitCount int
+		streamQ      string
+		livekitQ     string
+		pair         ttfaPair
 	}
 	slots := map[pairKey]*slot{}
 	for _, r := range recs {
@@ -388,17 +390,19 @@ func matchVoicePairs(recs []VoiceRecord) ([]string, map[string][]ttfaPair, []ttf
 		}
 		switch r.Framework {
 		case "stream":
-			s.hasStream = true
+			s.streamCount++
+			s.streamQ = r.QuestionID
 			s.pair.stream = r.TTFAMs
 		case "livekit":
-			s.hasLiveKit = true
+			s.livekitCount++
+			s.livekitQ = r.QuestionID
 			s.pair.livekit = r.TTFAMs
 		}
 	}
 
 	var keys []pairKey
 	for k, s := range slots {
-		if s.hasStream && s.hasLiveKit {
+		if s.streamCount == 1 && s.livekitCount == 1 && s.streamQ == s.livekitQ {
 			keys = append(keys, k)
 		}
 	}

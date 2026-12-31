@@ -267,6 +267,9 @@ func runOneVoiceCall(fw, routerURL, region string, index int, warmup bool, q Que
 
 		frames := drainAudioSlice(peer.RecvAudio())
 		for _, fr := range frames {
+			if fr.ReceivedAt.Before(speechEndedAt) {
+				continue
+			}
 			loud := frameRMS(fr.PCM) >= cfg.Voice.SpeechThreshold
 			if !startedAt.IsZero() {
 				recorded = append(recorded, fr.PCM...)
