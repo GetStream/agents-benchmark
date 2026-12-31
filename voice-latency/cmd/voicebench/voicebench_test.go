@@ -541,17 +541,22 @@ func TestVideoSourceGOPAndForceKeyFrame(t *testing.T) {
 	if err != nil || sf.Data[0]&1 != 0 || len(sf.Data) != len(vp8DarkFrame) {
 		t.Fatalf("forced keyframe: got err=%v len=%d", err, len(sf.Data))
 	}
-	// SetBright must emit a bright keyframe and fire callback.
-	called := false
-	src.SetBright(true, func(bright bool, _ time.Time) {
-		called = bright
+	// SetBright must emit a bright keyframe, fire callback, and clear SubsequentKeyAfter.
+	var flipAt time.Time
+	src.SetBright(true, func(bright bool, at time.Time) {
+		if bright {
+			flipAt = at
+		}
 	})
 	sb, err := src.NextSample(ctx)
-	if err != nil || !called || sb.Data[0]&1 != 0 || len(sb.Data) != len(vp8BrightFrame) {
-		t.Fatalf("SetBright keyframe: err=%v called=%v len=%d", err, called, len(sb.Data))
+	if err != nil || flipAt.IsZero() || sb.Data[0]&1 != 0 || len(sb.Data) != len(vp8BrightFrame) {
+		t.Fatalf("SetBright keyframe: err=%v flipAt=%v len=%d", err, flipAt, len(sb.Data))
 	}
-	// 30 P-frames followed by a periodic bright keyframe.
-	for i := 0; i < 30; i++ {
+	if sub := src.SubsequentKeyAfter(flipAt); !sub.IsZero() {
+		t.Fatalf("expected no subsequent keyframe immediately after flip, got %v", sub)
+	}
+	// 120 P-frames (4 s idle GOP at 30 fps) followed by a periodic bright keyframe.
+	for i := 0; i < 120; i++ {
 		si, err := src.NextSample(ctx)
 		if err != nil || si.Data[0]&1 != 1 {
 			t.Fatalf("gop delta %d: expected P-frame, got err=%v tag0=0x%x", i, err, si.Data[0])
@@ -560,6 +565,9 @@ func TestVideoSourceGOPAndForceKeyFrame(t *testing.T) {
 	sp, err := src.NextSample(ctx)
 	if err != nil || sp.Data[0]&1 != 0 || len(sp.Data) != len(vp8BrightFrame) {
 		t.Fatalf("periodic keyframe: expected bright keyframe, got err=%v len=%d", err, len(sp.Data))
+	}
+	if sub := src.SubsequentKeyAfter(flipAt); sub.IsZero() || !sub.After(flipAt) {
+		t.Fatalf("expected SubsequentKeyAfter(flipAt) to record recovery keyframe, got %v (flipAt=%v)", sub, flipAt)
 	}
 }
 

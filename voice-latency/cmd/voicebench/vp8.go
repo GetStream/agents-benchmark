@@ -15,8 +15,8 @@ import (
 // Pre-encoded 1280x720 VP8 frames: dark (avg Y=20) and bright (avg Y=235), generated
 // with ffmpeg libvpx at 30 fps. Each color has a multi-packet keyframe (~20 KB) and a
 // matching interframe P-frame (~3.7 KB) so the sender publishes a realistic 720p30 GOP
-// (~1.0-1.15 Mbps) instead of all-keyframes, while still flipping immediately with a
-// keyframe on each probe and on PLI/FIR requests.
+// (~1.0-1.15 Mbps) instead of all-keyframes, emitting keyframes on start, probe flips,
+// PLI/FIR requests, and every 4 s when idle.
 //
 //go:embed frames/dark.vp8
 var vp8DarkFrame []byte

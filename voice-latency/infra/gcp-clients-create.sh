@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Creates three dedicated-vCPU Debian 12 client VMs (default c3d-standard-4): US-east
-# (us-east4), US-west (us-west2), and EU (europe-west4). voicebench is a static binary,
-# so they need nothing installed.
+# Creates three dedicated-vCPU Debian 12 client VMs (default c3-standard-4, available in
+# us-east4, us-west2, and europe-west4). voicebench is a static binary, so they need nothing installed.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 project="${GCP_PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
-client_machine_type="${GCP_CLIENT_MACHINE_TYPE:-c3d-standard-4}"
+client_machine_type="${GCP_CLIENT_MACHINE_TYPE:-c3-standard-4}"
 mkdir -p "$here/state"
 : > "$here/state/gcp.env"
 
@@ -19,7 +18,7 @@ for zone in us-east4-a us-west2-a europe-west4-a; do
   name="voicebench-client-$region"
   gcloud compute instances create "$name" --project "$project" --zone "$zone" \
     --machine-type "$client_machine_type" --network voicebench-clients --image-family debian-12 --image-project debian-cloud \
-    --boot-disk-size 10GB --labels purpose=voicebench --quiet >/dev/null
+    --boot-disk-type pd-balanced --boot-disk-size 10GB --labels purpose=voicebench --quiet >/dev/null
   ip="$(gcloud compute instances describe "$name" --project "$project" --zone "$zone" \
     --format 'value(networkInterfaces[0].accessConfigs[0].natIP)')"
   key="$(tr '-' '_' <<<"$region" | tr '[:lower:]' '[:upper:]')"

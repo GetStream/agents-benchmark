@@ -225,7 +225,7 @@ manifest = {
     "git_sha": git("rev-parse", "HEAD"),
     "git_dirty": bool(git("status", "--porcelain")),
     "va_commit": os.environ.get("VA_COMMIT", ""),
-    "client_machine_type": os.environ.get("GCP_CLIENT_MACHINE_TYPE", "c3d-standard-4"),
+    "client_machine_type": os.environ.get("GCP_CLIENT_MACHINE_TYPE", "c3-standard-4"),
     "regions": sys.argv[6].split(),
     "vendors": sys.argv[7].split(),
     "config_sha256": sha256(bench / "config.yaml"),

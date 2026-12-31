@@ -475,6 +475,8 @@ func runVendorRTCProbes(fw, region string, cfg Config) ([]RTCRecord, error) {
 		}
 		if recvAt.IsZero() {
 			rec.Error = "video keyframe flip timed out"
+		} else if subKeyAt := pair.videoSrc.SubsequentKeyAfter(sentAt); !subKeyAt.IsZero() && !recvAt.Before(subKeyAt) {
+			rec.Error = "video flip keyframe lost (superseded by PLI/GOP keyframe)"
 		} else {
 			rtt := msBetween(sentAt, recvAt)
 			netRTT := round1(max(0.0, rtt-videoDecodeMs))

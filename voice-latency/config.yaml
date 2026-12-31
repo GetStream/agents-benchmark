@@ -53,6 +53,6 @@ rtc:
   # Audio pulse: 40 ms 1000 Hz tone burst above silence.
   audio_pulse_ms: 40
   audio_threshold: 1500
-  # Video: 1280x720 VP8 @ 30 fps GOP (~20 KB keyframes on start/flip/PLI/1s GOP + ~3.7 KB P-frames, ~1.0-1.15 Mbps).
+  # Video: 1280x720 VP8 @ 30 fps GOP (~20 KB keyframes on start/flip/PLI and every 4 s when idle + ~3.7 KB P-frames).
   video_fps: 30
   video_luma_threshold: 128

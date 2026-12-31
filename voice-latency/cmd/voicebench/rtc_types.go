@@ -482,18 +482,20 @@ func (v *videoInbound) Close() {
 
 // videoSource implements getstream-go-webrtc/track.SampleProvider and sends a realistic
 // 1280x720 @ 30 fps VP8 GOP: multi-packet keyframes on start, probe flips, PLI/FIR, and
-// every 1-second GOP interval, with libvpx P-frames in between.
+// every 4-second idle GOP interval, with libvpx P-frames in between.
 type videoSource struct {
-	mu         sync.Mutex
-	bright     bool
-	onFlip     func(bright bool, at time.Time)
-	flipped    bool
-	forceKey   bool
-	gopFrames  int
-	frameCount int
-	sinceKey   int
-	duration   time.Duration
-	closed     bool
+	mu               sync.Mutex
+	bright           bool
+	onFlip           func(bright bool, at time.Time)
+	flipped          bool
+	forceKey         bool
+	flipSentAt       time.Time
+	nextKeyAfterFlip time.Time
+	gopFrames        int
+	frameCount       int
+	sinceKey         int
+	duration         time.Duration
+	closed           bool
 }
 
 func newVideoSource(fps int) *videoSource {
@@ -501,7 +503,7 @@ func newVideoSource(fps int) *videoSource {
 		fps = 30
 	}
 	return &videoSource{
-		gopFrames: fps, // 1-second periodic keyframe interval
+		gopFrames: fps * 4, // 4-second idle GOP (> 3s probe timeout so lost flips never alias a periodic keyframe)
 		duration:  time.Second / time.Duration(fps),
 	}
 }
@@ -516,17 +518,30 @@ func (v *videoSource) SetBright(bright bool, onFlip func(bright bool, at time.Ti
 	v.flipped = true
 }
 
+// SubsequentKeyAfter returns when the first non-flip keyframe (PLI/FIR or periodic GOP)
+// was emitted after sentAt, so a lost flip keyframe cannot be miscounted as a recovery RTT.
+func (v *videoSource) SubsequentKeyAfter(sentAt time.Time) time.Time {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if !v.nextKeyAfterFlip.IsZero() && v.nextKeyAfterFlip.After(sentAt) {
+		return v.nextKeyAfterFlip
+	}
+	return time.Time{}
+}
+
 func (v *videoSource) NextSample(ctx context.Context) (webrtcmedia.Sample, error) {
 	if err := ctx.Err(); err != nil {
 		return webrtcmedia.Sample{}, err
 	}
+	now := time.Now()
 	v.mu.Lock()
 	if v.closed {
 		v.mu.Unlock()
 		return webrtcmedia.Sample{}, io.EOF
 	}
 	bright := v.bright
-	sendKey := v.frameCount == 0 || v.flipped || v.forceKey || v.sinceKey >= v.gopFrames
+	wasFlipped := v.flipped
+	sendKey := v.frameCount == 0 || wasFlipped || v.forceKey || v.sinceKey >= v.gopFrames
 	v.frameCount++
 	if sendKey {
 		v.sinceKey = 0
@@ -534,8 +549,14 @@ func (v *videoSource) NextSample(ctx context.Context) (webrtcmedia.Sample, error
 	} else {
 		v.sinceKey++
 	}
+	if wasFlipped {
+		v.flipSentAt = now
+		v.nextKeyAfterFlip = time.Time{}
+	} else if sendKey && !v.flipSentAt.IsZero() && v.nextKeyAfterFlip.IsZero() {
+		v.nextKeyAfterFlip = now
+	}
 	var cb func(bool, time.Time)
-	if v.flipped {
+	if wasFlipped {
 		cb = v.onFlip
 		v.onFlip = nil
 		v.flipped = false
@@ -544,7 +565,7 @@ func (v *videoSource) NextSample(ctx context.Context) (webrtcmedia.Sample, error
 	v.mu.Unlock()
 
 	if cb != nil {
-		cb(bright, time.Now())
+		cb(bright, now)
 	}
 	var data []byte
 	switch {
