@@ -1,0 +1,644 @@
+{
+  "date": "2026-12-31",
+  "toolchain": {
+    "host": "Darwin 27.2.0 (arm64)",
+    "xcode": "Xcode 27.3 / Build version 27C47",
+    "android_agp": "AGP 9.4.1 / Gradle 9.7.1 / Kotlin 2.4.20 / compileSdk 37 / minSdk 24",
+    "java": "openjdk version \"17.0.19\" 2026-04-21",
+    "flutter_docker_image": "ghcr.io/cirruslabs/flutter:3.44.0 (Flutter 3.44.0 / Dart 3.12.0, linux/amd64)",
+    "node": "v26.0.0"
+  },
+  "android": {
+    "baseline": {
+      "artifact": "Empty Activity + coroutines",
+      "arm64_v8a": {
+        "path": "android/app/build/outputs/apk/baseline/release/app-baseline-arm64-v8a-release-unsigned.apk",
+        "apk_bytes": 17888,
+        "gzip_download_bytes": 16350,
+        "categories": {
+          "native": {
+            "compressed": 0,
+            "uncompressed": 0
+          },
+          "dex": {
+            "compressed": 1313,
+            "uncompressed": 2376
+          },
+          "assets": {
+            "compressed": 0,
+            "uncompressed": 0
+          },
+          "res": {
+            "compressed": 40,
+            "uncompressed": 40
+          },
+          "other": {
+            "compressed": 14164,
+            "uncompressed": 58306
+          }
+        },
+        "native_libs": [],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 1313,
+            "uncompressed_bytes": 2376
+          }
+        ]
+      },
+      "universal": {
+        "path": "android/app/build/outputs/apk/baseline/release/app-baseline-universal-release-unsigned.apk",
+        "apk_bytes": 17888,
+        "gzip_download_bytes": null,
+        "categories": {
+          "native": {
+            "compressed": 0,
+            "uncompressed": 0
+          },
+          "dex": {
+            "compressed": 1313,
+            "uncompressed": 2376
+          },
+          "assets": {
+            "compressed": 0,
+            "uncompressed": 0
+          },
+          "res": {
+            "compressed": 40,
+            "uncompressed": 40
+          },
+          "other": {
+            "compressed": 14164,
+            "uncompressed": 58306
+          }
+        },
+        "native_libs": [],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 1313,
+            "uncompressed_bytes": 2376
+          }
+        ]
+      }
+    },
+    "livekit": {
+      "artifact": "io.livekit:livekit-android:2.32.0",
+      "arm64_v8a": {
+        "path": "android/app/build/outputs/apk/livekit/release/app-livekit-arm64-v8a-release-unsigned.apk",
+        "apk_bytes": 14980893,
+        "gzip_download_bytes": 7552159,
+        "categories": {
+          "native": {
+            "compressed": 14102080,
+            "uncompressed": 14102080
+          },
+          "dex": {
+            "compressed": 754807,
+            "uncompressed": 1664168
+          },
+          "assets": {
+            "compressed": 191,
+            "uncompressed": 191
+          },
+          "res": {
+            "compressed": 4748,
+            "uncompressed": 4748
+          },
+          "other": {
+            "compressed": 81956,
+            "uncompressed": 166455
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/arm64-v8a/liblkjingle_peerconnection_so.so",
+            "compressed_bytes": 12331984,
+            "uncompressed_bytes": 12331984
+          },
+          {
+            "name": "lib/arm64-v8a/liblivekit_ffi.so",
+            "compressed_bytes": 1593576,
+            "uncompressed_bytes": 1593576
+          },
+          {
+            "name": "lib/arm64-v8a/libjnidispatch.so",
+            "compressed_bytes": 176520,
+            "uncompressed_bytes": 176520
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 754807,
+            "uncompressed_bytes": 1664168
+          }
+        ]
+      },
+      "universal": {
+        "path": "android/app/build/outputs/apk/livekit/release/app-livekit-universal-release-unsigned.apk",
+        "apk_bytes": 54905216,
+        "gzip_download_bytes": null,
+        "categories": {
+          "native": {
+            "compressed": 53959708,
+            "uncompressed": 53959708
+          },
+          "dex": {
+            "compressed": 754807,
+            "uncompressed": 1664168
+          },
+          "assets": {
+            "compressed": 191,
+            "uncompressed": 191
+          },
+          "res": {
+            "compressed": 4748,
+            "uncompressed": 4748
+          },
+          "other": {
+            "compressed": 81956,
+            "uncompressed": 166455
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/x86_64/liblkjingle_peerconnection_so.so",
+            "compressed_bytes": 16210640,
+            "uncompressed_bytes": 16210640
+          },
+          {
+            "name": "lib/x86/liblkjingle_peerconnection_so.so",
+            "compressed_bytes": 12853864,
+            "uncompressed_bytes": 12853864
+          },
+          {
+            "name": "lib/arm64-v8a/liblkjingle_peerconnection_so.so",
+            "compressed_bytes": 12331984,
+            "uncompressed_bytes": 12331984
+          },
+          {
+            "name": "lib/armeabi-v7a/liblkjingle_peerconnection_so.so",
+            "compressed_bytes": 6829164,
+            "uncompressed_bytes": 6829164
+          },
+          {
+            "name": "lib/x86_64/liblivekit_ffi.so",
+            "compressed_bytes": 1976216,
+            "uncompressed_bytes": 1976216
+          },
+          {
+            "name": "lib/arm64-v8a/liblivekit_ffi.so",
+            "compressed_bytes": 1593576,
+            "uncompressed_bytes": 1593576
+          },
+          {
+            "name": "lib/armeabi-v7a/liblivekit_ffi.so",
+            "compressed_bytes": 1202164,
+            "uncompressed_bytes": 1202164
+          },
+          {
+            "name": "lib/arm64-v8a/libjnidispatch.so",
+            "compressed_bytes": 176520,
+            "uncompressed_bytes": 176520
+          },
+          {
+            "name": "lib/mips64/libjnidispatch.so",
+            "compressed_bytes": 150256,
+            "uncompressed_bytes": 150256
+          },
+          {
+            "name": "lib/mips/libjnidispatch.so",
+            "compressed_bytes": 130556,
+            "uncompressed_bytes": 130556
+          },
+          {
+            "name": "lib/armeabi/libjnidispatch.so",
+            "compressed_bytes": 126980,
+            "uncompressed_bytes": 126980
+          },
+          {
+            "name": "lib/x86_64/libjnidispatch.so",
+            "compressed_bytes": 126912,
+            "uncompressed_bytes": 126912
+          },
+          {
+            "name": "lib/armeabi-v7a/libjnidispatch.so",
+            "compressed_bytes": 126496,
+            "uncompressed_bytes": 126496
+          },
+          {
+            "name": "lib/x86/libjnidispatch.so",
+            "compressed_bytes": 124380,
+            "uncompressed_bytes": 124380
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 754807,
+            "uncompressed_bytes": 1664168
+          }
+        ]
+      }
+    },
+    "stream-video": {
+      "artifact": "io.getstream:stream-video-android-core:1.35.0",
+      "arm64_v8a": {
+        "path": "android/app/build/outputs/apk/streamVideo/release/app-streamVideo-arm64-v8a-release-unsigned.apk",
+        "apk_bytes": 15717640,
+        "gzip_download_bytes": 8256531,
+        "categories": {
+          "native": {
+            "compressed": 13452416,
+            "uncompressed": 13452416
+          },
+          "dex": {
+            "compressed": 1909999,
+            "uncompressed": 4829820
+          },
+          "assets": {
+            "compressed": 44328,
+            "uncompressed": 112300
+          },
+          "res": {
+            "compressed": 210895,
+            "uncompressed": 215177
+          },
+          "other": {
+            "compressed": 62057,
+            "uncompressed": 122217
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 12536312,
+            "uncompressed_bytes": 12536312
+          },
+          {
+            "name": "lib/arm64-v8a/libyuv_android.so",
+            "compressed_bytes": 908992,
+            "uncompressed_bytes": 908992
+          },
+          {
+            "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+            "compressed_bytes": 7112,
+            "uncompressed_bytes": 7112
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 1909999,
+            "uncompressed_bytes": 4829820
+          }
+        ]
+      },
+      "universal": {
+        "path": "android/app/build/outputs/apk/streamVideo/release/app-streamVideo-universal-release-unsigned.apk",
+        "apk_bytes": 54954686,
+        "gzip_download_bytes": null,
+        "categories": {
+          "native": {
+            "compressed": 52627188,
+            "uncompressed": 52627188
+          },
+          "dex": {
+            "compressed": 1909999,
+            "uncompressed": 4829820
+          },
+          "assets": {
+            "compressed": 44328,
+            "uncompressed": 112300
+          },
+          "res": {
+            "compressed": 210895,
+            "uncompressed": 215177
+          },
+          "other": {
+            "compressed": 62057,
+            "uncompressed": 122217
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/x86_64/libjingle_peerconnection_so.so",
+            "compressed_bytes": 16557952,
+            "uncompressed_bytes": 16557952
+          },
+          {
+            "name": "lib/x86/libjingle_peerconnection_so.so",
+            "compressed_bytes": 13006720,
+            "uncompressed_bytes": 13006720
+          },
+          {
+            "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 12536312,
+            "uncompressed_bytes": 12536312
+          },
+          {
+            "name": "lib/armeabi-v7a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 6988168,
+            "uncompressed_bytes": 6988168
+          },
+          {
+            "name": "lib/x86_64/libyuv_android.so",
+            "compressed_bytes": 1020296,
+            "uncompressed_bytes": 1020296
+          },
+          {
+            "name": "lib/x86/libyuv_android.so",
+            "compressed_bytes": 980340,
+            "uncompressed_bytes": 980340
+          },
+          {
+            "name": "lib/arm64-v8a/libyuv_android.so",
+            "compressed_bytes": 908992,
+            "uncompressed_bytes": 908992
+          },
+          {
+            "name": "lib/armeabi-v7a/libyuv_android.so",
+            "compressed_bytes": 605508,
+            "uncompressed_bytes": 605508
+          },
+          {
+            "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+            "compressed_bytes": 7112,
+            "uncompressed_bytes": 7112
+          },
+          {
+            "name": "lib/x86_64/libdatastore_shared_counter.so",
+            "compressed_bytes": 6224,
+            "uncompressed_bytes": 6224
+          },
+          {
+            "name": "lib/x86/libdatastore_shared_counter.so",
+            "compressed_bytes": 5148,
+            "uncompressed_bytes": 5148
+          },
+          {
+            "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+            "compressed_bytes": 4416,
+            "uncompressed_bytes": 4416
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 1909999,
+            "uncompressed_bytes": 4829820
+          }
+        ]
+      }
+    },
+    "stream-agents": {
+      "artifact": "io.getstream:stream-agents-android-core:0.9.7 + io.getstream:stream-agents-android-voice:0.9.7 + io.getstream:stream-agents-android-voice-webrtc:0.9.7",
+      "arm64_v8a": {
+        "path": "android/app/build/outputs/apk/streamAgents/release/app-streamAgents-arm64-v8a-release-unsigned.apk",
+        "apk_bytes": 6101668,
+        "gzip_download_bytes": 3176695,
+        "categories": {
+          "native": {
+            "compressed": 5256968,
+            "uncompressed": 5256968
+          },
+          "dex": {
+            "compressed": 731607,
+            "uncompressed": 1499596
+          },
+          "assets": {
+            "compressed": 45484,
+            "uncompressed": 135737
+          },
+          "res": {
+            "compressed": 9607,
+            "uncompressed": 10028
+          },
+          "other": {
+            "compressed": 33844,
+            "uncompressed": 114645
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 5246872,
+            "uncompressed_bytes": 5246872
+          },
+          {
+            "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+            "compressed_bytes": 10096,
+            "uncompressed_bytes": 10096
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 731607,
+            "uncompressed_bytes": 1499596
+          }
+        ]
+      },
+      "universal": {
+        "path": "android/app/build/outputs/apk/streamAgents/release/app-streamAgents-universal-release-unsigned.apk",
+        "apk_bytes": 20271684,
+        "gzip_download_bytes": null,
+        "categories": {
+          "native": {
+            "compressed": 19381392,
+            "uncompressed": 19381392
+          },
+          "dex": {
+            "compressed": 731607,
+            "uncompressed": 1499596
+          },
+          "assets": {
+            "compressed": 45484,
+            "uncompressed": 135737
+          },
+          "res": {
+            "compressed": 9607,
+            "uncompressed": 10028
+          },
+          "other": {
+            "compressed": 33844,
+            "uncompressed": 114645
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/x86/libjingle_peerconnection_so.so",
+            "compressed_bytes": 5646428,
+            "uncompressed_bytes": 5646428
+          },
+          {
+            "name": "lib/x86_64/libjingle_peerconnection_so.so",
+            "compressed_bytes": 5408048,
+            "uncompressed_bytes": 5408048
+          },
+          {
+            "name": "lib/arm64-v8a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 5246872,
+            "uncompressed_bytes": 5246872
+          },
+          {
+            "name": "lib/armeabi-v7a/libjingle_peerconnection_so.so",
+            "compressed_bytes": 3042652,
+            "uncompressed_bytes": 3042652
+          },
+          {
+            "name": "lib/x86_64/libandroidx.graphics.path.so",
+            "compressed_bytes": 10760,
+            "uncompressed_bytes": 10760
+          },
+          {
+            "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+            "compressed_bytes": 10096,
+            "uncompressed_bytes": 10096
+          },
+          {
+            "name": "lib/x86/libandroidx.graphics.path.so",
+            "compressed_bytes": 9284,
+            "uncompressed_bytes": 9284
+          },
+          {
+            "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+            "compressed_bytes": 7252,
+            "uncompressed_bytes": 7252
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 731607,
+            "uncompressed_bytes": 1499596
+          }
+        ]
+      }
+    },
+    "stream-agents-piccolo": {
+      "artifact": "io.getstream:stream-agents-android-core:0.9.7 + io.getstream:stream-agents-android-voice:0.9.7 + io.getstream:stream-agents-android-voice-piccolo:0.9.7 (PiccoloRTC 2.2.1)",
+      "arm64_v8a": {
+        "path": "android/app/build/outputs/apk/streamAgentsPiccolo/release/app-streamAgentsPiccolo-arm64-v8a-release-unsigned.apk",
+        "apk_bytes": 4810827,
+        "gzip_download_bytes": 2761164,
+        "categories": {
+          "native": {
+            "compressed": 4064448,
+            "uncompressed": 4064448
+          },
+          "dex": {
+            "compressed": 620544,
+            "uncompressed": 1247224
+          },
+          "assets": {
+            "compressed": 45333,
+            "uncompressed": 135586
+          },
+          "res": {
+            "compressed": 9607,
+            "uncompressed": 10028
+          },
+          "other": {
+            "compressed": 33844,
+            "uncompressed": 114646
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/arm64-v8a/libpiccolo.so",
+            "compressed_bytes": 4054352,
+            "uncompressed_bytes": 4054352
+          },
+          {
+            "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+            "compressed_bytes": 10096,
+            "uncompressed_bytes": 10096
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 620544,
+            "uncompressed_bytes": 1247224
+          }
+        ]
+      },
+      "universal": {
+        "path": "android/app/build/outputs/apk/streamAgentsPiccolo/release/app-streamAgentsPiccolo-universal-release-unsigned.apk",
+        "apk_bytes": 12118549,
+        "gzip_download_bytes": null,
+        "categories": {
+          "native": {
+            "compressed": 11334756,
+            "uncompressed": 11334756
+          },
+          "dex": {
+            "compressed": 620544,
+            "uncompressed": 1247224
+          },
+          "assets": {
+            "compressed": 45333,
+            "uncompressed": 135586
+          },
+          "res": {
+            "compressed": 9607,
+            "uncompressed": 10028
+          },
+          "other": {
+            "compressed": 33844,
+            "uncompressed": 114646
+          }
+        },
+        "native_libs": [
+          {
+            "name": "lib/x86_64/libpiccolo.so",
+            "compressed_bytes": 4709768,
+            "uncompressed_bytes": 4709768
+          },
+          {
+            "name": "lib/arm64-v8a/libpiccolo.so",
+            "compressed_bytes": 4054352,
+            "uncompressed_bytes": 4054352
+          },
+          {
+            "name": "lib/armeabi-v7a/libpiccolo.so",
+            "compressed_bytes": 2533244,
+            "uncompressed_bytes": 2533244
+          },
+          {
+            "name": "lib/x86_64/libandroidx.graphics.path.so",
+            "compressed_bytes": 10760,
+            "uncompressed_bytes": 10760
+          },
+          {
+            "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+            "compressed_bytes": 10096,
+            "uncompressed_bytes": 10096
+          },
+          {
+            "name": "lib/x86/libandroidx.graphics.path.so",
+            "compressed_bytes": 9284,
+            "uncompressed_bytes": 9284
+          },
+          {
+            "name": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+            "compressed_bytes": 7252,
+            "uncompressed_bytes": 7252
+          }
+        ],
+        "dex_files": [
+          {
+            "name": "classes.dex",
+            "compressed_bytes": 620544,
+            "uncompressed_bytes": 1247224
+          }
+        ]
+      }
+    }
+  },
+  "ios": null,
+  "flutter": null,
+  "react_native": null
+}

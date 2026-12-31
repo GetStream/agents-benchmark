@@ -18,6 +18,7 @@ android {
     productFlavors {
         create("baseline") { dimension = "sdk" }
         create("streamAgents") { dimension = "sdk" }
+        create("streamAgentsPiccolo") { dimension = "sdk" }
         create("streamVideo") { dimension = "sdk" }
         create("livekit") { dimension = "sdk" }
     }
@@ -61,8 +62,12 @@ android {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    "streamAgentsImplementation"("io.getstream:stream-agents-android-core:0.9.4")
-    "streamAgentsImplementation"("io.getstream:stream-agents-android-voice:0.9.4")
+    "streamAgentsImplementation"("io.getstream:stream-agents-android-core:0.9.7")
+    "streamAgentsImplementation"("io.getstream:stream-agents-android-voice:0.9.7")
+    "streamAgentsImplementation"("io.getstream:stream-agents-android-voice-webrtc:0.9.7")
+    "streamAgentsPiccoloImplementation"("io.getstream:stream-agents-android-core:0.9.7")
+    "streamAgentsPiccoloImplementation"("io.getstream:stream-agents-android-voice:0.9.7")
+    "streamAgentsPiccoloImplementation"("io.getstream:stream-agents-android-voice-piccolo:0.9.7")
     "streamVideoImplementation"("io.getstream:stream-video-android-core:1.35.0")
     "livekitImplementation"("io.livekit:livekit-android:2.32.0")
 }

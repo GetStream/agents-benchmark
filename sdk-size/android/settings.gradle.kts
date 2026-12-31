@@ -12,7 +12,10 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven("https://stream-io-repo.com") {
-            content { includeGroup("io.getstream") }
+            content {
+                includeGroup("io.getstream")
+                includeGroup("io.getstream.piccolo")
+            }
         }
         maven("https://jitpack.io")
     }

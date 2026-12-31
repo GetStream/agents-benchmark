@@ -147,7 +147,12 @@ def collect_android() -> dict | None:
         (
             "stream-agents",
             "streamAgents",
-            "io.getstream:stream-agents-android-core:0.9.4 + io.getstream:stream-agents-android-voice:0.9.4",
+            "io.getstream:stream-agents-android-core:0.9.7 + io.getstream:stream-agents-android-voice:0.9.7 + io.getstream:stream-agents-android-voice-webrtc:0.9.7",
+        ),
+        (
+            "stream-agents-piccolo",
+            "streamAgentsPiccolo",
+            "io.getstream:stream-agents-android-core:0.9.7 + io.getstream:stream-agents-android-voice:0.9.7 + io.getstream:stream-agents-android-voice-piccolo:0.9.7 (PiccoloRTC 2.2.1)",
         ),
     ]
     out = {}
@@ -335,7 +340,12 @@ def render_report(date_str: str, data: dict) -> str:
     android = data.get("android")
     if android and "baseline" in android:
         b = android["baseline"]["arm64_v8a"]
-        for k, label in [("livekit", "LiveKit"), ("stream-video", "Stream Video (RTC)"), ("stream-agents", "Stream Agents")]:
+        for k, label in [
+            ("livekit", "LiveKit"),
+            ("stream-video", "Stream Video (RTC)"),
+            ("stream-agents", "Stream Agents (WebRTC)"),
+            ("stream-agents-piccolo", "Stream Agents (Piccolo)"),
+        ]:
             if k in android:
                 m = android[k]["arm64_v8a"]
                 lines.append(
@@ -400,7 +410,7 @@ def render_report(date_str: str, data: dict) -> str:
         lines.append("## Android (Kotlin)")
         lines.append("")
         lines.append(
-            "Four flavors of the same minimal Kotlin `Activity` built with AGP 9.4.1, R8 (`isMinifyEnabled = true`), "
+            f"{len(android)} flavors of the same minimal Kotlin `Activity` built with AGP 9.4.1, R8 (`isMinifyEnabled = true`), "
             "resource shrinking (`isShrinkResources = true`), and ABI splits (`arm64-v8a` plus universal)."
         )
         lines.append("")
@@ -409,7 +419,7 @@ def render_report(date_str: str, data: dict) -> str:
         )
         lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
         b = android["baseline"]["arm64_v8a"]
-        for k in ["baseline", "livekit", "stream-video", "stream-agents"]:
+        for k in ["baseline", "livekit", "stream-video", "stream-agents", "stream-agents-piccolo"]:
             if k not in android:
                 continue
             m = android[k]["arm64_v8a"]
@@ -425,7 +435,7 @@ def render_report(date_str: str, data: dict) -> str:
         lines.append("")
         lines.append("Native `arm64-v8a` `.so` breakdown:")
         lines.append("")
-        for k in ["livekit", "stream-video", "stream-agents"]:
+        for k in ["livekit", "stream-video", "stream-agents", "stream-agents-piccolo"]:
             if k in android:
                 libs = ", ".join(
                     f"`{Path(x['name']).name}` ({mb(x['uncompressed_bytes'])})"
@@ -629,7 +639,7 @@ def render_report(date_str: str, data: dict) -> str:
         )
         findings.append(
             f"**Audio-only WebRTC cuts Android `stream-agents-android` footprint below full-RTC SDKs:** "
-            f"`stream-agents-android-core` + `stream-agents-android-voice` (audio-only WebRTC, "
+            f"`stream-agents-android-core` + `stream-agents-android-voice` + `stream-agents-android-voice-webrtc` (audio-only WebRTC, "
             f"`stream-video-webrtc-android-audioonly` 156.0.10) ships {mb(and_sa['categories']['native']['uncompressed'])} "
             f"of native libraries ({sa_libs}) and {mb(and_sa['categories']['dex']['uncompressed'])} of DEX, for a total "
             f"`arm64-v8a` delta of **+{mb(and_sa_inst)}** APK install / **+{mb(and_sa_dl)}** gzip-9 download — "
@@ -638,6 +648,20 @@ def render_report(date_str: str, data: dict) -> str:
             f"than Stream Video (+{mb(and_sv_inst)} / +{mb(and_sv_dl)}, "
             f"{mb(and_sv['categories']['native']['uncompressed'])} native)."
         )
+        if "stream-agents-piccolo" in android:
+            and_pic = android["stream-agents-piccolo"]["arm64_v8a"]
+            pic_inst = and_pic["apk_bytes"] - b_and["apk_bytes"]
+            pic_dl = and_pic["gzip_download_bytes"] - b_and["gzip_download_bytes"]
+            pic_so = next(x for x in and_pic["native_libs"] if Path(x["name"]).name == "libpiccolo.so")
+            findings.append(
+                f"**PiccoloRTC makes Android `stream-agents-android` smaller than audio-only WebRTC:** "
+                f"`stream-agents-android-voice-piccolo` in place of `stream-agents-android-voice-webrtc` ships "
+                f"`libpiccolo.so` ({mb(pic_so['uncompressed_bytes'])}) and {mb(and_pic['categories']['dex']['uncompressed'])} "
+                f"of DEX, for a total `arm64-v8a` delta of **+{mb(pic_inst)}** APK install / **+{mb(pic_dl)}** gzip-9 "
+                f"download — saving **{mb(and_sa_inst - pic_inst)}** install (**{and_sa_inst / pic_inst:.2f}× smaller**) and "
+                f"**{mb(and_sa_dl - pic_dl)}** download (**{and_sa_dl / pic_dl:.2f}× smaller**) versus audio-only WebRTC, and "
+                f"**{and_lk_inst / pic_inst:.2f}× smaller** than LiveKit / **{and_sv_inst / pic_inst:.2f}× smaller** than Stream Video."
+            )
     if android and ios and flutter:
         and_lk_nat = android["livekit"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
         and_sa_nat = android["stream-agents"]["arm64_v8a"]["categories"]["native"]["uncompressed"]
